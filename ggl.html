@@ -3312,6 +3312,35 @@ function probeCols(){
   });
 }
 
+/* 换设备 / 换了域名 / 清了缓存后，资产从云端补回来（每个本机存档只拉一次） */
+function maskToArr(m){
+  var a = [];
+  for(var i = 1; i <= 8; i++){ if(m & (1 << (i - 1))) a.push(i); }
+  return a;
+}
+function pullAssets(){
+  if(!S || !S.account || !online || S.pulledOnce) return;
+  sb('players?account=eq.' + encodeURIComponent(S.account) + '&select=house_mask,car_mask,guard_lv,stocks')
+    .then(function(arr){
+      if(!arr || !arr.length) return;
+      var r = arr[0], ch = false;
+      if(!(S.house || []).length && r.house_mask){ S.house = maskToArr(r.house_mask); ch = true; }
+      if(!(S.car || []).length && r.car_mask){ S.car = maskToArr(r.car_mask); ch = true; }
+      if(!S.guard && r.guard_lv){ S.guard = r.guard_lv; ch = true; }
+      if((!S.stocks || !Object.keys(S.stocks).length) && r.stocks && Object.keys(r.stocks).length){
+        S.stocks = r.stocks; ch = true;
+      }
+      S.pulledOnce = true;
+      save();
+      if(ch){
+        refreshHud();
+        if(view === 'stock') renderStock();
+        if(view === 'assets') renderAssets();
+        toast('本机存档空了，已从云端恢复资产');
+      }
+    }).catch(function(){});
+}
+
 /* 资产字段单独推，表里没这几列也不会影响主存档同步 */
 function syncAssets(){
   if(!S || !S.account || !online) return;
@@ -3470,14 +3499,23 @@ function enterGame(){
 
   function fromRow(p){
     var old = load();
+    var keep = (old && old.account === acc) ? old : null;   // 同一个账号的本机存档：资产不能丢
     return {
       account: acc, nickname: p.nickname || nick, token: p.token || '',
       cash: p.cash || 0, level: p.level || 1, exp: p.exp || 0,
       currentJob: p.job_id || 'brick', working: !!p.working,
       lastSeenAt: p.last_seen ? Date.parse(p.last_seen) : now(),
       workAcc: 0, free: 0,
-      stats: (old && old.account === acc && old.stats) ? old.stats : {totalScratched:0,totalWon:0,biggestWin:0},
-      muted: old ? !!old.muted : false
+      stats: (keep && keep.stats) ? keep.stats : {totalScratched:0,totalWon:0,biggestWin:0},
+      muted: keep ? !!keep.muted : false,
+      house: keep ? (keep.house || []) : [],
+      car: keep ? (keep.car || []) : [],
+      guard: keep ? (keep.guard || 0) : 0,
+      stocks: keep ? (keep.stocks || {}) : {},
+      mastery: keep ? (keep.mastery || {}) : {},
+      borrow: keep ? (keep.borrow || {day:'', used:0}) : {day:'', used:0},
+      borrowSeen: keep ? (keep.borrowSeen || 0) : 0,
+      pulledOnce: keep ? !!keep.pulledOnce : false
     };
   }
 
@@ -3563,6 +3601,7 @@ function startGame(isResume){
 
   // 打工人数 + 头奖池：进游戏就拉一次，之后 30 秒刷一次
   probeCols();
+  pullAssets();
   refreshJobCounts();
   loadJackpot();
   if(countTimer) clearInterval(countTimer);
