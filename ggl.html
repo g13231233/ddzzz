@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080D0A">
 <title>刮刮暴富</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23112018'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23FFC93C' font-family='sans-serif' font-weight='bold'%3E%C2%A5%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -339,6 +340,709 @@ body{
   .tk{padding:11px}
   .under .amt{font-size:38px}
 }
+/* ================= v1.1 视觉升级 ================= */
+.hud{
+  background:linear-gradient(180deg,rgba(18,30,23,.98),rgba(8,14,11,.94));
+  border-bottom:1px solid rgba(255,201,60,.16);
+  box-shadow:0 10px 30px -18px #000;
+}
+.hud-cash .vl{
+  background:linear-gradient(180deg,#FFF3C4,#FFC93C 58%,#D99E00);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 16px rgba(255,201,60,.28));
+}
+.hud-lv .lb{
+  background:rgba(46,213,115,.12);border:1px solid rgba(46,213,115,.3);
+  border-radius:99px;padding:1px 10px;display:inline-block;font-weight:900
+}
+
+.tk{
+  position:relative;overflow:hidden;
+  background:linear-gradient(165deg,rgba(32,52,40,.95) 0%,rgba(15,26,20,.98) 62%);
+  border:1px solid rgba(46,213,115,.16);
+  box-shadow:0 12px 26px -18px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .16s ease,border-color .16s ease;
+}
+.tk::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(130px 66px at 88% 4%,rgba(255,201,60,.16),transparent 70%);
+}
+.tk:active{transform:translateY(1px) scale(.99)}
+.tk .price{font-weight:900;font-size:20px}
+.tk .buy{
+  background:linear-gradient(100deg,#1FBF63,#3FE886);
+  box-shadow:0 6px 16px -8px rgba(46,213,115,.95);font-weight:900;
+}
+.tk.free .buy{background:linear-gradient(100deg,#FFD75E,#FFB800);color:#2A1E00;box-shadow:0 6px 18px -8px rgba(255,201,60,.95)}
+.tk.poor .buy{background:rgba(255,255,255,.05);color:var(--dim2);box-shadow:none}
+.tk.poor{opacity:.6;filter:saturate(.55)}
+
+.curjob{
+  background:linear-gradient(165deg,rgba(34,56,42,.9),rgba(14,24,18,.96));
+  border:1px solid rgba(255,201,60,.22);
+  box-shadow:0 14px 30px -20px #000,inset 0 1px 0 rgba(255,255,255,.05);
+}
+.curjob .cic{
+  background:linear-gradient(160deg,rgba(255,201,60,.2),rgba(255,201,60,.04));
+  border:1px solid rgba(255,201,60,.3);color:var(--gold);
+}
+
+.jrow{transition:background .15s,border-color .15s,transform .12s}
+.jrow:active{transform:scale(.995)}
+.jrow.on{border-color:rgba(255,201,60,.45);background:rgba(255,201,60,.06)}
+.jcnt{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;
+  color:var(--green-l);background:rgba(46,213,115,.12);
+  border:1px solid rgba(46,213,115,.24);border-radius:99px;
+  padding:1px 7px;margin-left:6px;vertical-align:2px;line-height:1.5;
+}
+.jcnt i{width:5px;height:5px;border-radius:50%;background:var(--green);animation:jt 1.6s infinite}
+@keyframes jt{0%,100%{opacity:1}50%{opacity:.3}}
+
+.rkrow{transition:background .15s}
+.rkrow:nth-child(1){background:linear-gradient(90deg,rgba(255,201,60,.16),transparent 72%);border-color:rgba(255,201,60,.32)}
+.rkrow:nth-child(2){background:linear-gradient(90deg,rgba(200,214,226,.10),transparent 72%)}
+.rkrow:nth-child(3){background:linear-gradient(90deg,rgba(214,146,86,.13),transparent 72%)}
+.rkrow .av{
+  background:linear-gradient(150deg,rgba(46,213,115,.24),rgba(46,213,115,.05));
+  border:1px solid rgba(46,213,115,.28);font-weight:900;
+}
+
+.rkwin{display:flex;align-items:center;gap:11px;padding:12px 13px;margin-bottom:8px;
+  border-radius:14px;border:1px solid rgba(255,201,60,.18);
+  background:linear-gradient(100deg,rgba(255,201,60,.10),rgba(255,201,60,.02))}
+.rkwin .wi{width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(255,201,60,.24),rgba(255,201,60,.05));color:var(--gold);font-size:17px}
+.rkwin .wm{flex:1;min-width:0}
+.rkwin .wn{font-weight:800;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkwin .wd{font-size:11.5px;color:var(--dim);margin-top:1px}
+.rkwin .wv{font-weight:900;color:var(--gold);font-size:16px;font-variant-numeric:tabular-nums}
+
+.btn-main,.btn-gold{box-shadow:0 10px 24px -14px rgba(46,213,115,.9);letter-spacing:2px}
+.btn-main:active,.btn-gold:active{transform:translateY(1px)}
+.login-box .field{margin-bottom:10px}
+#accInput,#nickInput{font-weight:600}
+/* ================= v1.2 赛博终端风 ================= */
+:root{
+  --bg:#07070b; --bg2:#0b0b12;
+  --card:#0e0e16; --card2:#15151f;
+  --line:rgba(168,85,247,.2); --line2:rgba(168,85,247,.34);
+  --green:#22d3ee; --green-d:#0891b2; --green-l:#a5f3fc;
+  --gold:#fcd34d; --gold-d:#f59e0b;
+  --text:#e5e5ef; --dim:#8b8b9e; --dim2:#5f5f73;
+}
+body{
+  background:
+    radial-gradient(920px 520px at 50% -220px,rgba(168,85,247,.20),transparent 72%),
+    radial-gradient(720px 430px at 88% 108%,rgba(34,211,238,.12),transparent 70%),
+    var(--bg);
+}
+#login{
+  background:
+    radial-gradient(760px 460px at 50% 6%,rgba(168,85,247,.18),transparent 72%),
+    var(--bg);
+}
+.brand h1{
+  background:linear-gradient(100deg,#ffffff,#c4b5fd 38%,#22d3ee 76%,#a5f3fc);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(168,85,247,.42));
+  letter-spacing:5px;
+}
+.brand p{
+  font-family:ui-monospace,"JetBrains Mono",monospace;
+  letter-spacing:.34em;font-size:11px;color:var(--dim);text-transform:uppercase;
+}
+.login-box .field{
+  background:rgba(255,255,255,.035);border:1px solid rgba(168,85,247,.22);
+}
+.login-box .field:focus-within{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.10)}
+.login-box .hint{
+  font-family:ui-monospace,"JetBrains Mono",monospace;font-size:11px;
+  letter-spacing:.02em;color:var(--dim2);
+}
+
+/* 顶栏 */
+.hud{
+  background:linear-gradient(180deg,rgba(12,12,19,.98),rgba(7,7,11,.96));
+  border-bottom:1px solid rgba(168,85,247,.18);
+  box-shadow:0 12px 34px -22px #000;
+}
+.hud-cash .vl{
+  background:linear-gradient(180deg,#d9faff,#22d3ee 56%,#0891b2);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(34,211,238,.42));
+}
+.hud-lv .lb{
+  background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.38);
+  color:#d8b4fe;border-radius:99px;padding:1px 10px;display:inline-block;font-weight:900;
+}
+.hud-lv .bar{background:rgba(255,255,255,.06)}
+.hud-lv .bar i{background:linear-gradient(90deg,#7c3aed,#a855f7,#22d3ee)}
+
+/* 视图标题 */
+.vt{letter-spacing:.08em;font-weight:900}
+.vs{font-size:12px;color:var(--dim2);letter-spacing:.02em}
+.vs::before{content:'// ';color:rgba(168,85,247,.7);font-family:ui-monospace,monospace}
+
+/* 售票卡 */
+.tk{
+  background:linear-gradient(160deg,rgba(35,30,52,.92) 0%,rgba(12,12,19,.97) 62%);
+  border:1px solid rgba(168,85,247,.2);
+  box-shadow:0 14px 32px -22px #000,inset 0 1px 0 rgba(255,255,255,.05);
+}
+.tk::before{background:radial-gradient(140px 72px at 88% 4%,rgba(168,85,247,.24),transparent 70%)}
+.tk .buy{
+  background:linear-gradient(100deg,#7c3aed,#a855f7);
+  color:#fff;box-shadow:0 8px 20px -10px rgba(168,85,247,.95);
+}
+.tk.free .buy{background:linear-gradient(100deg,#fcd34d,#f59e0b);color:#2a1e00;box-shadow:0 8px 20px -10px rgba(245,158,11,.9)}
+.tk.free{border-color:rgba(252,211,77,.4)}
+.tk .price{color:#fcd34d}
+
+/* 当前岗位 */
+.curjob{
+  background:linear-gradient(165deg,rgba(35,30,52,.9),rgba(12,12,19,.97));
+  border:1px solid rgba(34,211,238,.26);
+  box-shadow:0 16px 34px -24px #000,inset 0 1px 0 rgba(255,255,255,.05);
+}
+.curjob .cic{
+  background:linear-gradient(160deg,rgba(34,211,238,.18),rgba(34,211,238,.03));
+  border:1px solid rgba(34,211,238,.3);color:#22d3ee;
+}
+.jrow{
+  background:rgba(255,255,255,.028);
+  border:1px solid rgba(255,255,255,.05);
+}
+.jrow.on{border-color:rgba(34,211,238,.42);background:rgba(34,211,238,.055)}
+.jcnt{
+  color:#a5f3fc;background:rgba(34,211,238,.1);
+  border:1px solid rgba(34,211,238,.26);
+}
+.jcnt i{background:#22d3ee}
+
+/* 排行榜 */
+.rktab.on{background:rgba(168,85,247,.16);border-color:rgba(168,85,247,.42);color:#d8b4fe}
+.rkrow{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.05);
+}
+.rkrow:nth-child(1){background:linear-gradient(90deg,rgba(252,211,77,.15),transparent 72%);border-color:rgba(252,211,77,.32)}
+.rkrow:nth-child(2){background:linear-gradient(90deg,rgba(196,181,253,.12),transparent 72%);border-color:rgba(196,181,253,.22)}
+.rkrow:nth-child(3){background:linear-gradient(90deg,rgba(34,211,238,.12),transparent 72%);border-color:rgba(34,211,238,.22)}
+.rkrow .av{
+  background:linear-gradient(150deg,rgba(168,85,247,.3),rgba(34,211,238,.12));
+  border:1px solid rgba(168,85,247,.32);color:#e9d5ff;font-weight:900;
+}
+.myrank{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.3)}
+.rkwin{
+  background:linear-gradient(100deg,rgba(168,85,247,.13),rgba(34,211,238,.05));
+  border:1px solid rgba(168,85,247,.22);
+}
+.rkwin .wi{
+  background:linear-gradient(160deg,rgba(252,211,77,.22),rgba(245,158,11,.05));
+  color:#fcd34d;
+}
+.rkwin .wv{color:#fcd34d}
+
+/* 按钮与底栏 */
+.btn-main{background:linear-gradient(100deg,#7c3aed,#a855f7 55%,#22d3ee);color:#fff;box-shadow:0 12px 28px -16px rgba(168,85,247,.95)}
+.btn-gold{background:linear-gradient(100deg,#fcd34d,#f59e0b);color:#2a1e00}
+.tabbar{background:rgba(9,9,14,.96);border-top:1px solid rgba(168,85,247,.16)}
+.tabbtn.on{color:#a855f7}
+.btn-work.on{background:linear-gradient(100deg,#7c3aed,#a855f7);color:#fff}
+.sw.on{background:linear-gradient(100deg,#7c3aed,#a855f7)}
+.lvbanner{background:linear-gradient(100deg,rgba(168,85,247,.9),rgba(34,211,238,.9))}
+.tk.poor{opacity:.82;filter:grayscale(.35) brightness(.92)}
+.tk.poor .buy{background:rgba(255,255,255,.06);color:var(--dim);box-shadow:none}
+.jrow.lock{opacity:.62}
+.jrow.lock .jn .l{background:rgba(168,85,247,.12);color:#c4b5fd;border-color:rgba(168,85,247,.3)}
+.lvbanner{background:linear-gradient(100deg,rgba(124,58,237,.95),rgba(34,211,238,.95))}
+/* ===== 宽屏适配 ===== */
+.login-box{max-width:420px;margin:0 auto;width:100%}
+@media (min-width:900px){
+  #game,#login{max-width:860px}
+  .hud{padding:16px 28px}
+  .view{padding:20px 28px 34px}
+  .tks{grid-template-columns:repeat(3,1fr);gap:14px}
+  .jlist{grid-template-columns:1fr 1fr;gap:10px}
+  .tk:hover{border-color:rgba(168,85,247,.5);transform:translateY(-2px)}
+  .jrow:hover{border-color:rgba(34,211,238,.35)}
+  .rkrow:hover{background:rgba(255,255,255,.05)}
+}
+@media (min-width:1200px){
+  #game,#login{max-width:1000px}
+}
+/* ================= v2.0 对齐主页设计语言 ================= */
+:root{
+  --bg:#07070b; --bg2:#0a0a12;
+  --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.055);
+  --line:rgba(168,85,247,.22); --line2:rgba(255,255,255,.08);
+  --green:#22d3ee; --green-d:#0e7490; --green-l:#67e8f9;
+  --gold:#fcd34d; --gold-d:#f59e0b;
+  --text:#d9d9e3; --dim:#8b8b9e; --dim2:#5f5f73;
+  --r:3px;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans SC",monospace;
+  --serif:"Noto Serif SC","Songti SC",serif;
+}
+body{
+  background:
+    radial-gradient(900px 500px at 12% -8%,rgba(168,85,247,.20),transparent 62%),
+    radial-gradient(700px 420px at 92% 8%,rgba(34,211,238,.12),transparent 60%),
+    linear-gradient(180deg,#07070b 0%,#0a0a12 45%,#07070b 100%);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.8;color:var(--text);
+}
+/* CRT 扫描线 */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9990;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.30) 2px 3px);
+  opacity:.30;mix-blend-mode:multiply;
+}
+#login{
+  background:
+    radial-gradient(760px 460px at 50% 6%,rgba(168,85,247,.18),transparent 66%),
+    linear-gradient(180deg,#07070b,#0a0a12);
+}
+.brand h1{
+  font-family:var(--serif);font-weight:900;letter-spacing:.06em;color:#fff;
+  background:none;-webkit-text-fill-color:#fff;
+  text-shadow:0 0 24px rgba(168,85,247,.55),0 0 66px rgba(168,85,247,.28),3px 3px 0 rgba(34,211,238,.20);
+}
+.brand p{font-family:var(--mono);font-size:11.5px;letter-spacing:.42em;color:var(--cyan,#22d3ee);text-transform:uppercase}
+.login-box .field{
+  border-radius:2px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);
+}
+.login-box .field:focus-within{border-color:rgba(168,85,247,.6);box-shadow:0 0 0 1px rgba(168,85,247,.35)}
+.login-box .field input{font-family:var(--mono);font-size:14px;letter-spacing:.04em}
+.login-box .hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;line-height:1.9}
+
+/* 按钮：方角、单色、等宽字 */
+.btn{border-radius:2px;font-family:var(--mono);letter-spacing:.22em;font-size:13px;font-weight:500}
+.btn-main{
+  height:50px;background:#a855f7;color:#fff;box-shadow:0 10px 28px -14px rgba(168,85,247,.9);
+}
+.btn-main:disabled{background:rgba(168,85,247,.3);color:rgba(255,255,255,.5);box-shadow:none;filter:none}
+.btn-ghost{
+  height:44px;background:transparent;border:1px solid rgba(255,255,255,.10);
+  color:var(--dim);font-size:12px;letter-spacing:.14em;font-weight:400;
+}
+.btn-gold{
+  background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);color:#fcd34d;
+  box-shadow:none;font-size:12.5px;
+}
+.btn-line{background:transparent;border:1px solid rgba(255,255,255,.10);color:var(--dim)}
+
+/* 顶栏 */
+.hud{
+  background:#08080e;border-bottom:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.hud-cash .lb{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim2)}
+.hud-cash .vl{
+  font-family:var(--mono);font-size:27px;font-weight:700;color:#fff;letter-spacing:-.01em;
+  text-shadow:0 0 20px rgba(34,211,238,.45);
+  background:none;-webkit-text-fill-color:#fff;filter:none;
+}
+.hud-lv .lb{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;font-weight:500;
+  background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.4);color:#c4b5fd;
+  border-radius:2px;padding:1px 8px;
+}
+.hud-lv .bar{height:3px;border-radius:0;background:rgba(255,255,255,.07);border:0}
+.hud-lv .bar i{border-radius:0;background:linear-gradient(90deg,#7c3aed,#22d3ee)}
+.hud-lv .xp{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em}
+
+/* 视图标题 */
+.vt{
+  font-family:var(--serif);font-size:26px;font-weight:900;letter-spacing:.02em;color:#fff;
+  text-shadow:0 0 20px rgba(168,85,247,.45),2px 2px 0 rgba(34,211,238,.16);
+  gap:9px;
+}
+.vt .oi{color:#a855f7;font-size:19px}
+.vs{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim2);
+  margin-bottom:20px;padding-bottom:12px;border-bottom:1px dashed rgba(255,255,255,.07);
+}
+.vs::before{content:'// ';color:rgba(168,85,247,.75)}
+
+/* 售票卡 */
+.tks{gap:12px}
+.tk{
+  border-radius:3px;padding:15px 15px 13px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
+  box-shadow:none;
+  transition:border-color .25s,transform .25s,background .25s;
+}
+.tk::after{display:none}
+.tk::before{display:none}
+.tk:hover,.tk:active{border-color:var(--line);background:rgba(168,85,247,.06);transform:translateY(-2px)}
+.tk .fic{font-size:19px;color:#67e8f9}
+.tk .price{
+  font-family:var(--mono);font-size:17px;font-weight:700;color:#fff;
+  right:14px;top:13px;letter-spacing:-.02em;
+}
+.tk .nm{font-size:15px;font-weight:700;color:#fff;margin-top:10px;letter-spacing:.02em}
+.tk .meta{
+  font-family:var(--mono);font-size:10px;line-height:1.9;color:var(--dim);
+  letter-spacing:.04em;margin-top:7px;
+}
+.tk .meta b{color:#e5e5ef;font-weight:500}
+.tk .buy{
+  margin-top:12px;height:32px;border-radius:2px;font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.16em;font-weight:500;background:rgba(168,85,247,.12);
+  border:1px solid rgba(168,85,247,.4);color:#e9d5ff;box-shadow:none;
+}
+.tk.free{border-color:rgba(245,158,11,.42);box-shadow:none}
+.tk.free .buy{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.55);color:#fcd34d}
+.tk.free .fic{color:#fcd34d}
+.tk.poor{opacity:.7;filter:none}
+.tk.poor .buy{background:transparent;border-color:rgba(255,255,255,.08);color:#4c4c5c}
+.tk.poor .price{color:var(--dim2)}
+
+/* 当前岗位 */
+.curjob{
+  border-radius:3px;padding:16px;margin-bottom:18px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);box-shadow:none;
+}
+.curjob .cic{
+  border-radius:2px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22);color:#67e8f9;
+}
+.curjob .cn{font-size:16px;font-weight:700;color:#fff}
+.curjob .cd{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.02em}
+.curjob .earn b{font-family:var(--mono);color:#fff;font-size:17px}
+.curjob .earn span{font-family:var(--mono);font-size:9.5px;color:#67e8f9;letter-spacing:.06em}
+.pgb{height:3px;border-radius:0;background:rgba(255,255,255,.07);border:0;margin-top:14px}
+.pgb i{border-radius:0;background:linear-gradient(90deg,#7c3aed,#22d3ee)}
+.curjob .st{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim2);margin-top:11px}
+.curjob .st .working{color:#67e8f9}
+.curjob .st .working .dot{background:#22d3ee}
+.btn-work{
+  height:36px;border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;font-weight:500;
+  padding:0 18px;
+}
+.btn-work.on{background:transparent;border:1px solid rgba(255,107,107,.4);color:#ff9b9b}
+.btn-work.off{background:#a855f7;border:1px solid #a855f7;color:#fff}
+
+/* 岗位行 */
+.jlist{gap:8px}
+.jrow{
+  border-radius:3px;padding:11px 13px;
+  background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);
+}
+.jrow.on{border-color:rgba(168,85,247,.55);background:rgba(168,85,247,.07)}
+.jrow .ji{
+  border-radius:2px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.2);color:#67e8f9;
+}
+.jrow.lock .ji{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.07);color:#4c4c5c}
+.jrow .jn{font-size:14px;font-weight:700;color:#fff;letter-spacing:.01em}
+.jrow .jn .l{
+  border-radius:2px;font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.08em;
+  padding:1px 6px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);color:#c4b5fd;
+}
+.jrow.lock .jn .l{background:transparent;border-color:rgba(255,255,255,.08);color:#4c4c5c}
+.jrow .jd{font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.01em}
+.jrow .jr .m{font-family:var(--mono);font-size:14px;font-weight:700;color:#fff}
+.jrow .jr .e{font-family:var(--mono);font-size:9.5px;color:#67e8f9}
+.jcnt{
+  border-radius:2px;font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.04em;
+  padding:1px 6px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22);color:#67e8f9;
+}
+.jcnt i{background:#22d3ee}
+
+/* 排行榜 */
+.rktabs{gap:8px;margin-bottom:14px}
+.rktab{
+  height:36px;border-radius:2px;font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.1em;background:transparent;border:1px solid rgba(255,255,255,.09);color:var(--dim);
+}
+.rktab.on{background:rgba(168,85,247,.16);border-color:#a855f7;color:#e9d5ff}
+.rklist{gap:8px}
+.rkrow{
+  border-radius:3px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);
+}
+.rkrow:nth-child(1){background:rgba(252,211,77,.07);border-color:rgba(252,211,77,.28)}
+.rkrow:nth-child(2){background:rgba(196,181,253,.06);border-color:rgba(196,181,253,.2)}
+.rkrow:nth-child(3){background:rgba(34,211,238,.06);border-color:rgba(34,211,238,.2)}
+.rkrow .no{font-family:var(--mono);font-weight:700;color:var(--dim)}
+.rkrow .no.m1{color:#fcd34d}.rkrow .no.m2{color:#ddd6fe}.rkrow .no.m3{color:#67e8f9}
+.rkrow .av{
+  border-radius:2px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  color:#e5e5ef;font-family:var(--serif);font-weight:900;
+}
+.rkrow .nm{font-size:14px;color:#fff}
+.rkrow .vl{font-family:var(--mono);font-size:13.5px;color:#67e8f9;font-weight:500}
+.rkrow.self{border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.07)}
+.rkrow .me{
+  border-radius:2px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  background:rgba(168,85,247,.2);color:#e9d5ff;padding:0 5px;margin-left:6px;vertical-align:1px;
+}
+.myrank{border-radius:3px;background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.3)}
+.myrank .r{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#c4b5fd}
+.myrank .v{font-family:var(--mono);color:#e9d5ff}
+.rknote{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim2)}
+.rkempty{font-family:var(--mono);font-size:11px;color:var(--dim2);line-height:2}
+.rkwin{
+  border-radius:3px;background:rgba(252,211,77,.06);border:1px solid rgba(252,211,77,.22);
+}
+.rkwin .wi{
+  border-radius:2px;background:rgba(252,211,77,.1);border:1px solid rgba(252,211,77,.26);color:#fcd34d;
+}
+.rkwin .wn{font-size:14px;color:#fff}
+.rkwin .wd{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.rkwin .wv{font-family:var(--mono);color:#fcd34d}
+
+/* 设置行 */
+.setrow{border-radius:3px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07)}
+.setrow .si{border-radius:2px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.24);color:#c4b5fd}
+.setrow .sn{font-size:14px;color:#fff}
+.setrow .sd{font-family:var(--mono);font-size:10px;color:var(--dim2)}
+.sw{border-radius:2px}
+.sw.on{background:#a855f7}
+.btn-danger{border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+
+/* 底栏 */
+.tabbar{
+  background:#08080e;border-top:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.tabbtn{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim2)}
+.tabbtn.on{color:#c4b5fd}
+.tabbtn.on .oi{color:#a855f7}
+
+/* 刮票页 */
+.ticket{
+  border-radius:3px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 24px 60px -30px #000;
+}
+.ticket::before,.ticket::after{background:#07070b;border-color:rgba(255,255,255,.08)}
+.tk-head .n{font-family:var(--serif);font-size:16px;font-weight:900;color:#fff;letter-spacing:.04em}
+.tk-head .s{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--dim2)}
+.tk-head .p{font-family:var(--mono);font-size:19px;color:#fff;font-weight:700}
+.tk-dash{border-top:1.5px dashed rgba(168,85,247,.3)}
+.scratch-area{border-radius:2px;background:#0a0a12;border:1px solid rgba(255,255,255,.07)}
+.under .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--dim2)}
+.under .amt{font-family:var(--mono);font-weight:700;letter-spacing:-.02em}
+.under .amt.win{color:#fcd34d;text-shadow:0 0 30px rgba(252,211,77,.45)}
+.under .amt.lose{color:#3f3f4d}
+.under .mult{font-family:var(--mono);font-size:11px;color:#67e8f9}
+.sp-tip{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim2)}
+.back{border-radius:2px;background:transparent;border:1px solid rgba(255,255,255,.09)}
+.sp-title{font-family:var(--serif);font-weight:900;font-size:16px}
+.sp-actions .btn{height:46px;border-radius:2px}
+
+/* 弹层 */
+.toast{border-radius:2px;background:#0d0d15;border:1px solid rgba(168,85,247,.35);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}
+.modal{border-radius:3px;background:#0b0b12;border:1px solid rgba(255,255,255,.09)}
+.bigwin .t{font-family:var(--mono);letter-spacing:.4em;color:#fcd34d}
+.bigwin .v{font-family:var(--mono);font-weight:700}
+.lvbanner{border-radius:2px;background:#a855f7;font-family:var(--mono);letter-spacing:.14em}
+/* 微调 */
+.jrow.lock{border-style:dashed;border-color:rgba(255,255,255,.10);opacity:.8}
+.jrow.lock .jn{color:#9a9aad}
+.jrow.lock .jd{color:#4c4c5c}
+.jrow.lock .jr .m{color:#4c4c5c}
+.pgb{height:4px}
+.tk{padding:16px 16px 14px}
+.tks{gap:13px}
+.tk .meta{line-height:2}
+.jrow{padding:12px 14px}
+.rkrow{padding:13px 14px}
+/* 设置页 */
+.setpanel{
+  border:1px solid rgba(255,255,255,.08);border-radius:3px;background:rgba(255,255,255,.03);
+  padding:0 15px 4px;margin-bottom:12px;
+}
+.set-h{
+  display:flex;align-items:center;gap:8px;padding:12px 0 10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#a855f7;
+}
+.set-h .oi{color:#22d3ee;font-size:13px}
+.set-line{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.07);
+  font-family:var(--mono);font-size:11.5px;
+}
+.set-line:last-child{border-bottom:0}
+.set-line .k{color:var(--dim);letter-spacing:.12em}
+.set-line b{color:#e5e5ef;font-weight:500;letter-spacing:.02em;word-break:break-all;text-align:right}
+.set-line b.ok{color:#4ade80}
+.set-line.tap{cursor:pointer;user-select:none}
+.set-line.tap:active{opacity:.7}
+.btn-logout{
+  width:100%;height:44px;border-radius:2px;background:transparent;
+  border:1px solid rgba(255,107,107,.32);color:#ff9b9b;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin-top:16px;cursor:pointer;
+}
+.set-foot{
+  text-align:center;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.16em;color:#3f3f4d;margin-top:20px;
+}
+/* ===== 顶部状态栏 v2 ===== */
+.hud{
+  display:block;
+  padding:calc(12px + env(safe-area-inset-top)) 18px 13px;
+  background:#08080e;border-bottom:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+}
+.hud-div{display:none}
+.hud-top{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:14px;margin-bottom:10px;
+}
+.hud-cash{min-width:0}
+.hud-cash .lb{
+  display:block;font-family:var(--mono);font-size:9px;letter-spacing:.28em;
+  color:#5f5f73;margin-bottom:3px;
+}
+.hud-cash .vl{
+  display:block;font-family:var(--mono);font-weight:700;
+  font-size:clamp(22px,6.6vw,28px);line-height:1.05;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 0 26px rgba(34,211,238,.30);
+  background:none;-webkit-text-fill-color:#fff;filter:none;
+}
+.hud-lv{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.hud-lv .lb{
+  font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.16em;
+  color:#c4b5fd;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.42);
+  border-radius:2px;padding:1px 7px;line-height:1.7;display:inline-block;
+}
+.hud-lv .xp{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:#5f5f73;
+}
+.hud .bar{
+  height:4px;border:0;border-radius:0;margin:0;
+  background:rgba(168,85,247,.10);overflow:hidden;
+}
+.hud .bar i{
+  display:block;height:100%;width:0;border-radius:0;
+  background:linear-gradient(90deg,#7c3aed,#a855f7 50%,#22d3ee);
+  box-shadow:0 0 12px rgba(168,85,247,.55);
+  transition:width .45s cubic-bezier(.4,0,.2,1);
+}
+/* ===== 排行榜改版：分段控件 + 无圆角榜单 ===== */
+.rktabs{
+  display:flex;gap:0;margin-bottom:16px;
+  border:1px solid rgba(255,255,255,.09);border-radius:0;overflow:hidden;
+}
+.rktab{
+  flex:1;height:38px;border:0;border-right:1px solid rgba(255,255,255,.09);
+  border-radius:0;background:transparent;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;
+  color:var(--dim);cursor:pointer;position:relative;transition:background .18s,color .18s;
+}
+.rktab:last-child{border-right:0}
+.rktab.on{background:rgba(168,85,247,.14);color:#e9d5ff;box-shadow:inset 0 -2px 0 #a855f7}
+.rktab .oi{font-size:13px}
+
+.rklist{
+  border:1px solid rgba(255,255,255,.08);border-radius:0;
+  background:rgba(255,255,255,.02);overflow:hidden;
+}
+.rkrow{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 15px;border-radius:0;background:none;
+  border-bottom:1px dashed rgba(255,255,255,.07);
+  transition:background .15s;
+}
+.rkrow:last-child{border-bottom:0}
+.rkrow:hover{background:rgba(255,255,255,.03)}
+.rkrow .no{
+  font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;
+  color:#5f5f73;flex:none;width:22px;
+}
+.rkrow.t1 .no{color:#fcd34d}
+.rkrow.t2 .no{color:#ddd6fe}
+.rkrow.t3 .no{color:#67e8f9}
+.rkrow.t1{background:rgba(252,211,77,.04)}
+.rkrow .nm{
+  flex:1;min-width:0;font-size:14px;color:#fff;letter-spacing:.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.rkrow .nm em{
+  display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;
+  color:var(--dim2);letter-spacing:.06em;margin-top:2px;
+}
+.rkrow .vl{
+  flex:none;font-family:var(--mono);font-size:13.5px;font-weight:500;
+  color:#67e8f9;letter-spacing:-.01em;
+}
+.rkrow.gold .vl{color:#fcd34d}
+.rkrow.self{background:rgba(168,85,247,.07)}
+.rkrow.self .nm{color:#e9d5ff}
+.rkrow .me{
+  font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  background:rgba(168,85,247,.2);color:#e9d5ff;padding:0 5px;margin-left:7px;
+  border-radius:0;vertical-align:1px;
+}
+.rkempty{
+  padding:34px 16px;text-align:center;
+  font-family:var(--mono);font-size:11px;line-height:2.1;color:var(--dim2);
+}
+
+.myrank{
+  display:flex;align-items:center;gap:12px;
+  border-radius:0;border:1px solid rgba(168,85,247,.3);
+  background:rgba(168,85,247,.07);
+  padding:12px 15px;margin-top:14px;
+}
+.myrank .r{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:#a855f7;flex:none;
+}
+.myrank .nm{flex:1;min-width:0;font-size:13.5px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.myrank .v{flex:none;font-family:var(--mono);font-size:12px;color:#e9d5ff}
+.rknote{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:#3f3f4d;
+  text-align:center;margin-top:16px;
+}
+/* 榜单微调 */
+.rkrow.t1{background:none}
+.rkrow.t1 .vl{color:#fcd34d}
+.rkrow.t2 .vl{color:#ddd6fe}
+.rkrow.t3 .vl{color:#67e8f9}
+.rkrow .nm em{display:inline;margin-left:8px;font-size:9.5px}
+.rkrow.gold .nm em{display:inline}
+/* ===== 售票台 v3：票根行 ===== */
+#tks{display:flex;flex-direction:column;gap:8px;grid-template-columns:none}
+@media(min-width:820px){#tks{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+.tk{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 14px;border-radius:0;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.022);
+  position:relative;transition:background .16s,border-color .16s;
+}
+.tk:hover{background:rgba(168,85,247,.06);border-color:rgba(168,85,247,.38)}
+.tk .tkface{
+  flex:none;min-width:44px;height:44px;padding:0 9px;border-radius:0;
+  border:1px solid rgba(34,211,238,.26);background:rgba(34,211,238,.05);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:14px;font-weight:700;color:#67e8f9;letter-spacing:-.03em;
+}
+.tk[data-t="b"] .tkface{border-color:rgba(168,85,247,.34);background:rgba(168,85,247,.07);color:#d8b4fe}
+.tk[data-t="c"] .tkface{border-color:rgba(252,211,77,.4);background:rgba(252,211,77,.06);color:#fcd34d}
+.tk .tkmain{flex:1;min-width:0}
+.tk .tkname{font-size:14.5px;font-weight:600;color:#fff;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .tkmeta{margin-top:4px;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:#63637a}
+.tk .tkmeta b{font-weight:500;color:#a5a5ba}
+.tk .tkmeta b.g{color:#fcd34d}
+.tk .tkmeta i{font-style:normal;color:#33333f;margin:0 5px}
+.tk .tkbuy{
+  flex:none;height:28px;padding:0 12px;border-radius:0;
+  border:1px solid rgba(168,85,247,.34);background:transparent;
+  display:flex;align-items:center;
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#d8b4fe;
+  transition:.16s;
+}
+.tk:hover .tkbuy{background:rgba(168,85,247,.2);border-color:#a855f7;color:#fff}
+.tk.free .tkbuy{border-color:rgba(252,211,77,.5);color:#fcd34d}
+.tk.free:hover .tkbuy{background:rgba(252,211,77,.16);color:#fde68a}
+.tk.poor{opacity:.52}
+.tk.poor .tkbuy{border-color:rgba(255,255,255,.08);color:#4c4c5c}
+.tk.poor:hover .tkbuy{background:transparent;border-color:rgba(255,255,255,.08);color:#4c4c5c}
 </style>
 </head>
 <body>
@@ -385,40 +1089,46 @@ body{
   </div>
   <div class="login-box">
     <div class="field">
+      <svg class="oi"><use href="#i-people"/></svg>
+      <input id="accInput" maxlength="16" placeholder="账号（字母数字，登录身份）" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
       <svg class="oi"><use href="#i-hubot"/></svg>
-      <input id="nickInput" maxlength="12" placeholder="输入你的昵称" autocomplete="off" spellcheck="false">
+      <input id="nickInput" maxlength="12" placeholder="昵称（排行榜上显示）" autocomplete="off" spellcheck="false">
     </div>
     <button class="btn btn-main" id="btnEnter">进 厂</button>
-    <button class="btn btn-ghost" id="btnRandom">随机来一个</button>
-    <div class="hint">这个名字会出现在排行榜上</div>
+    <button class="btn btn-ghost" id="btnRandom">随机起一个</button>
+    <div class="hint">账号就是你的身份，没有密码，记住了别丢</div>
   </div>
 </div>
 
 <!-- ================= 游戏 ================= -->
 <div class="screen hidden" id="game">
   <div class="hud">
-    <div class="hud-cash">
-      <div class="lb"><svg class="oi"><use href="#i-credit-card"/></svg>钞票</div>
-      <div class="vl" id="cashTxt">¥0</div>
+    <div class="hud-top">
+      <div class="hud-cash">
+        <span class="lb">CASH · 钞票</span>
+        <span class="vl" id="cashTxt">¥0</span>
+      </div>
+      <div class="hud-lv">
+        <span class="lb" id="lvTxt">LV 01</span>
+        <span class="xp" id="xpTxt">0 / 10</span>
+      </div>
     </div>
-    <div class="hud-lv">
-      <div class="lb" id="lvTxt">Lv.1</div>
-      <div class="bar"><i id="xpBar"></i></div>
-      <div class="xp" id="xpTxt">0 / 10</div>
-    </div>
+    <div class="bar"><i id="xpBar"></i></div>
   </div>
 
   <div id="views">
     <!-- 售票台 -->
     <section class="view on" id="v-machine">
-      <div class="vt"><svg class="oi"><use href="#i-gift"/></svg>售票台</div>
+      <div class="vt"><svg class="oi"><use href="#i-gift"/></svg>01 / 售票台</div>
       <div class="vs">选一张，刮开它，看看今天的运气</div>
       <div class="tks" id="tks"></div>
     </section>
 
     <!-- 打工 -->
     <section class="view" id="v-work">
-      <div class="vt"><svg class="oi"><use href="#i-briefcase"/></svg>打工</div>
+      <div class="vt"><svg class="oi"><use href="#i-briefcase"/></svg>02 / 打工</div>
       <div class="vs">钞票的唯一来路，点一次干一次</div>
       <div class="curjob">
         <div class="row1">
@@ -443,7 +1153,7 @@ body{
 
     <!-- 排行 -->
     <section class="view" id="v-rank">
-      <div class="vt"><svg class="oi"><use href="#i-trophy"/></svg>排行榜</div>
+      <div class="vt"><svg class="oi"><use href="#i-trophy"/></svg>03 / 排行榜</div>
       <div class="vs">只比等级和钞票，别的什么都没有</div>
       <div class="rktabs">
         <div class="rktab on" data-type="level"><svg class="oi"><use href="#i-graph"/></svg>等级榜</div>
@@ -458,27 +1168,33 @@ body{
 
     <!-- 设置 -->
     <section class="view" id="v-set">
-      <div class="vt"><svg class="oi"><use href="#i-gear"/></svg>设置</div>
-      <div class="vs">没什么可设的，就这几项</div>
+      <div class="vt"><svg class="oi"><use href="#i-gear"/></svg>04 / 设置</div>
+      <div class="vs">账号、数据、偏好</div>
 
-      <div class="setrow">
-        <div class="si"><svg class="oi"><use href="#i-unmute"/></svg></div>
-        <div class="sm"><div class="sn">音效</div><div class="sd">刮擦声、中奖音效</div></div>
-        <div class="sw on" id="swSound"></div>
+      <div class="setpanel">
+        <div class="set-h"><svg class="oi"><use href="#i-hubot"/></svg><span>ACCOUNT</span></div>
+        <div class="set-line"><span class="k">账号</span><b id="setAcc">—</b></div>
+        <div class="set-line"><span class="k">昵称</span><b id="setNick">—</b></div>
+        <div class="set-line"><span class="k">云端</span><b class="ok" id="setNet">已连接</b></div>
       </div>
 
-      <div class="setrow">
-        <div class="si"><svg class="oi"><use href="#i-hubot"/></svg></div>
-        <div class="sm"><div class="sn" id="setNick">—</div><div class="sd">排行榜上的名字</div></div>
+      <div class="setpanel">
+        <div class="set-h"><svg class="oi"><use href="#i-graph"/></svg><span>STATISTICS</span></div>
+        <div class="set-line"><span class="k">累计刮票</span><b id="setS1">0</b></div>
+        <div class="set-line"><span class="k">中奖次数</span><b id="setS2">0</b></div>
+        <div class="set-line"><span class="k">最大单张</span><b id="setS3">¥0</b></div>
       </div>
 
-      <div class="setrow">
-        <div class="si"><svg class="oi"><use href="#i-north-star"/></svg></div>
-        <div class="sm"><div class="sn" id="setStat">—</div><div class="sd">累计刮票 / 中奖 / 最大奖</div></div>
+      <div class="setpanel">
+        <div class="set-h"><svg class="oi"><use href="#i-unmute"/></svg><span>SOUND</span></div>
+        <div class="set-line tap" id="swSound">
+          <span class="k">音效</span>
+          <b id="setSoundTxt">开启</b>
+        </div>
       </div>
 
-      <button class="btn-danger" id="btnReset"><svg class="oi"><use href="#i-circle-slash"/></svg>清空本机存档</button>
-      <div class="rknote" style="margin-top:16px">刮刮暴富 v1.0 · 打工赚钱，刮票做梦</div>
+      <button class="btn-logout" id="btnLogout"><svg class="oi"><use href="#i-circle-slash"/></svg>退出登录</button>
+      <div class="set-foot">刮刮暴富 v2.1 · 打工赚钱，刮票做梦</div>
     </section>
 
     <!-- 刮票 -->
@@ -534,6 +1250,7 @@ var OFFLINE_CAP = 28800;           // 8 小时
 var REVEAL_AT = 0.55;              // 刮开 55% 自动揭晓
 var SAVE_KEY = 'scratchrich_save_v1';
 var NICKS_KEY = 'scratchrich_nick';
+var ACCS_KEY = 'scratchrich_account';
 
 var TICKETS = [
   {id:'t1', price:1,  name:'碰碰手气', icon:'gift',     maxMult:200,   odds:[[1,28.0],[2,8.5],[5,3.6],[20,1.05],[200,0.05]]},
@@ -723,9 +1440,9 @@ var SND = {
    ======================================================== */
 var S = null;
 
-function newSave(nickname, token){
+function newSave(nickname, token, account){
   return {
-    nickname: nickname, token: token || '',
+    account: account || '', nickname: nickname, token: token || '',
     cash: 0, level: 1, exp: 0,
     currentJob: 'brick', working: false,
     lastSeenAt: now(), workAcc: 0,
@@ -765,7 +1482,7 @@ var syncing = false, lastSync = 0, pendingOfflineSec = 0;
 
 function refreshHud(){
   $('cashTxt').textContent = fmtS(S.cash);
-  $('lvTxt').textContent = 'Lv.' + S.level;
+  $('lvTxt').textContent = 'LV ' + (S.level < 10 ? '0' : '') + S.level;
   var need = S.level >= MAX_LV ? 0 : expReq(S.level);
   $('xpTxt').textContent = S.level >= MAX_LV ? 'MAX' : (Math.floor(S.exp) + ' / ' + need);
   $('xpBar').style.width = S.level >= MAX_LV ? '100%' : Math.min(100, S.exp/need*100) + '%';
@@ -828,7 +1545,7 @@ function showView(name){
   $('views').scrollTop = 0;
   if(name === 'rank') loadRank(currentRankType);
   if(name === 'set') renderSet();
-  if(name === 'work') renderWork();
+  if(name === 'work'){ renderWork(); refreshJobCounts(); }
   if(name === 'machine') renderTickets();
 }
 
@@ -842,12 +1559,15 @@ function renderTickets(){
     var poor = !isFree && S.cash < t.price;
     var maxPrize = t.price * t.maxMult;
     var winRate = t.odds.reduce(function(a,b){ return a + b[1]; }, 0);
-    return '<div class="tk' + (poor ? ' poor' : '') + (isFree ? ' free' : '') + '" data-id="' + t.id + '">' +
-        '<div class="fic">' + icon(t.icon) + '</div>' +
-        '<div class="price">¥' + t.price + '</div>' +
-        '<div class="nm">' + t.name + '</div>' +
-        '<div class="meta">最高 <b>' + fmtS(maxPrize) + '</b><br>中奖率 <b>' + winRate.toFixed(1) + '%</b></div>' +
-        '<div class="buy">' + (poor ? '钞票不足' : (isFree ? '免费刮（剩 ' + S.free + ' 张）' : '买一张')) + '</div>' +
+    var tier = t.price >= 50 ? 'c' : (t.price >= 10 ? 'b' : 'a');
+    var btn = poor ? '不足' : (isFree ? '免费 ×' + S.free : '购买');
+    return '<div class="tk' + (poor ? ' poor' : '') + (isFree ? ' free' : '') + '" data-t="' + tier + '" data-id="' + t.id + '">' +
+        '<div class="tkface">¥' + t.price + '</div>' +
+        '<div class="tkmain">' +
+          '<div class="tkname">' + t.name + '</div>' +
+          '<div class="tkmeta">最高 <b class="g">' + fmtS(maxPrize) + '</b><i>/</i>中奖率 <b>' + winRate.toFixed(1) + '%</b></div>' +
+        '</div>' +
+        '<div class="tkbuy">' + btn + '</div>' +
       '</div>';
   }).join('');
 
@@ -1160,6 +1880,23 @@ function confetti(n){
 /* ========================================================
    打工
    ======================================================== */
+var jobCounts = {};
+
+function refreshJobCounts(){
+  if(!online) return;
+  var since = new Date(Date.now() - OFFLINE_CAP * 1000).toISOString();
+  sb('players?select=job_id&working=eq.true&last_seen=gt.' + encodeURIComponent(since))
+    .then(function(rows){
+      var c = {};
+      (rows || []).forEach(function(r){
+        if(!r.job_id) return;
+        c[r.job_id] = (c[r.job_id] || 0) + 1;
+      });
+      jobCounts = c;
+      if(S && !$('game').classList.contains('hidden')) renderWork();
+    }).catch(function(){});
+}
+
 function renderWork(){
   var job = JOB_MAP[S.currentJob] || JOBS[0];
   $('curIco').innerHTML = icon(job.icon);
@@ -1170,10 +1907,14 @@ function renderWork(){
 
   var st = $('workState'), btn = $('btnWork');
   if(S.working){
-    st.innerHTML = '<span class="working"><i class="dot"></i>正在上班</span>';
+    var cn = jobCounts[S.currentJob] || 0;
+    st.innerHTML = '<span class="working"><i class="dot"></i>正在上班</span>' +
+      (cn > 1 ? '<span class="jcnt"><i></i>当前 ' + cn + ' 人</span>' : '');
     btn.textContent = '下 班'; btn.className = 'btn-work on';
   }else{
-    st.innerHTML = '<span>已下班</span>';
+    var cn2 = jobCounts[S.currentJob] || 0;
+    st.innerHTML = '<span>已下班</span>' +
+      (cn2 ? '<span class="jcnt"><i></i>当前 ' + cn2 + ' 人</span>' : '');
     btn.textContent = '上 班'; btn.className = 'btn-work off';
     $('pgFill').style.width = '0%';
   }
@@ -1184,7 +1925,8 @@ function renderWork(){
     var on = j.id === S.currentJob && !lock;
     return '<div class="jrow' + (lock?' lock':'') + (on?' on':'') + '" data-id="' + j.id + '">' +
       '<div class="ji">' + icon(j.icon) + '</div>' +
-      '<div class="jm"><div class="jn">' + j.name + ' <span class="l">Lv.' + j.lv + '</span></div>' +
+      '<div class="jm"><div class="jn">' + j.name + ' <span class="l">Lv.' + j.lv + '</span>' +
+        ((jobCounts[j.id] || 0) ? '<span class="jcnt"><i></i>' + jobCounts[j.id] + ' 人</span>' : '') + '</div>' +
       '<div class="jd">' + (lock ? '需要 Lv.' + j.lv + ' 解锁' : j.desc) + '</div></div>' +
       '<div class="jr">' + (lock ? '<div class="m" style="color:#4E6157">—</div><div class="e" style="color:#4E6157">未解锁</div>'
         : '<div class="m">' + fmt(j.pay) + '</div><div class="e">+' + j.exp + ' 经验 · ' + j.sec + '秒</div>') +
@@ -1217,6 +1959,8 @@ function toggleWork(){
     toast('已下班');
   }
   save(); renderWork();
+  lastSync = 0; requestSync();       // 上下班状态立刻推给云端
+  refreshJobCounts();
 }
 
 function workTick(){
@@ -1358,12 +2102,15 @@ function requestSync(){
   if(!pendingOfflineSec && t - lastSync < 3000) return;
   lastSync = t;
   var offlineSec = pendingOfflineSec;
-  sb('players?nickname=eq.' + encodeURIComponent(S.nickname), {
+  var key = S.account ? ('account=eq.' + encodeURIComponent(S.account))
+                      : ('nickname=eq.' + encodeURIComponent(S.nickname));
+  sb('players?' + key, {
     method:'PATCH', prefer:'return=minimal',
     body: {
       level: S.level, exp: S.exp,
       cash: Math.max(0, Math.round(S.cash)),
       job_id: S.currentJob,
+      working: !!S.working,
       last_seen: new Date().toISOString()
     }
   }).then(function(){
@@ -1391,14 +2138,13 @@ function loadRank(type){
       }else{
         list.innerHTML = arr.map(function(it, i){
           var rank = i + 1;
-          var mcls = rank <= 3 ? ' m' + rank : '';
+          var mcls = rank <= 3 ? ' t' + rank : '';
           var isMe = it.nickname === S.nickname;
           var val = type === 'level' ? ('Lv.' + it.level) : fmtS(it.cash);
-          return '<div class="rkrow' + (isMe?' self':'') + '">' +
-            '<div class="no' + mcls + '">' + rank + '</div>' +
-            '<div class="av">' + esc(it.nickname.slice(0,1)) + '</div>' +
-            '<div class="nm">' + esc(it.nickname) + (isMe ? '<span class="me">我</span>' : '') + '</div>' +
-            '<div class="vl">' + val + '</div></div>';
+          return '<div class="rkrow' + mcls + (isMe?' self':'') + '">' +
+            '<span class="no">' + (rank < 10 ? '0' : '') + rank + '</span>' +
+            '<span class="nm">' + esc(it.nickname) + (isMe ? '<i class="me">我</i>' : '') + '</span>' +
+            '<span class="vl">' + val + '</span></div>';
         }).join('');
       }
 
@@ -1435,9 +2181,15 @@ function showMyRank(type, rank){
    设置
    ======================================================== */
 function renderSet(){
+  $('setAcc').textContent = S.account || '未绑定';
   $('setNick').textContent = S.nickname;
-  $('setStat').textContent = S.stats.totalScratched + ' 张 / ' + S.stats.totalWon + ' 次中奖 / ' + fmtS(S.stats.biggestWin);
-  $('swSound').classList.toggle('on', !S.muted);
+  $('setS1').textContent = S.stats.totalScratched;
+  $('setS2').textContent = S.stats.totalWon;
+  $('setS3').textContent = fmtS(S.stats.biggestWin);
+  $('setSoundTxt').textContent = S.muted ? '已关闭' : '开启';
+  var net = $('setNet');
+  net.textContent = navigator.onLine ? '已连接' : '离线';
+  net.className = navigator.onLine ? 'ok' : '';
 }
 
 /* ========================================================
@@ -1446,16 +2198,23 @@ function renderSet(){
 function boot(){
   SND.muted = false;
   var saved = load();
+  if(saved && !saved.account){
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    saved = null;
+  }
   if(saved){
     S = saved;
     SND.muted = !!S.muted;
     startGame(true);
   }
-  // 否则停在登录页
 
-  var lastNick = '';
-  try{ lastNick = localStorage.getItem(NICKS_KEY) || ''; }catch(e){}
+  var lastNick = '', lastAcc = '';
+  try{
+    lastNick = localStorage.getItem(NICKS_KEY) || '';
+    lastAcc = localStorage.getItem(ACCS_KEY) || '';
+  }catch(e){}
   if(lastNick) $('nickInput').value = lastNick;
+  if(lastAcc) $('accInput').value = lastAcc;
 }
 
 function randomNick(){
@@ -1466,72 +2225,74 @@ function randomNick(){
 
 function enterGame(){
   SND.init();
-  var nick = $('nickInput').value.trim();
+  var acc = ($('accInput').value || '').trim();
+  var nick = ($('nickInput').value || '').trim();
+
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(acc)){ toast('账号 3-16 位，只能用字母数字和下划线'); return; }
   if(nick.length < 2){ toast('昵称至少 2 个字'); return; }
   if(nick.length > 12){ toast('昵称最多 12 个字'); return; }
-  try{ localStorage.setItem(NICKS_KEY, nick); }catch(e){}
+
+  try{
+    localStorage.setItem(ACCS_KEY, acc);
+    localStorage.setItem(NICKS_KEY, nick);
+  }catch(e){}
 
   $('btnEnter').disabled = true;
   $('btnEnter').textContent = '进厂中…';
 
-  function done(token, saveObj){
-    if(saveObj){
-      S = saveObj; S.nickname = nick;
-      S.stats = S.stats || {totalScratched:0,totalWon:0,biggestWin:0};
-      S.working = !!S.working;
-      // 服务端存档只要还是白纸一张，就照新号待遇再送 3 张 1 元票
-      S.free = (S.cash <= 0 && S.level <= 1 && (S.exp || 0) <= 0) ? 3 : 0;
-      S.workAcc = 0; S.muted = false;
-    }else{
-      S = newSave(nick, token || '');
-    }
+  function fail(msg){
+    $('btnEnter').disabled = false;
+    $('btnEnter').textContent = '进 厂';
+    toast(msg || '连不上云端，检查网络');
+  }
+
+  function fromRow(p){
+    var old = load();
+    return {
+      account: acc, nickname: p.nickname || nick, token: p.token || '',
+      cash: p.cash || 0, level: p.level || 1, exp: p.exp || 0,
+      currentJob: p.job_id || 'brick', working: !!p.working,
+      lastSeenAt: p.last_seen ? Date.parse(p.last_seen) : now(),
+      workAcc: 0, free: 0,
+      stats: (old && old.account === acc && old.stats) ? old.stats : {totalScratched:0,totalWon:0,biggestWin:0},
+      muted: old ? !!old.muted : false
+    };
+  }
+
+  function enterWith(sv){
+    S = sv;
+    // 云端存档还是白纸一张，就照新号待遇再送 3 张 1 元票
+    S.free = (S.cash <= 0 && S.level <= 1 && (S.exp || 0) <= 0) ? 3 : 0;
+    SND.muted = !!S.muted;
     save();
     startGame(false);
   }
 
-  if(!online){ done('', null); return; }
+  if(!online){ enterWith(newSave(nick, '', acc)); return; }
 
-  function fromRow(p){
-    return {
-      nickname: nick, token: p.token || '',
-      cash: p.cash || 0, level: p.level || 1, exp: p.exp || 0,
-      currentJob: p.job_id || 'brick', working: false,
-      lastSeenAt: p.last_seen ? Date.parse(p.last_seen) : now(),
-      workAcc: 0, free: 0,
-      stats: {totalScratched:0,totalWon:0,biggestWin:0},
-      muted: false
-    };
-  }
-  function findMe(){
-    return sb('players?select=*&nickname=eq.' + encodeURIComponent(nick));
+  function findByAccount(){
+    return sb('players?select=*&account=eq.' + encodeURIComponent(acc));
   }
 
-  findMe().then(function(rows){
-    if(rows && rows.length){
-      var p = rows[0];
-      done(p.token, fromRow(p));
-      return;
-    }
+  findByAccount().then(function(rows){
+    if(rows && rows.length){ enterWith(fromRow(rows[0])); return; }
+
     var token = 'tk' + Math.random().toString(36).slice(2,10) + now().toString(36);
     sb('players', {method:'POST', prefer:'return=minimal', body:{
-      nickname: nick, token: token, level:1, exp:0, total_exp:0, cash:0, job_id:'brick'
+      account: acc, nickname: nick, token: token,
+      level:1, exp:0, total_exp:0, cash:0, job_id:'brick', working:false
     }}).then(function(){
-      done(token, null);
+      enterWith(newSave(nick, token, acc));
     }).catch(function(){
-      // 可能昵称刚好被别人抢注，再查一次
-      findMe().then(function(r2){
-        if(r2 && r2.length) done(r2[0].token, null);
-        else { toast('云端开号失败，先单机玩'); done('', null); }
-      }).catch(function(){
-        toast('连不上云端，先单机玩');
-        done('', null);
-      });
+      findByAccount().then(function(r2){
+        if(r2 && r2.length) enterWith(fromRow(r2[0]));
+        else fail('开号失败，换一个账号试试');
+      }).catch(function(){ fail('连不上云端，检查网络'); });
     });
-  }).catch(function(){
-    toast('连不上云端，先单机玩');
-    done('', null);
-  });
+  }).catch(function(){ fail('连不上云端，检查网络'); });
 }
+
+var countTimer = null;
 
 function startGame(isResume){
   $('login').classList.add('hidden');
@@ -1555,6 +2316,11 @@ function startGame(isResume){
   if(tickTimer) clearInterval(tickTimer);
   tickTimer = setInterval(workTick, 100);
 
+  // 打工人数：进游戏就拉一次，之后 30 秒刷一次
+  refreshJobCounts();
+  if(countTimer) clearInterval(countTimer);
+  countTimer = setInterval(refreshJobCounts, 30000);
+
   // 排行榜自动刷新
   if(rankTimer) clearInterval(rankTimer);
   rankTimer = setInterval(function(){
@@ -1572,9 +2338,14 @@ function startGame(isResume){
 $('btnEnter').addEventListener('click', enterGame);
 $('btnRandom').addEventListener('click', function(){
   $('nickInput').value = randomNick();
+  if(!($('accInput').value || '').trim()){
+    $('accInput').value = 'user' + Math.floor(1000 + Math.random() * 9000);
+  }
 });
-$('nickInput').addEventListener('keydown', function(e){
-  if(e.key === 'Enter') enterGame();
+['nickInput','accInput'].forEach(function(id){
+  $(id).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') enterGame();
+  });
 });
 
 document.querySelectorAll('.tabbtn').forEach(function(b){
@@ -1608,17 +2379,19 @@ $('swSound').addEventListener('click', function(){
   toast(S.muted ? '音效已关闭' : '音效已开启');
 });
 
-$('btnReset').addEventListener('click', function(){
+$('btnLogout').addEventListener('click', function(){
   $('modalHost').innerHTML =
-    '<div class="mask"><div class="modal"><h3>要清空存档吗</h3>' +
-    '<div class="msub">钞票、等级、统计全部归零，退不回来</div>' +
-    '<button class="btn btn-main" id="rsOk" style="background:linear-gradient(100deg,#FF6B6B,#FF9B9B);color:#2A0505">清空</button>' +
-    '<button class="btn btn-ghost" id="rsNo">算了</button></div></div>';
-  $('rsOk').addEventListener('click', function(){
+    '<div class="mask"><div class="modal"><h3>退出登录</h3>' +
+    '<div class="msub">云端存档不会丢，下次用账号登录就能找回。' +
+    '换号玩也走这里。</div>' +
+    '<button class="btn btn-main" id="loOk">退出</button>' +
+    '<button class="btn btn-ghost" id="loNo">算了</button></div></div>';
+  $('loOk').addEventListener('click', function(){
+    if(S) requestSync();
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
-    location.reload();
+    setTimeout(function(){ location.reload(); }, 260);
   });
-  $('rsNo').addEventListener('click', function(){ $('modalHost').innerHTML = ''; });
+  $('loNo').addEventListener('click', function(){ $('modalHost').innerHTML = ''; });
 });
 
 document.querySelectorAll('.rktab').forEach(function(b){
