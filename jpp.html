@@ -61,6 +61,36 @@ svg.ic{width:1.1em;height:1.1em;stroke:currentColor;fill:none;stroke-width:1.7;s
 }
 .top button:hover,.top a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
 
+/* 赞助按钮 */
+.sp{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;cursor:pointer;
+  color:var(--dim);background:rgba(255,255,255,.02);
+  border:1px solid var(--line2);border-radius:2px;padding:5px 10px;
+  white-space:nowrap;
+  transition:color .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+.sp:hover,.sp.on{
+  color:#fff;border-color:var(--purple);background:rgba(168,85,247,.16);
+  box-shadow:0 0 14px rgba(168,85,247,.30);
+}
+.sp-sep{width:1px;height:16px;background:var(--line2);margin:0 2px}
+
+/* 赞助二维码弹层 */
+.qr-pop{position:fixed;top:54px;right:20px;z-index:80;display:none}
+.qr-pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.qr-card{
+  border:1px solid var(--line);border-radius:3px;background:#0b0b12;padding:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.75);
+}
+.qr-card img{
+  display:block;width:200px;height:200px;object-fit:contain;
+  background:#fff;border:1px solid var(--line2);
+}
+.qr-cap{display:flex;align-items:baseline;gap:8px;margin-top:9px}
+.qr-cap b{font-size:12.5px;font-weight:500;color:#eaeaf2}
+.qr-cap span{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim)}
+
 /* ===== 工作区 ===== */
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 
@@ -222,7 +252,9 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
   <div class="right">
     <button id="navPool" type="button">卡池</button>
     <button id="navManual" type="button">说明书</button>
-    <a href="index.html">返回主页</a>
+    <span class="sp-sep" aria-hidden="true"></span>
+    <button class="sp" type="button" data-qr="https://daoyidle.com/wx.jpg" data-name="微信支付">微信</button>
+    <button class="sp" type="button" data-qr="https://daoyidle.com/zfb.jpg" data-name="支付宝">支付宝</button>
   </div>
 </div>
 
@@ -282,6 +314,13 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
       <li>海克斯每局抽 <b>4 张</b>，抽满后点「重置本局」开下一把。</li>
       <li>有好的建议可以发给官方客服 QQ：<b>1109987551</b>，或邮箱 <b>1109987551@qq.com</b>。</li>
     </ol>
+  </div>
+</div>
+
+<div class="qr-pop" id="qrPop">
+  <div class="qr-card">
+    <img id="qrImg" alt="赞助二维码">
+    <div class="qr-cap"><b id="qrName">微信支付</b><span>扫码赞助</span></div>
   </div>
 </div>
 
@@ -750,6 +789,35 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
     if (e.key !== 'Escape') return;
     if (manual.classList.contains('open')) closeModal(manual);
     if (poolModal.classList.contains('open')) closeModal(poolModal);
+    closePop();
+  });
+
+  /* ===== 赞助二维码 ===== */
+  var qrPop = document.getElementById('qrPop');
+  var qrImg = document.getElementById('qrImg');
+  var qrName = document.getElementById('qrName');
+  var spBtns = document.querySelectorAll('.sp');
+
+  function closePop() {
+    qrPop.classList.remove('on');
+    for (var i = 0; i < spBtns.length; i++) spBtns[i].classList.remove('on');
+  }
+
+  Array.prototype.forEach.call(spBtns, function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var same = qrPop.classList.contains('on') && qrImg.getAttribute('src') === btn.dataset.qr;
+      closePop();
+      if (same) return;
+      qrImg.src = btn.dataset.qr;
+      qrName.textContent = btn.dataset.name;
+      qrPop.classList.add('on');
+      btn.classList.add('on');
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!qrPop.contains(e.target)) closePop();
   });
 
   sync();
