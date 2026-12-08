@@ -1433,7 +1433,7 @@ body::after{
       <div class="jp" id="jpBar" style="display:none">
         <div class="jp-k"><svg class="oi"><use href="#i-trophy"/></svg>JACKPOT · 全服头奖池</div>
         <div class="jp-v" id="jpAmt">¥5,000</div>
-        <div class="jp-s">每张票 <b>5%</b> 票钱注入池子 · 刮中任意票<b>最高倍</b>全拿</div>
+        <div class="jp-s">每张票 <b>50%</b> 票钱注入池子 · 刮中任意票<b>最高倍</b>全拿</div>
       </div>
       <div class="tks" id="tks"></div>
     </section>
@@ -3120,7 +3120,9 @@ function sb(path, opt){
 }
 
 /* ---------- 头奖池 ---------- */
-var JACK = {amount: 5000, ok: false};
+var JACK_BASE = 100;              // 底池 ¥100
+var JACK_OLD_RESET = 500000;      // 服务端 pool_claim 里写死的旧重置值（分），中奖后要补一刀拉回来
+var JACK = {amount: JACK_BASE, ok: false};
 
 function paintJackpot(){
   var bar = $('jpBar');
@@ -3142,7 +3144,7 @@ function loadJackpot(){
 
 function poolAdd(priceYuan){
   if(!JACK.ok) return;
-  var cents = Math.round(priceYuan * 5);   // 票面价 ×5%，单位：分
+  var cents = Math.round(priceYuan * 50);  // 票面价 ×50%，单位：分
   if(cents <= 0) return;
   sb('rpc/pool_add', {method:'POST', body:{n: cents}}).then(function(v){
     if(v !== null && v !== undefined && !isNaN(Number(v))){
@@ -3158,8 +3160,15 @@ function poolClaim(){
     .then(function(v){
       var got = Number(v);
       got = isNaN(got) ? 0 : Math.max(0, Math.round(got / 100));
-      JACK.amount = 5000;
+      JACK.amount = JACK_BASE;
       paintJackpot();
+      // 服务端函数仍按旧基准重置，这里补一刀把池子压回 JACK_BASE
+      sb('rpc/pool_add', {method:'POST', body:{n: JACK_BASE * 100 - JACK_OLD_RESET}}).then(function(v2){
+        if(v2 !== null && v2 !== undefined && !isNaN(Number(v2))){
+          JACK.amount = Math.max(0, Math.round(Number(v2) / 100));
+          paintJackpot();
+        }
+      }).catch(function(){});
       return got;
     })
     .catch(function(){ return 0; });
