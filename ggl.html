@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080D0A">
+<title>刮刮暴富</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23112018'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23FFC93C' font-family='sans-serif' font-weight='bold'%3E%C2%A5%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070C09; --bg2:#0C1410;
+  --card:#111C15; --card2:#16241B;
+  --line:#1F2F26; --line2:#2B4033;
+  --green:#2ED573; --green-d:#16A85A; --green-l:#7CEBA8;
+  --gold:#FFC93C; --gold-d:#D99E00;
+  --text:#E9F2EC; --dim:#8CA095; --dim2:#5E7267;
+  --red:#FF6B6B;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:radial-gradient(800px 460px at 50% -160px,rgba(46,213,115,.13),transparent 70%),var(--bg);
+  color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;user-select:none;
+}
+.oi{width:1em;height:1em;fill:currentColor;display:inline-block;vertical-align:-.13em;flex:none}
+.hidden{display:none!important}
+.screen{height:100dvh;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ============ 登录 ============ */
+#login{
+  justify-content:center;align-items:center;padding:0 28px;
+  background:radial-gradient(700px 420px at 50% 12%,rgba(255,201,60,.10),transparent 70%),var(--bg);
+}
+.brand{text-align:center;margin-bottom:34px}
+.brand h1{
+  font-size:44px;margin:0 0 6px;letter-spacing:3px;font-weight:900;line-height:1.1;
+  background:linear-gradient(100deg,#FFF3C4,var(--gold) 34%,var(--green) 80%,var(--green-l));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand p{margin:0;color:var(--dim);font-size:13px;letter-spacing:.5px}
+.login-box{width:100%;max-width:340px}
+.field{
+  display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line2);
+  border-radius:14px;padding:0 14px;height:52px;transition:.2s
+}
+.field:focus-within{border-color:var(--green-d);box-shadow:0 0 0 3px rgba(46,213,115,.12)}
+.field .oi{color:var(--dim2);font-size:17px}
+.field input{
+  flex:1;background:none;border:none;outline:none;color:var(--text);font-size:16px;font-family:inherit;
+  min-width:0;letter-spacing:.5px
+}
+.field input::placeholder{color:#4A5C52}
+.btn{
+  appearance:none;border:none;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:2px;
+  border-radius:14px;cursor:pointer;transition:transform .12s,filter .2s;display:flex;align-items:center;
+  justify-content:center;gap:8px;width:100%
+}
+.btn:active{transform:scale(.975)}
+.btn-main{height:52px;background:linear-gradient(100deg,var(--green),var(--green-l));color:#04140B;margin-top:12px;
+  box-shadow:0 10px 26px -12px rgba(46,213,115,.9)}
+.btn-main:disabled{filter:grayscale(.7) brightness(.6);box-shadow:none}
+.btn-ghost{height:44px;background:rgba(255,255,255,.04);color:var(--dim);border:1px solid var(--line2);margin-top:12px;font-weight:600;letter-spacing:1px}
+.hint{font-size:12px;color:var(--dim2);text-align:center;margin-top:14px;line-height:1.7}
+
+/* ============ 主框架 ============ */
+#game{background:var(--bg)}
+.hud{
+  flex:none;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(180deg,rgba(12,20,16,.98),rgba(7,12,9,.7));
+  border-bottom:1px solid var(--line);backdrop-filter:blur(12px);z-index:20
+}
+.hud-cash{flex:1;min-width:0}
+.hud-cash .lb{font-size:10.5px;color:var(--dim2);letter-spacing:2px;display:flex;align-items:center;gap:4px}
+.hud-cash .vl{
+  font-size:25px;font-weight:900;color:var(--gold);line-height:1.15;font-variant-numeric:tabular-nums;
+  letter-spacing:.5px;text-shadow:0 0 22px rgba(255,201,60,.25)
+}
+.hud-lv{flex:none;text-align:right;width:104px}
+.hud-lv .lb{font-size:12.5px;font-weight:800;color:var(--green-l);letter-spacing:.5px}
+.hud-lv .bar{height:5px;border-radius:99px;background:#0C1A12;overflow:hidden;margin-top:5px;border:1px solid #1B2B22}
+.hud-lv .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green-d),var(--green-l));transition:width .45s ease}
+.hud-lv .xp{font-size:10px;color:var(--dim2);margin-top:3px;font-variant-numeric:tabular-nums}
+
+#views{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
+.view{display:none;padding:16px 18px calc(96px + env(safe-area-inset-bottom));animation:vin .26s ease}
+.view.on{display:block}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vt{font-size:19px;font-weight:800;margin:4px 0 4px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.vt .oi{color:var(--green);font-size:18px}
+.vs{font-size:12px;color:var(--dim2);margin-bottom:16px}
+
+/* ============ 票券 ============ */
+.tks{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tk{
+  position:relative;border-radius:15px;padding:13px;border:1px solid var(--line2);overflow:hidden;
+  background:linear-gradient(155deg,#17281E,#0E1811);transition:transform .14s,box-shadow .2s
+}
+.tk:active{transform:scale(.98)}
+.tk::after{
+  content:"";position:absolute;right:-30px;top:-30px;width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,201,60,.15),transparent 70%);pointer-events:none
+}
+.tk .fic{font-size:22px;color:var(--gold);line-height:1}
+.tk .price{position:absolute;right:12px;top:10px;font-size:18px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.tk .nm{font-size:13.5px;font-weight:700;margin-top:8px;color:#EDF7F0}
+.tk .meta{font-size:10.5px;color:var(--dim2);margin-top:5px;line-height:1.6}
+.tk .meta b{color:#A8E6BF;font-weight:600}
+.tk .buy{
+  margin-top:10px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:12.5px;font-weight:800;background:linear-gradient(100deg,var(--green),var(--green-l));color:#04140B;
+  letter-spacing:1px
+}
+.tk.poor .buy{background:#1B2A21;color:#4E6157;letter-spacing:0}
+.tk.free{border-color:rgba(255,201,60,.45);box-shadow:0 0 0 1px rgba(255,201,60,.16),0 18px 40px -24px rgba(255,201,60,.6)}
+.tk.free .buy{background:linear-gradient(100deg,var(--gold-d),var(--gold));color:#1A1200}
+
+/* ============ 刮票页 ============ */
+#v-scratch{padding-top:10px}
+.sp-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--card);
+  border:1px solid var(--line2);color:var(--dim);font-size:17px
+}
+.sp-title{font-size:15px;font-weight:700}
+.sp-title span{font-size:11.5px;color:var(--dim2);font-weight:400;margin-left:6px}
+
+.ticket{
+  position:relative;border-radius:18px;padding:14px;overflow:hidden;
+  background:linear-gradient(168deg,#1B2E22,#0E1811 62%,#152219);
+  border:1px solid var(--line2);box-shadow:0 22px 50px -22px #000
+}
+.ticket::before,.ticket::after{
+  content:"";position:absolute;left:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg);
+  border:1px solid var(--line2);top:50%;transform:translateY(-50%)
+}
+.ticket::after{left:auto;right:-9px}
+.tk-head{display:flex;justify-content:space-between;align-items:flex-start;padding:2px 6px 10px}
+.tk-head .n{font-size:14px;font-weight:800;letter-spacing:1px;color:#E9F7EE}
+.tk-head .s{font-size:10px;color:var(--dim2);letter-spacing:2px;margin-top:1px}
+.tk-head .p{font-size:20px;font-weight:900;color:var(--gold)}
+.tk-dash{border-top:1.5px dashed rgba(255,201,60,.28);margin:0 4px}
+
+.scratch-area{position:relative;height:232px;margin:12px 4px;border-radius:13px;overflow:hidden;
+  background:linear-gradient(160deg,#0A1A11,#0F2418);border:1px solid #1D3327}
+.under{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;text-align:center
+}
+.under .lbl{font-size:11px;color:var(--dim2);letter-spacing:3px}
+.under .amt{font-size:44px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.under .amt.win{color:var(--gold);text-shadow:0 0 30px rgba(255,201,60,.5)}
+.under .amt.lose{color:#4E6157;font-size:26px;letter-spacing:1px}
+.under .mult{font-size:12px;color:#8BE9B0;font-weight:700}
+.under .amt.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+#scratchCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .25s}
+#scratchCanvas.gone{opacity:0;pointer-events:none}
+
+.sp-tip{text-align:center;font-size:11.5px;color:var(--dim2);margin-top:10px;letter-spacing:.5px}
+.sp-actions{display:flex;gap:9px;margin-top:16px}
+.sp-actions .btn{flex:1;height:48px;font-size:14px;letter-spacing:1px}
+.btn-gold{background:linear-gradient(100deg,var(--gold-d),var(--gold));color:#1A1200;box-shadow:0 10px 26px -14px rgba(255,201,60,.9)}
+.btn-line{background:rgba(255,255,255,.04);color:#B9CDBF;border:1px solid var(--line2)}
+
+/* 演出层 */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,232,150,.95),rgba(255,201,60,.35) 35%,transparent 70%);
+  animation:fl .9s ease-out forwards}
+@keyframes fl{0%{opacity:0;transform:scale(.6)}18%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+.particle{position:absolute;font-size:20px;color:var(--gold);will-change:transform,opacity;animation:pfly 1.5s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes pfly{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}15%{opacity:1}
+100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--rot))}}
+.confetti{position:absolute;width:8px;height:14px;border-radius:2px;animation:cf 2.6s linear forwards}
+@keyframes cf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(105vh) rotate(720deg)}}
+.shake{animation:sh .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes sh{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.bigwin{
+  position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,rgba(20,16,0,.62),rgba(3,7,5,.88) 70%);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:bw .4s ease forwards
+}
+@keyframes bw{from{opacity:0}to{opacity:1}}
+.bigwin .t{font-size:13px;color:var(--gold);letter-spacing:8px;margin-bottom:14px;
+  animation:bwt .5s cubic-bezier(.2,1.5,.4,1) .1s both}
+@keyframes bwt{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.bigwin .v{font-size:clamp(30px,10.5vw,54px);font-weight:900;color:#FFF6D8;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 44px rgba(255,201,60,.85),0 6px 30px rgba(0,0,0,.9);letter-spacing:-1px;
+  padding:0 16px;animation:bwv .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes bwv{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+
+/* ============ 打工 ============ */
+.curjob{
+  background:linear-gradient(150deg,#17281E,#0F1A13);border:1px solid var(--line2);border-radius:16px;
+  padding:15px;margin-bottom:16px;position:relative;overflow:hidden
+}
+.curjob .row1{display:flex;align-items:center;gap:11px}
+.curjob .cic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(46,213,115,.12);border:1px solid rgba(46,213,115,.25);color:var(--green);font-size:20px}
+.curjob .cn{font-size:15px;font-weight:800}
+.curjob .cd{font-size:11.5px;color:var(--dim2)}
+.curjob .earn{margin-left:auto;text-align:right}
+.curjob .earn b{display:block;font-size:16px;color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
+.curjob .earn span{font-size:10.5px;color:#6ED9A0}
+.pgb{margin-top:13px;height:8px;border-radius:99px;background:#0A160F;overflow:hidden;border:1px solid #1A2A20}
+.pgb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green-d),var(--green-l));transition:width .1s linear}
+.curjob .st{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px;color:var(--dim2)}
+.curjob .st .working{color:var(--green);font-weight:700;display:flex;align-items:center;gap:5px}
+.curjob .st .working .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.btn-work{height:40px;padding:0 20px;border-radius:11px;font-size:13.5px;font-weight:800;letter-spacing:1px;
+  border:none;font-family:inherit;cursor:pointer}
+.btn-work.on{background:rgba(255,107,107,.14);color:#FFAFAF;border:1px solid rgba(255,107,107,.3)}
+.btn-work.off{background:linear-gradient(100deg,var(--green),var(--green-l));color:#04140B}
+
+.jlist{display:grid;gap:8px}
+.jrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:10px 12px;transition:.15s;position:relative}
+.jrow.on{border-color:rgba(46,213,115,.45);background:linear-gradient(100deg,rgba(46,213,115,.1),rgba(46,213,115,.03))}
+.jrow.lock{opacity:.45}
+.jrow .ji{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:rgba(46,213,115,.1);border:1px solid rgba(46,213,115,.2);color:var(--green);font-size:16px}
+.jrow.lock .ji{background:rgba(140,160,149,.07);border-color:var(--line);color:var(--dim2)}
+.jrow .jm{flex:1;min-width:0}
+.jrow .jn{font-size:13.5px;font-weight:700;color:#E6F2EA;display:flex;align-items:center;gap:6px}
+.jrow .jn .l{font-size:10px;font-weight:700;padding:0 6px;border-radius:99px;
+  background:rgba(255,201,60,.12);color:var(--gold);border:1px solid rgba(255,201,60,.25)}
+.jrow.lock .jn .l{background:rgba(255,107,107,.1);color:#FFAFAF;border-color:rgba(255,107,107,.28)}
+.jrow .jd{font-size:10.5px;color:var(--dim2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jrow .jr{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.jrow .jr .m{font-size:14px;font-weight:900;color:var(--gold)}
+.jrow .jr .e{font-size:10px;color:#6ED9A0}
+
+/* ============ 排行榜 ============ */
+.rktabs{display:flex;gap:7px;margin-bottom:12px}
+.rktab{flex:1;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--dim);cursor:pointer}
+.rktab.on{background:rgba(46,213,115,.13);border-color:rgba(46,213,115,.35);color:var(--green-l)}
+.rklist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rkrow{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid rgba(31,47,38,.7);font-size:13px}
+.rkrow:last-child{border-bottom:none}
+.rkrow .no{width:24px;text-align:center;font-weight:900;color:var(--dim2);font-variant-numeric:tabular-nums;font-size:12.5px}
+.rkrow .no.m1{color:#FFD84D}.rkrow .no.m2{color:#D8E3DC}.rkrow .no.m3{color:#E0A86B}
+.rkrow .av{width:26px;height:26px;border-radius:9px;background:#1A2B21;display:grid;place-items:center;
+  font-size:11px;color:#8BE9B0;flex:none}
+.rkrow .nm{flex:1;min-width:0;color:#DDEBE2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.rkrow .me{font-size:9.5px;color:var(--green);border:1px solid rgba(46,213,115,.4);padding:0 5px;border-radius:99px;flex:none}
+.rkrow .vl{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:800;font-size:13px}
+.rkrow.self{background:rgba(46,213,115,.08)}
+.rkempty{padding:34px 16px;text-align:center;color:var(--dim2);font-size:12.5px;line-height:1.9}
+.myrank{margin-top:12px;background:rgba(46,213,115,.07);border:1px solid rgba(46,213,115,.28);
+  border-radius:13px;padding:11px 14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.myrank .r{font-size:11px;color:var(--dim)}
+.myrank .v{margin-left:auto;color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
+.rknote{font-size:11px;color:var(--dim2);text-align:center;margin-top:12px;line-height:1.8}
+
+/* ============ 设置 ============ */
+.setrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:13px 14px;margin-bottom:9px}
+.setrow .si{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:rgba(46,213,115,.1);color:var(--green);font-size:15px}
+.setrow .sm{flex:1;min-width:0}
+.setrow .sn{font-size:13.5px;font-weight:600;color:#E6F2EA}
+.setrow .sd{font-size:11px;color:var(--dim2);margin-top:1px}
+.sw{width:48px;height:28px;border-radius:99px;background:#1B2A21;position:relative;transition:.22s;flex:none;border:1px solid var(--line2)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#5E7267;transition:.22s}
+.sw.on{background:rgba(46,213,115,.28);border-color:rgba(46,213,115,.5)}
+.sw.on::after{left:22px;background:var(--green)}
+.btn-danger{height:44px;border-radius:12px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);
+  color:#FFAFAF;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;
+  margin-top:14px;cursor:pointer;font-family:inherit;width:100%}
+
+/* ============ 底部导航 ============ */
+.tabbar{
+  flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+  background:rgba(9,15,11,.95);border-top:1px solid var(--line);backdrop-filter:blur(18px);z-index:30
+}
+.tabbtn{
+  appearance:none;background:none;border:none;color:var(--dim2);font-family:inherit;font-size:10.5px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;border-radius:12px;cursor:pointer;
+  position:relative;transition:.18s
+}
+.tabbtn .oi{font-size:19px}
+.tabbtn.on{color:var(--green)}
+.tabbtn.on .oi{transform:translateY(-1px)}
+.tabbtn.on::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:16px;height:2.5px;
+  border-radius:99px;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+/* ============ 模态 ============ */
+.mask{position:fixed;inset:0;background:rgba(3,7,5,.82);backdrop-filter:blur(6px);z-index:90;
+  display:flex;align-items:center;justify-content:center;padding:24px;animation:fi .22s ease}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:340px;background:linear-gradient(175deg,#152219,#0D1710);border:1px solid var(--line2);
+  border-radius:20px;padding:20px;animation:mi .34s cubic-bezier(.2,1.2,.35,1);box-shadow:0 30px 70px -20px #000
+}
+@keyframes mi{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
+.modal h3{margin:0 0 3px;font-size:17.5px;text-align:center;letter-spacing:.5px}
+.modal .msub{text-align:center;font-size:11.5px;color:var(--dim2);margin-bottom:16px}
+.mline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;
+  border-bottom:1px dashed rgba(43,64,51,.8);font-size:13.5px}
+.mline:last-of-type{border-bottom:none}
+.mline span{color:var(--dim)}
+.mline b{color:var(--gold);font-variant-numeric:tabular-nums;font-size:14.5px}
+.mline b.up{color:var(--green-l)}
+.modal .cap{font-size:11px;color:var(--dim2);text-align:center;margin-top:11px;line-height:1.7}
+
+/* 升级横幅 */
+.lvbanner{
+  position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-24px);
+  background:linear-gradient(100deg,rgba(46,213,115,.95),rgba(124,235,168,.95));color:#04140B;
+  padding:9px 20px;border-radius:99px;font-weight:900;font-size:13.5px;letter-spacing:1px;z-index:88;
+  box-shadow:0 12px 30px -12px rgba(46,213,115,.9);opacity:0;transition:.35s;display:flex;align-items:center;gap:7px
+}
+.lvbanner.show{opacity:1;transform:translate(-50%,0)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:rgba(20,32,25,.97);border:1px solid var(--line2);color:#D6E7DC;font-size:12.5px;
+  padding:9px 16px;border-radius:99px;z-index:95;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;
+  max-width:86vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 桌面/平板：保持手机宽度居中，像一台机器立在桌上 */
+@media (min-width:600px){
+  body{background:radial-gradient(900px 520px at 50% -180px,rgba(46,213,115,.10),transparent 70%),#050907}
+  #game,#login{max-width:480px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);
+    box-shadow:0 0 90px rgba(0,0,0,.8);background:var(--bg)}
+  .hud{padding-left:22px;padding-right:22px}
+  .view{padding-left:22px;padding-right:22px}
+}
+
+@media (max-width:360px){
+  .brand h1{font-size:36px}
+  .tks{gap:9px}
+  .tk{padding:11px}
+  .under .amt{font-size:38px}
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true"><symbol id="i-gift" viewBox="0 0 24 24"><path d="M3.75 3.75A3.75 3.75 0 0 1 7.5 0c1.455 0 3.436.901 4.5 3.11C13.064.901 15.044 0 16.5 0a3.75 3.75 0 0 1 3 6h1.75c.966 0 1.75.784 1.75 1.75v2.5c0 .698-.409 1.301-1 1.582v8.418A1.75 1.75 0 0 1 20.25 22H3.75A1.75 1.75 0 0 1 2 20.25v-8.418c-.591-.282-1-.884-1-1.582v-2.5C1 6.784 1.784 6 2.75 6H4.5a3.733 3.733 0 0 1-.75-2.25ZM20.5 12h-7.75v8.5h7.5a.25.25 0 0 0 .25-.25Zm-9.25 8.5V12H3.5v8.25c0 .138.112.25.25.25Zm10-10a.25.25 0 0 0 .25-.25v-2.5a.25.25 0 0 0-.25-.25h-8.5v3Zm-18.5 0h8.5v-3h-8.5a.25.25 0 0 0-.25.25v2.5c0 .138.112.25.25.25Zm16-6.75A2.25 2.25 0 0 0 16.5 1.5c-1.15 0-3.433 1.007-3.72 4.5h3.72a2.25 2.25 0 0 0 2.25-2.25ZM11.22 6c-.287-3.493-2.57-4.5-3.72-4.5a2.25 2.25 0 1 0 0 4.5Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 .25a.75.75 0 0 1 .673.418l3.058 6.197 6.839.994a.75.75 0 0 1 .415 1.279l-4.948 4.823 1.168 6.811a.751.751 0 0 1-1.088.791L12 18.347l-6.117 3.216a.75.75 0 0 1-1.088-.79l1.168-6.812-4.948-4.823a.75.75 0 0 1 .416-1.28l6.838-.993L11.328.668A.75.75 0 0 1 12 .25Zm0 2.445L9.44 7.882a.75.75 0 0 1-.565.41l-5.725.832 4.143 4.038a.748.748 0 0 1 .215.664l-.978 5.702 5.121-2.692a.75.75 0 0 1 .698 0l5.12 2.692-.977-5.702a.748.748 0 0 1 .215-.664l4.143-4.038-5.725-.831a.75.75 0 0 1-.565-.41L12 2.694Z"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.716 1.329a1.341 1.341 0 0 1 2.109 1.55L15.147 9h4.161c1.623 0 2.372 2.016 1.143 3.075L8.102 22.721a1.148 1.148 0 0 1-1.81-1.317L8.996 15H4.674c-1.619 0-2.37-2.008-1.148-3.07l12.19-10.6Zm.452 1.595L4.51 13.061a.25.25 0 0 0 .164.439h5.45a.749.749 0 0 1 .692 1.041l-2.559 6.066 11.215-9.668a.25.25 0 0 0-.164-.439H14a.75.75 0 0 1-.687-1.05Z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M14.265 1.627c0 3.545 1.869 5.327 3.479 7.021 1.54 1.62 3.006 3.163 3.006 6.102 0 4.812-3.753 8.25-8.565 8.25-4.813 0-8.935-3.421-8.935-8.25 0-2.039.962-4.011 2.509-4.899.305-.175.672.007.803.334C7.563 12.684 8.797 12.64 9.437 12c.388-.387.47-1.116-.004-2.062-2.405-4.812 1.863-8.279 4.2-8.854.336-.082.615.198.632.543ZM12.185 21.5c4.059 0 7.065-2.84 7.065-6.75 0-2.337-1.093-3.489-2.678-5.158l-.021-.023c-1.44-1.517-3.139-3.351-3.649-6.557a6.148 6.148 0 0 0-1.911 1.76c-.787 1.144-1.147 2.633-.216 4.495.603 1.205.777 2.74-.277 3.794-.657.657-1.762 1.1-2.956.586-.752-.324-1.353-.955-1.838-1.79-.567.706-.954 1.74-.954 2.893 0 3.847 3.288 6.75 7.435 6.75Z"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M5.09 10.121A5.251 5.251 0 0 1 1 5V3.75C1 2.784 1.784 2 2.75 2h2.364c.236-.586.81-1 1.48-1h10.812c.67 0 1.244.414 1.48 1h2.489c.966 0 1.75.784 1.75 1.75V5a5.252 5.252 0 0 1-4.219 5.149 7.01 7.01 0 0 1-4.644 5.478l.231 3.003a.5.5 0 0 0 .034.031c.079.065.303.203.836.282.838.124 1.637.81 1.637 1.807v.75h2.25a.75.75 0 0 1 0 1.5H4.75a.75.75 0 0 1 0-1.5H7v-.75c0-.996.8-1.683 1.637-1.807.533-.08.757-.217.836-.282a.5.5 0 0 0 .034-.031l.231-3.003A7.012 7.012 0 0 1 5.09 10.12ZM6.5 2.594V9a5.5 5.5 0 1 0 11 0V2.594a.094.094 0 0 0-.094-.094H6.594a.094.094 0 0 0-.094.094Zm4.717 13.363-.215 2.793-.001.021-.003.043a1.212 1.212 0 0 1-.022.147c-.05.237-.194.567-.553.86-.348.286-.853.5-1.566.605a.478.478 0 0 0-.274.136.264.264 0 0 0-.083.188v.75h7v-.75a.264.264 0 0 0-.083-.188.478.478 0 0 0-.274-.136c-.713-.105-1.218-.32-1.567-.604-.358-.294-.502-.624-.552-.86a1.22 1.22 0 0 1-.025-.19l-.001-.022-.215-2.793a7.069 7.069 0 0 1-1.566 0ZM19 8.578A3.751 3.751 0 0 0 21.625 5V3.75a.25.25 0 0 0-.25-.25H19ZM5 3.5H2.75a.25.25 0 0 0-.25.25V5A3.752 3.752 0 0 0 5 8.537Z"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M20.322.75h1.176a1.75 1.75 0 0 1 1.75 1.749v1.177a10.75 10.75 0 0 1-2.925 7.374l-1.228 1.304a23.699 23.699 0 0 1-1.596 1.542v5.038c0 .615-.323 1.184-.85 1.5l-4.514 2.709a.75.75 0 0 1-1.12-.488l-.963-4.572a1.305 1.305 0 0 1-.14-.129L8.04 15.96l-1.994-1.873a1.305 1.305 0 0 1-.129-.14l-4.571-.963a.75.75 0 0 1-.49-1.12l2.71-4.514c.316-.527.885-.85 1.5-.85h5.037a23.668 23.668 0 0 1 1.542-1.594l1.304-1.23A10.753 10.753 0 0 1 20.321.75Zm-6.344 4.018v-.001l-1.304 1.23a22.275 22.275 0 0 0-3.255 3.851l-2.193 3.29 1.859 1.744a.545.545 0 0 1 .034.034l1.743 1.858 3.288-2.192a22.263 22.263 0 0 0 3.854-3.257l1.228-1.303a9.251 9.251 0 0 0 2.517-6.346V2.5a.25.25 0 0 0-.25-.25h-1.177a9.252 9.252 0 0 0-6.344 2.518ZM6.5 21c-1.209 1.209-3.901 1.445-4.743 1.49a.236.236 0 0 1-.18-.067.236.236 0 0 1-.067-.18c.045-.842.281-3.534 1.49-4.743.9-.9 2.6-.9 3.5 0 .9.9.9 2.6 0 3.5Zm-.592-8.588L8.17 9.017c.23-.346.47-.685.717-1.017H5.066a.25.25 0 0 0-.214.121l-2.167 3.612ZM16 15.112c-.333.248-.672.487-1.018.718l-3.393 2.262.678 3.223 3.612-2.167a.25.25 0 0 0 .121-.214ZM17.5 8a1.5 1.5 0 1 1-3.001-.001A1.5 1.5 0 0 1 17.5 8Z"/></symbol>
+<symbol id="i-credit-card" viewBox="0 0 24 24"><path d="M15.25 14a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-3.5Z"/><path d="M1.75 3h20.5c.966 0 1.75.784 1.75 1.75v14.5A1.75 1.75 0 0 1 22.25 21H1.75A1.75 1.75 0 0 1 0 19.25V4.75C0 3.784.784 3 1.75 3Zm-.25 7v9.25c0 .138.112.25.25.25h20.5a.25.25 0 0 0 .25-.25V10Zm0-5.25V8.5h21V4.75a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25Z"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M7.5 1.75C7.5.784 8.284 0 9.25 0h5.5c.966 0 1.75.784 1.75 1.75V4h4.75c.966 0 1.75.784 1.75 1.75v14.5A1.75 1.75 0 0 1 21.25 22H2.75A1.75 1.75 0 0 1 1 20.25V5.75C1 4.784 1.784 4 2.75 4H7.5Zm-5 10.24v8.26c0 .138.112.25.25.25h18.5a.25.25 0 0 0 .25-.25v-8.26A4.235 4.235 0 0 1 18.75 13H5.25a4.235 4.235 0 0 1-2.75-1.01Zm19-3.24v-3a.25.25 0 0 0-.25-.25H2.75a.25.25 0 0 0-.25.25v3a2.75 2.75 0 0 0 2.75 2.75h13.5a2.75 2.75 0 0 0 2.75-2.75Zm-6.5-7a.25.25 0 0 0-.25-.25h-5.5a.25.25 0 0 0-.25.25V4h6Z"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M4.75 2h14.5a.75.75 0 0 1 0 1.5h-.75v2.982a4.75 4.75 0 0 1-2.215 4.017l-2.044 1.29a.25.25 0 0 0 0 .422l2.044 1.29a4.75 4.75 0 0 1 2.215 4.017V20.5h.75a.75.75 0 0 1 0 1.5H4.75a.75.75 0 0 1 0-1.5h.75v-2.982a4.75 4.75 0 0 1 2.215-4.017l2.044-1.29a.25.25 0 0 0 0-.422l-2.044-1.29A4.75 4.75 0 0 1 5.5 6.482V3.5h-.75a.75.75 0 0 1 0-1.5ZM17 3.5H7v2.982A3.25 3.25 0 0 0 8.516 9.23l2.044 1.29a1.75 1.75 0 0 1 0 2.96l-2.044 1.29A3.25 3.25 0 0 0 7 17.518V20.5h10v-2.982a3.25 3.25 0 0 0-1.516-2.748l-2.044-1.29a1.75 1.75 0 0 1 0-2.96l2.044-1.29A3.25 3.25 0 0 0 17 6.482Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z"/></symbol>
+<symbol id="i-graph" viewBox="0 0 24 24"><path d="M2.5 2.75a.75.75 0 0 0-1.5 0v18.5c0 .414.336.75.75.75H20a.75.75 0 0 0 0-1.5H2.5V2.75Z"/><path d="M22.28 7.78a.75.75 0 0 0-1.06-1.06l-5.72 5.72-3.72-3.72a.75.75 0 0 0-1.06 0l-6 6a.75.75 0 1 0 1.06 1.06l5.47-5.47 3.72 3.72a.75.75 0 0 0 1.06 0l6.25-6.25Z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm-1.5 0a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"/><path d="M12 1c.266 0 .532.009.797.028.763.055 1.345.617 1.512 1.304l.352 1.45c.019.078.09.171.225.221.247.089.49.19.728.302.13.061.246.044.315.002l1.275-.776c.603-.368 1.411-.353 1.99.147.402.349.78.726 1.128 1.129.501.578.515 1.386.147 1.99l-.776 1.274c-.042.069-.058.185.002.315.112.238.213.481.303.728.048.135.142.205.22.225l1.45.352c.687.167 1.249.749 1.303 1.512.038.531.038 1.063 0 1.594-.054.763-.616 1.345-1.303 1.512l-1.45.352c-.078.019-.171.09-.221.225-.089.248-.19.491-.302.728-.061.13-.044.246-.002.315l.776 1.275c.368.603.353 1.411-.147 1.99-.349.402-.726.78-1.129 1.128-.578.501-1.386.515-1.99.147l-1.274-.776c-.069-.042-.185-.058-.314.002a8.606 8.606 0 0 1-.729.303c-.135.048-.205.142-.225.22l-.352 1.45c-.167.687-.749 1.249-1.512 1.303-.531.038-1.063.038-1.594 0-.763-.054-1.345-.616-1.512-1.303l-.352-1.45c-.019-.078-.09-.171-.225-.221a8.138 8.138 0 0 1-.728-.302c-.13-.061-.246-.044-.315-.002l-1.275.776c-.603.368-1.411.353-1.99-.147-.402-.349-.78-.726-1.128-1.129-.501-.578-.515-1.386-.147-1.99l.776-1.274c.042-.069.058-.185-.002-.314a8.606 8.606 0 0 1-.303-.729c-.048-.135-.142-.205-.22-.225l-1.45-.352c-.687-.167-1.249-.749-1.304-1.512a11.158 11.158 0 0 1 0-1.594c.055-.763.617-1.345 1.304-1.512l1.45-.352c.078-.019.171-.09.221-.225.089-.248.19-.491.302-.728.061-.13.044-.246.002-.315l-.776-1.275c-.368-.603-.353-1.411.147-1.99.349-.402.726-.78 1.129-1.128.578-.501 1.386-.515 1.99-.147l1.274.776c.069.042.185.058.315-.002.238-.112.481-.213.728-.303.135-.048.205-.142.225-.22l.352-1.45c.167-.687.749-1.249 1.512-1.304C11.466 1.01 11.732 1 12 1Zm-.69 1.525c-.055.004-.135.05-.161.161l-.353 1.45a1.832 1.832 0 0 1-1.172 1.277 7.147 7.147 0 0 0-.6.249 1.833 1.833 0 0 1-1.734-.074l-1.274-.776c-.098-.06-.186-.036-.228 0a9.774 9.774 0 0 0-.976.976c-.036.042-.06.131 0 .228l.776 1.274c.314.529.342 1.18.074 1.734a7.147 7.147 0 0 0-.249.6 1.831 1.831 0 0 1-1.278 1.173l-1.45.351c-.11.027-.156.107-.16.162a9.63 9.63 0 0 0 0 1.38c.004.055.05.135.161.161l1.45.353a1.832 1.832 0 0 1 1.277 1.172c.074.204.157.404.249.6.268.553.24 1.204-.074 1.733l-.776 1.275c-.06.098-.036.186 0 .228.301.348.628.675.976.976.042.036.131.06.228 0l1.274-.776a1.83 1.83 0 0 1 1.734-.075c.196.093.396.176.6.25a1.831 1.831 0 0 1 1.173 1.278l.351 1.45c.027.11.107.156.162.16a9.63 9.63 0 0 0 1.38 0c.055-.004.135-.05.161-.161l.353-1.45a1.834 1.834 0 0 1 1.172-1.278 6.82 6.82 0 0 0 .6-.248 1.831 1.831 0 0 1 1.733.074l1.275.776c.098.06.186.036.228 0 .348-.301.675-.628.976-.976.036-.042.06-.131 0-.228l-.776-1.275a1.834 1.834 0 0 1-.075-1.733c.093-.196.176-.396.25-.6a1.831 1.831 0 0 1 1.278-1.173l1.45-.351c.11-.027.156-.107.16-.162a9.63 9.63 0 0 0 0-1.38c-.004-.055-.05-.135-.161-.161l-1.45-.353c-.626-.152-1.08-.625-1.278-1.172a6.576 6.576 0 0 0-.248-.6 1.833 1.833 0 0 1 .074-1.734l.776-1.274c.06-.098.036-.186 0-.228a9.774 9.774 0 0 0-.976-.976c-.042-.036-.131-.06-.228 0l-1.275.776a1.831 1.831 0 0 1-1.733.074 6.88 6.88 0 0 0-.6-.249 1.835 1.835 0 0 1-1.173-1.278l-.351-1.45c-.027-.11-.107-.156-.162-.16a9.63 9.63 0 0 0-1.38 0Z"/></symbol>
+<symbol id="i-mute" viewBox="0 0 16 16"><path d="M8 2.75v10.5a.751.751 0 0 1-1.238.57L3.473 11H1.75A1.75 1.75 0 0 1 0 9.25v-2.5C0 5.784.784 5 1.75 5h1.722l3.29-2.82A.75.75 0 0 1 8 2.75Zm3.28 2.47L13 6.94l1.72-1.72a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L14.06 8l1.72 1.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L13 9.06l-1.72 1.72a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L11.94 8l-1.72-1.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-7.042 1.1a.752.752 0 0 1-.488.18h-2a.25.25 0 0 0-.25.25v2.5c0 .138.112.25.25.25h2c.179 0 .352.064.488.18L6.5 11.62V4.38Z"/></symbol>
+<symbol id="i-unmute" viewBox="0 0 24 24"><path d="M11.553 3.064A.75.75 0 0 1 12 3.75v16.5a.75.75 0 0 1-1.255.555L5.46 16H2.75A1.75 1.75 0 0 1 1 14.25v-4.5C1 8.784 1.784 8 2.75 8h2.71l5.285-4.805a.752.752 0 0 1 .808-.13ZM10.5 5.445l-4.245 3.86a.748.748 0 0 1-.505.195h-3a.25.25 0 0 0-.25.25v4.5c0 .138.112.25.25.25h3c.187 0 .367.069.505.195l4.245 3.86Zm8.218-1.223a.75.75 0 0 1 1.06 0c4.296 4.296 4.296 11.26 0 15.556a.75.75 0 0 1-1.06-1.06 9.5 9.5 0 0 0 0-13.436.75.75 0 0 1 0-1.06Z"/><path d="M16.243 7.757a.75.75 0 1 0-1.061 1.061 4.5 4.5 0 0 1 0 6.364.75.75 0 0 0 1.06 1.06 6 6 0 0 0 0-8.485Z"/></symbol>
+<symbol id="i-hubot" viewBox="0 0 24 24"><path d="M0 13C0 6.373 5.373 1 12 1s12 5.373 12 12v8.657a.75.75 0 0 1-1.5 0V13c0-5.799-4.701-10.5-10.5-10.5S1.5 7.201 1.5 13v8.657a.75.75 0 0 1-1.5 0V13Z"/><path d="M8 19.75a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75ZM5.25 9.5h13.5c.966 0 1.75.784 1.75 1.75v3.5a1.75 1.75 0 0 1-1.75 1.75H5.25a1.75 1.75 0 0 1-1.75-1.75v-3.5c0-.966.784-1.75 1.75-1.75Zm.22 1.47a.75.75 0 0 0 0 1.06l3 3a.75.75 0 0 0 1.06 0L12 12.56l2.47 2.47a.75.75 0 0 0 1.06 0l3-3a.749.749 0 0 0-.326-1.275.749.749 0 0 0-.734.215L15 13.44l-2.47-2.47a.75.75 0 0 0-1.06 0L9 13.44l-2.47-2.47a.75.75 0 0 0-1.06 0Z"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="M11.063 1.456a1.749 1.749 0 0 1 1.874 0l8.383 5.316a1.751 1.751 0 0 1 0 2.956l-8.383 5.316a1.749 1.749 0 0 1-1.874 0L2.68 9.728a1.751 1.751 0 0 1 0-2.956Zm1.071 1.267a.25.25 0 0 0-.268 0L3.483 8.039a.25.25 0 0 0 0 .422l8.383 5.316a.25.25 0 0 0 .268 0l8.383-5.316a.25.25 0 0 0 0-.422Z"/><path d="M1.867 12.324a.75.75 0 0 1 1.035-.232l8.964 5.685a.25.25 0 0 0 .268 0l8.964-5.685a.75.75 0 0 1 .804 1.267l-8.965 5.685a1.749 1.749 0 0 1-1.874 0l-8.965-5.685a.75.75 0 0 1-.231-1.035Z"/><path d="M1.867 16.324a.75.75 0 0 1 1.035-.232l8.964 5.685a.25.25 0 0 0 .268 0l8.964-5.685a.75.75 0 0 1 .804 1.267l-8.965 5.685a1.749 1.749 0 0 1-1.874 0l-8.965-5.685a.75.75 0 0 1-.231-1.035Z"/></symbol>
+<symbol id="i-paper-airplane" viewBox="0 0 24 24"><path d="M1.513 1.96a1.374 1.374 0 0 1 1.499-.21l19.335 9.215a1.147 1.147 0 0 1 0 2.07L3.012 22.25a1.374 1.374 0 0 1-1.947-1.46L2.49 12 1.065 3.21a1.375 1.375 0 0 1 .448-1.25Zm2.375 10.79-1.304 8.042L21.031 12 2.584 3.208l1.304 8.042h7.362a.75.75 0 0 1 0 1.5Z"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><path d="M7.875 2.292a.114.114 0 0 0-.032.018A7.239 7.239 0 0 0 4.75 8.25a7.248 7.248 0 0 0 3.654 6.297c.57.327.982.955.941 1.682v.002l-.317 6.058a.75.75 0 1 1-1.498-.078l.317-6.062v-.004c.006-.09-.047-.215-.188-.296A8.749 8.749 0 0 1 3.25 8.25a8.738 8.738 0 0 1 3.732-7.169 1.547 1.547 0 0 1 1.709-.064c.484.292.809.835.809 1.46v4.714a.25.25 0 0 0 .119.213l2.25 1.385c.08.05.182.05.262 0l2.25-1.385a.25.25 0 0 0 .119-.213V2.478c0-.626.325-1.169.81-1.461a1.547 1.547 0 0 1 1.708.064 8.741 8.741 0 0 1 3.732 7.17 8.747 8.747 0 0 1-4.41 7.598c-.14.081-.193.206-.188.296v.004l.318 6.062a.75.75 0 1 1-1.498.078l-.317-6.058v-.002c-.041-.727.37-1.355.94-1.682A7.247 7.247 0 0 0 19.25 8.25a7.239 7.239 0 0 0-3.093-5.94.114.114 0 0 0-.032-.018l-.01-.001c-.003 0-.014 0-.031.01-.036.022-.084.079-.084.177V7.19c0 .608-.315 1.172-.833 1.49l-2.25 1.385a1.75 1.75 0 0 1-1.834 0l-2.25-1.384A1.752 1.752 0 0 1 8 7.192V2.477c0-.098-.048-.155-.084-.176a.068.068 0 0 0-.031-.011l-.01.001Z"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="M9.25 12a.75.75 0 0 1-.22.53l-2.75 2.75a.75.75 0 0 1-1.06-1.06L7.44 12 5.22 9.78a.75.75 0 1 1 1.06-1.06l2.75 2.75c.141.14.22.331.22.53Zm2 2a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5h-5Z"/><path d="M0 4.75C0 3.784.784 3 1.75 3h20.5c.966 0 1.75.784 1.75 1.75v14.5A1.75 1.75 0 0 1 22.25 21H1.75A1.75 1.75 0 0 1 0 19.25Zm1.75-.25a.25.25 0 0 0-.25.25v14.5c0 .138.112.25.25.25h20.5a.25.25 0 0 0 .25-.25V4.75a.25.25 0 0 0-.25-.25Z"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M12.876.64V.639l8.25 4.763c.541.313.875.89.875 1.515v9.525a1.75 1.75 0 0 1-.875 1.516l-8.25 4.762a1.748 1.748 0 0 1-1.75 0l-8.25-4.763a1.75 1.75 0 0 1-.875-1.515V6.917c0-.625.334-1.202.875-1.515L11.126.64a1.748 1.748 0 0 1 1.75 0Zm-1 1.298L4.251 6.34l7.75 4.474 7.75-4.474-7.625-4.402a.248.248 0 0 0-.25 0Zm.875 19.123 7.625-4.402a.25.25 0 0 0 .125-.216V7.639l-7.75 4.474ZM3.501 7.64v8.803c0 .09.048.172.125.216l7.625 4.402v-8.947Z"/></symbol>
+<symbol id="i-location" viewBox="0 0 24 24"><path d="M12 13.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M19.071 3.429h.001c3.905 3.905 3.905 10.237 0 14.142l-5.403 5.403a2.36 2.36 0 0 1-3.336 0l-5.375-5.375-.028-.028c-3.905-3.905-3.905-10.237 0-14.142 3.904-3.905 10.236-3.905 14.141 0ZM5.99 4.489v.001a8.5 8.5 0 0 0 0 12.02l.023.024.002.002 5.378 5.378a.859.859 0 0 0 1.214 0l5.403-5.404a8.5 8.5 0 0 0-.043-11.977A8.5 8.5 0 0 0 5.99 4.489Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M14.768 3.96v.001l-.002-.005a9.08 9.08 0 0 0-.218-.779c-.13-.394.21-.8.602-.67.29.096.575.205.855.328l.01.005A10.002 10.002 0 0 1 12 22a10.002 10.002 0 0 1-9.162-5.985l-.004-.01a9.722 9.722 0 0 1-.329-.855c-.13-.392.277-.732.67-.602.257.084.517.157.78.218l.004.002A9 9 0 0 0 14.999 6a9.09 9.09 0 0 0-.231-2.04ZM16.5 6c0 5.799-4.701 10.5-10.5 10.5-.426 0-.847-.026-1.26-.075A8.5 8.5 0 1 0 16.425 4.74c.05.413.075.833.075 1.259Z"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><path d="M3.5 8a5.5 5.5 0 1 1 8.596 4.547 9.005 9.005 0 0 1 5.9 8.18.751.751 0 0 1-1.5.045 7.5 7.5 0 0 0-14.993 0 .75.75 0 0 1-1.499-.044 9.005 9.005 0 0 1 5.9-8.181A5.496 5.496 0 0 1 3.5 8ZM9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.29 4c-.148 0-.292.01-.434.03a.75.75 0 1 1-.212-1.484 4.53 4.53 0 0 1 3.38 8.097 6.69 6.69 0 0 1 3.956 6.107.75.75 0 0 1-1.5 0 5.193 5.193 0 0 0-3.696-4.972l-.534-.16v-1.676l.41-.209A3.03 3.03 0 0 0 17.29 8Z"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M7.75 6.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/><path d="M2.5 1h8.44a1.5 1.5 0 0 1 1.06.44l10.25 10.25a1.5 1.5 0 0 1 0 2.12l-8.44 8.44a1.5 1.5 0 0 1-2.12 0L1.44 12A1.497 1.497 0 0 1 1 10.94V2.5A1.5 1.5 0 0 1 2.5 1Zm0 1.5v8.44l10.25 10.25 8.44-8.44L10.94 2.5Z"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="M0 4.75C0 3.784.784 3 1.75 3h20.5c.966 0 1.75.784 1.75 1.75v14.5A1.75 1.75 0 0 1 22.25 21H1.75A1.75 1.75 0 0 1 0 19.25Zm1.75-.25a.25.25 0 0 0-.25.25v14.5c0 .138.112.25.25.25h20.5a.25.25 0 0 0 .25-.25V4.75a.25.25 0 0 0-.25-.25Z"/><path d="M9 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842L9.77 16.005a.5.5 0 0 1-.77-.42Z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M17.28 9.28a.75.75 0 0 0-1.06-1.06l-5.97 5.97-2.47-2.47a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l6.5-6.5Z"/><path d="M12 1c6.075 0 11 4.925 11 11s-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1ZM2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5 9.5 9.5 0 0 0 2.5 12Z"/></symbol>
+<symbol id="i-circle-slash" viewBox="0 0 24 24"><path d="M12 1c6.075 0 11 4.925 11 11s-4.925 11-11 11S1 18.075 1 12 5.925 1 12 1ZM5.834 19.227A9.464 9.464 0 0 0 12 21.5a9.5 9.5 0 0 0 9.5-9.5 9.464 9.464 0 0 0-2.273-6.166ZM2.5 12a9.464 9.464 0 0 0 2.273 6.166L18.166 4.773A9.463 9.463 0 0 0 12 2.5 9.5 9.5 0 0 0 2.5 12Z"/></symbol>
+<symbol id="i-north-star" viewBox="0 0 24 24"><path d="M12.5 1.25a.75.75 0 0 0-1.5 0v8.69L6.447 5.385a.75.75 0 1 0-1.061 1.06L9.94 11H1.25a.75.75 0 0 0 0 1.5h8.69l-4.554 4.553a.75.75 0 0 0 1.06 1.061L11 13.561v8.689a.75.75 0 0 0 1.5 0v-8.69l4.553 4.554a.75.75 0 0 0 1.061-1.06L13.561 12.5h8.689a.75.75 0 0 0 0-1.5h-8.69l4.554-4.553a.75.75 0 1 0-1.06-1.061L12.5 9.939V1.25Z"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M10.78 19.03a.75.75 0 0 1-1.06 0l-6.25-6.25a.75.75 0 0 1 0-1.06l6.25-6.25a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L5.81 11.5h14.44a.75.75 0 0 1 0 1.5H5.81l4.97 4.97a.75.75 0 0 1 0 1.06Z"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15.28 5.22a.75.75 0 0 1 0 1.06L9.56 12l5.72 5.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215l-6.25-6.25a.75.75 0 0 1 0-1.06l6.25-6.25a.75.75 0 0 1 1.06 0Z"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M3.38 8A9.502 9.502 0 0 1 12 2.5a9.502 9.502 0 0 1 9.215 7.182.75.75 0 1 0 1.456-.364C21.473 4.539 17.15 1 12 1a10.995 10.995 0 0 0-9.5 5.452V4.75a.75.75 0 0 0-1.5 0V8.5a1 1 0 0 0 1 1h3.75a.75.75 0 0 0 0-1.5H3.38Zm-.595 6.318a.75.75 0 0 0-1.455.364C2.527 19.461 6.85 23 12 23c4.052 0 7.592-2.191 9.5-5.451v1.701a.75.75 0 0 0 1.5 0V15.5a1 1 0 0 0-1-1h-3.75a.75.75 0 0 0 0 1.5h2.37A9.502 9.502 0 0 1 12 21.5c-4.446 0-8.181-3.055-9.215-7.182Z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M9.5 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842l-5.576 3.584a.5.5 0 0 1-.77-.42Z"/><path d="M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11-9.5A9.5 9.5 0 0 0 2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5.72 5.72a.75.75 0 0 1 1.06 0L12 10.94l5.22-5.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L13.06 12l5.22 5.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L12 13.06l-5.22 5.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L10.94 12 5.72 6.78a.75.75 0 0 1 0-1.06Z"/></symbol></svg>
+
+<!-- ================= 登录 ================= -->
+<div class="screen" id="login">
+  <div class="brand">
+    <h1>刮刮暴富</h1>
+    <p>打工 · 刮票 · 一夜暴富</p>
+  </div>
+  <div class="login-box">
+    <div class="field">
+      <svg class="oi"><use href="#i-hubot"/></svg>
+      <input id="nickInput" maxlength="12" placeholder="输入你的昵称" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="btn btn-main" id="btnEnter">进 厂</button>
+    <button class="btn btn-ghost" id="btnRandom">随机来一个</button>
+    <div class="hint">这个名字会出现在排行榜上</div>
+  </div>
+</div>
+
+<!-- ================= 游戏 ================= -->
+<div class="screen hidden" id="game">
+  <div class="hud">
+    <div class="hud-cash">
+      <div class="lb"><svg class="oi"><use href="#i-credit-card"/></svg>钞票</div>
+      <div class="vl" id="cashTxt">¥0</div>
+    </div>
+    <div class="hud-lv">
+      <div class="lb" id="lvTxt">Lv.1</div>
+      <div class="bar"><i id="xpBar"></i></div>
+      <div class="xp" id="xpTxt">0 / 10</div>
+    </div>
+  </div>
+
+  <div id="views">
+    <!-- 售票台 -->
+    <section class="view on" id="v-machine">
+      <div class="vt"><svg class="oi"><use href="#i-gift"/></svg>售票台</div>
+      <div class="vs">选一张，刮开它，看看今天的运气</div>
+      <div class="tks" id="tks"></div>
+    </section>
+
+    <!-- 打工 -->
+    <section class="view" id="v-work">
+      <div class="vt"><svg class="oi"><use href="#i-briefcase"/></svg>打工</div>
+      <div class="vs">钞票的唯一来路，点一次干一次</div>
+      <div class="curjob">
+        <div class="row1">
+          <div class="cic" id="curIco"><svg class="oi"><use href="#i-stack"/></svg></div>
+          <div>
+            <div class="cn" id="curName">搬砖</div>
+            <div class="cd" id="curDesc">工地上最朴素的活，一车砖一趟</div>
+          </div>
+          <div class="earn">
+            <b id="curPay">¥2</b>
+            <span id="curExp">+1 经验 · 10 秒</span>
+          </div>
+        </div>
+        <div class="pgb"><i id="pgFill"></i></div>
+        <div class="st">
+          <div id="workState"><span class="working"><i class="dot"></i>正在上班</span></div>
+          <button class="btn-work on" id="btnWork">下 班</button>
+        </div>
+      </div>
+      <div class="jlist" id="jlist"></div>
+    </section>
+
+    <!-- 排行 -->
+    <section class="view" id="v-rank">
+      <div class="vt"><svg class="oi"><use href="#i-trophy"/></svg>排行榜</div>
+      <div class="vs">只比等级和钞票，别的什么都没有</div>
+      <div class="rktabs">
+        <div class="rktab on" data-type="level"><svg class="oi"><use href="#i-graph"/></svg>等级榜</div>
+        <div class="rktab" data-type="cash"><svg class="oi"><use href="#i-credit-card"/></svg>钞票榜</div>
+      </div>
+      <div class="rklist" id="rklist"></div>
+      <div class="myrank hidden" id="myrank">
+        <div class="r">我的排名</div><div class="nm" id="myName"></div><div class="v" id="myVal"></div>
+      </div>
+      <div class="rknote" id="rknote">每 60 秒自动刷新</div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view" id="v-set">
+      <div class="vt"><svg class="oi"><use href="#i-gear"/></svg>设置</div>
+      <div class="vs">没什么可设的，就这几项</div>
+
+      <div class="setrow">
+        <div class="si"><svg class="oi"><use href="#i-unmute"/></svg></div>
+        <div class="sm"><div class="sn">音效</div><div class="sd">刮擦声、中奖音效</div></div>
+        <div class="sw on" id="swSound"></div>
+      </div>
+
+      <div class="setrow">
+        <div class="si"><svg class="oi"><use href="#i-hubot"/></svg></div>
+        <div class="sm"><div class="sn" id="setNick">—</div><div class="sd">排行榜上的名字</div></div>
+      </div>
+
+      <div class="setrow">
+        <div class="si"><svg class="oi"><use href="#i-north-star"/></svg></div>
+        <div class="sm"><div class="sn" id="setStat">—</div><div class="sd">累计刮票 / 中奖 / 最大奖</div></div>
+      </div>
+
+      <button class="btn-danger" id="btnReset"><svg class="oi"><use href="#i-circle-slash"/></svg>清空本机存档</button>
+      <div class="rknote" style="margin-top:16px">刮刮暴富 v1.0 · 打工赚钱，刮票做梦</div>
+    </section>
+
+    <!-- 刮票 -->
+    <section class="view" id="v-scratch">
+      <div class="sp-top">
+        <div class="back" id="btnBackScratch"><svg class="oi"><use href="#i-arrow-left"/></svg></div>
+        <div class="sp-title" id="spTitle">碰碰手气<span>¥1</span></div>
+      </div>
+      <div class="ticket">
+        <div class="tk-head">
+          <div><div class="n" id="tcName">碰碰手气</div><div class="s" id="tcNo">NO.000000</div></div>
+          <div class="p" id="tcPrice">¥1</div>
+        </div>
+        <div class="tk-dash"></div>
+        <div class="scratch-area" id="scratchArea">
+          <div class="under" id="under">
+            <div class="lbl" id="uLbl">本张奖金</div>
+            <div class="amt lose" id="uAmt">¥0</div>
+            <div class="mult" id="uMult"></div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+        <div class="sp-tip" id="spTip">用手指刮开银色涂层</div>
+      </div>
+      <div class="sp-actions">
+        <button class="btn btn-gold" id="btnAgain">再来一张</button>
+        <button class="btn btn-line" id="btnToMachine">回售票台</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tabbtn on" data-view="machine"><svg class="oi"><use href="#i-gift"/></svg>刮票</button>
+    <button class="tabbtn" data-view="work"><svg class="oi"><use href="#i-briefcase"/></svg>打工</button>
+    <button class="tabbtn" data-view="rank"><svg class="oi"><use href="#i-trophy"/></svg>排行</button>
+    <button class="tabbtn" data-view="set"><svg class="oi"><use href="#i-gear"/></svg>设置</button>
+  </nav>
+</div>
+
+<div id="fx"></div>
+<div class="lvbanner" id="lvbanner"><svg class="oi"><use href="#i-north-star"/></svg><span id="lvbTxt">Lv.1 → Lv.2</span></div>
+<div id="toast"></div>
+<div id="modalHost"></div>
+<script>
+(function(){
+'use strict';
+
+/* ========================================================
+   常量 · 完全按策划书
+   ======================================================== */
+var MAX_LV = 60;
+var OFFLINE_CAP = 28800;           // 8 小时
+var REVEAL_AT = 0.55;              // 刮开 55% 自动揭晓
+var SAVE_KEY = 'scratchrich_save_v1';
+var NICKS_KEY = 'scratchrich_nick';
+
+var TICKETS = [
+  {id:'t1', price:1,  name:'碰碰手气', icon:'gift',     maxMult:200,   odds:[[1,28.0],[2,8.5],[5,3.6],[20,1.05],[200,0.05]]},
+  {id:'t2', price:5,  name:'小赌一把', icon:'star',     maxMult:1000,  odds:[[1,27.5],[2,9.0],[5,3.8],[20,1.00],[1000,0.01]]},
+  {id:'t3', price:10, name:'十全十美', icon:'zap',      maxMult:2000,  odds:[[1,27.0],[2,9.0],[5,3.8],[20,1.05],[2000,0.005]]},
+  {id:'t4', price:20, name:'翻倍时刻', icon:'flame',    maxMult:5000,  odds:[[1,26.5],[2,9.0],[5,3.8],[20,1.05],[5000,0.002]]},
+  {id:'t5', price:50, name:'一夜暴富', icon:'trophy',   maxMult:10000, odds:[[1,26.0],[2,9.2],[5,3.8],[20,1.05],[10000,0.001]]},
+  {id:'t6', price:100,name:'百万梦想', icon:'rocket',   maxMult:20000, odds:[[1,25.5],[2,9.5],[5,3.8],[20,1.05],[20000,0.0005]]}
+];
+
+var JOBS = [
+  {id:'brick',    name:'搬砖',       lv:1,  sec:10, pay:2,   exp:1,  icon:'stack',          desc:'工地上最朴素的活，一车砖一趟'},
+  {id:'delivery', name:'送外卖',     lv:2,  sec:12, pay:3,   exp:2,  icon:'paper-airplane', desc:'跑得快就多送两单，超时扣钱'},
+  {id:'screw',    name:'打螺丝',     lv:4,  sec:15, pay:6,   exp:3,  icon:'tools',          desc:'流水线，一颗一颗，不许停'},
+  {id:'netbar',   name:'当网管',     lv:7,  sec:18, pay:11,  exp:5,  icon:'terminal',       desc:'开机、重启、收钱，顺便打两把'},
+  {id:'sort',     name:'分拣快递',   lv:10, sec:22, pay:17,  exp:7,  icon:'package',        desc:'传送带不停，手也不能停'},
+  {id:'drive',    name:'代驾',       lv:13, sec:25, pay:26,  exp:10, icon:'location',       desc:'凌晨三点，把醉汉送回家'},
+  {id:'sausage',  name:'摆摊烤肠',   lv:17, sec:28, pay:42,  exp:15, icon:'flame',          desc:'城管来了就跑，跑完回来接着烤'},
+  {id:'store',    name:'便利店夜班', lv:21, sec:30, pay:59,  exp:21, icon:'moon',           desc:'一整夜的关东煮和一个客人'},
+  {id:'foreman',  name:'工地带班',   lv:26, sec:35, pay:98,  exp:30, icon:'people',         desc:'不用自己搬了，但得盯着别人搬'},
+  {id:'car',      name:'二手车贩',   lv:31, sec:40, pay:160, exp:42, icon:'tag',            desc:'调表、洗车、讲故事，一台赚一台'},
+  {id:'live',     name:'直播运营',   lv:37, sec:45, pay:250, exp:58, icon:'video',          desc:'给主播写脚本、递词、控评论'},
+  {id:'contract', name:'工程承包商', lv:44, sec:50, pay:380, exp:80, icon:'briefcase',      desc:'接标、分包、结算，一天一个数'}
+];
+var JOB_MAP = {};
+JOBS.forEach(function(j){ JOB_MAP[j.id] = j; });
+
+/* ========================================================
+   小工具
+   ======================================================== */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ return '¥' + Math.round(n).toLocaleString('en-US'); }
+function fmtS(n){
+  n = Math.round(n);
+  if(n >= 1e8) return '¥' + (n/1e8).toFixed(2).replace(/\.?0+$/,'') + '亿';
+  if(n >= 1e4) return '¥' + (n/1e4).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/,'') + '万';
+  return '¥' + n.toLocaleString('en-US');
+}
+function expReq(lv){ return Math.round(10 * Math.pow(lv, 1.8)); }
+function icon(name, cls){
+  return '<svg class="oi ' + (cls||'') + '"><use href="#i-' + name + '"/></svg>';
+}
+function now(){ return Date.now(); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+}
+
+/* ========================================================
+   音效 · 全部 Web Audio 实时合成
+   ======================================================== */
+var SND = {
+  ctx:null, master:null, muted:false, noiseBuf:null, scr:null,
+  init:function(){
+    if(this.ctx){ if(this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.5;
+    this.master.connect(this.ctx.destination);
+    var len = Math.floor(this.ctx.sampleRate * 2);
+    var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
+    this.noiseBuf = buf;
+  },
+  tone:function(freq, dur, o){
+    o = o || {};
+    if(!this.ctx || this.muted) return;
+    var t0 = this.ctx.currentTime + (o.delay || 0);
+    var osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if(o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo, t0 + dur);
+    var vol = (o.vol == null ? 0.2 : o.vol);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + (o.attack || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(this.master);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  },
+  noise:function(dur, o){
+    o = o || {};
+    if(!this.ctx || this.muted) return;
+    var t0 = this.ctx.currentTime + (o.delay || 0);
+    var src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf;
+    var f = this.ctx.createBiquadFilter();
+    f.type = o.filter || 'bandpass';
+    f.frequency.setValueAtTime(o.freq || 1200, t0);
+    if(o.freqTo) f.frequency.exponentialRampToValueAtTime(o.freqTo, t0 + dur);
+    f.Q.value = o.q || 1.2;
+    var g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(o.vol || 0.12, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t0); src.stop(t0 + dur + 0.03);
+  },
+  buy:function(){
+    this.tone(1568, 0.06, {vol:0.2});
+    this.tone(180, 0.06, {type:'square', vol:0.11});
+  },
+  lose:function(){
+    this.tone(392.00, 0.13, {vol:0.12});
+    this.tone(293.66, 0.16, {vol:0.12, delay:0.13});
+  },
+  smallWin:function(){
+    var self = this;
+    [523.25, 659.25, 784.00].forEach(function(f,i){
+      self.tone(f, i===2 ? 0.3 : 0.09, {type:'triangle', vol:0.18, delay:i*0.09});
+    });
+  },
+  midWin:function(){
+    var self = this;
+    [523.25, 659.25, 784.00, 1046.5].forEach(function(f,i){
+      self.tone(f, 0.1, {type:'triangle', vol:0.17, delay:i*0.08});
+    });
+    for(var i=0;i<6;i++){
+      self.tone(2400 + Math.random()*1200, 0.05, {vol:0.09, delay:0.32 + i*0.06});
+    }
+  },
+  bigWin:function(){
+    var self = this;
+    [523.25, 659.25, 784.00, 987.77, 1174.66].forEach(function(f,i){
+      self.tone(f, 0.22, {vol:0.16, delay:i*0.1});
+      self.tone(f*0.5, 0.22, {type:'square', vol:0.05, delay:i*0.1});
+    });
+    self.noise(0.4, {freq:3000, freqTo:120, vol:0.14, delay:0.5});
+    self.tone(1046.5, 0.9, {vol:0.1, delay:0.55});
+  },
+  levelUp:function(){
+    this.tone(440, 0.12, {type:'triangle', vol:0.16});
+    this.tone(659.25, 0.4, {type:'triangle', vol:0.16, delay:0.11});
+    this.tone(330, 0.7, {vol:0.06, delay:0.11});
+    this.tone(440, 0.7, {vol:0.05, delay:0.11});
+  },
+  jobDone:function(job){
+    if(!job){ this.tone(880,0.06,{vol:0.1}); return; }
+    if(job.id === 'brick'){
+      this.noise(0.09, {filter:'bandpass', freq:120, q:3, vol:0.16});
+    }else if(job.id === 'delivery'){
+      this.tone(1200,0.05,{vol:0.1}); this.tone(1600,0.06,{vol:0.1, delay:0.06});
+    }else if(job.id === 'screw'){
+      this.tone(220,0.1,{type:'sawtooth', vol:0.08});
+      this.tone(260,0.08,{type:'sawtooth', vol:0.06, delay:0.09});
+    }else{
+      this.tone(880,0.06,{type:'triangle', vol:0.1});
+      this.tone(1174,0.08,{type:'triangle', vol:0.08, delay:0.05});
+    }
+  },
+  startScratch:function(){
+    if(!this.ctx || this.muted || this.scr) return;
+    var s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
+    var f = this.ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800; f.Q.value=1.2;
+    var g = this.ctx.createGain(); g.gain.value = 0;
+    s.connect(f); f.connect(g); g.connect(this.master);
+    s.start();
+    this.scr = {src:s, gain:g};
+  },
+  scratchLevel:function(v){
+    if(!this.scr) return;
+    this.scr.gain.gain.setTargetAtTime(Math.min(v,1)*0.18, this.ctx.currentTime, 0.05);
+  },
+  stopScratch:function(){
+    if(!this.scr) return;
+    var s = this.scr.src, g = this.scr.gain;
+    g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+    setTimeout(function(){ try{ s.stop(); }catch(e){} }, 320);
+    this.scr = null;
+  },
+  setMuted:function(m){
+    this.muted = m;
+    if(this.master) this.master.gain.value = m ? 0 : 0.5;
+    if(m) this.stopScratch();
+  }
+};
+
+/* ========================================================
+   存档
+   ======================================================== */
+var S = null;
+
+function newSave(nickname, token){
+  return {
+    nickname: nickname, token: token || '',
+    cash: 0, level: 1, exp: 0,
+    currentJob: 'brick', working: false,
+    lastSeenAt: now(), workAcc: 0,
+    free: 3,
+    stats: {totalScratched:0, totalWon:0, biggestWin:0},
+    muted: false
+  };
+}
+function save(){
+  if(!S) return;
+  S.lastSeenAt = now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    if(!o || !o.nickname) return null;
+    o.stats = o.stats || {totalScratched:0,totalWon:0,biggestWin:0};
+    o.workAcc = o.workAcc || 0;
+    o.muted = !!o.muted;
+    return o;
+  }catch(e){ return null; }
+}
+
+/* ========================================================
+   状态与渲染
+   ======================================================== */
+var view = 'machine';
+var curJob = null;          // 正在工作的岗位对象
+var workAcc = 0;            // 当前这一次的累计毫秒
+var lastTick = now();
+var tickTimer = null;
+var activeTicket = null;    // 当前正在刮的票
+var syncing = false, lastSync = 0, pendingOfflineSec = 0;
+
+function refreshHud(){
+  $('cashTxt').textContent = fmtS(S.cash);
+  $('lvTxt').textContent = 'Lv.' + S.level;
+  var need = S.level >= MAX_LV ? 0 : expReq(S.level);
+  $('xpTxt').textContent = S.level >= MAX_LV ? 'MAX' : (Math.floor(S.exp) + ' / ' + need);
+  $('xpBar').style.width = S.level >= MAX_LV ? '100%' : Math.min(100, S.exp/need*100) + '%';
+}
+
+function showLvBanner(from, to){
+  $('lvbTxt').textContent = 'Lv.' + from + ' → Lv.' + to;
+  var b = $('lvbanner');
+  b.classList.add('show');
+  setTimeout(function(){ b.classList.remove('show'); }, 2100);
+}
+
+function unlockedBetween(a, b){
+  return JOBS.filter(function(j){ return j.lv > a && j.lv <= b; });
+}
+
+/**
+ * 加经验并处理升级
+ * @returns {array} 期间解锁的岗位
+ */
+function addExp(gain, silent){
+  var unlocked = [];
+  if(S.level >= MAX_LV){ return unlocked; }
+  var from = S.level;
+  S.exp += gain;
+  var ups = 0;
+  while(S.level < MAX_LV && S.exp >= expReq(S.level)){
+    S.exp -= expReq(S.level);
+    S.level++; ups++;
+  }
+  if(S.level >= MAX_LV) S.exp = 0;
+  if(ups > 0 && !silent){
+    showLvBanner(from, S.level);
+    SND.levelUp();
+    var list = unlockedBetween(from, S.level);
+    if(list.length){
+      setTimeout(function(){ toast('解锁新岗位：' + list[list.length-1].name); }, 420);
+    }
+  }
+  return unlockedBetween(from, S.level);
+}
+
+function addCash(n){
+  S.cash = Math.max(0, S.cash + n);
+  refreshHud();
+}
+
+/* ========================================================
+   视图切换
+   ======================================================== */
+function showView(name){
+  view = name;
+  var ids = {machine:'v-machine', work:'v-work', rank:'v-rank', set:'v-set', scratch:'v-scratch'};
+  Object.keys(ids).forEach(function(k){
+    $(ids[k]).classList.toggle('on', k === name);
+  });
+  document.querySelectorAll('.tabbtn').forEach(function(b){
+    b.classList.toggle('on', b.dataset.view === name);
+  });
+  $('views').scrollTop = 0;
+  if(name === 'rank') loadRank(currentRankType);
+  if(name === 'set') renderSet();
+  if(name === 'work') renderWork();
+  if(name === 'machine') renderTickets();
+}
+
+/* ========================================================
+   售票台
+   ======================================================== */
+function renderTickets(){
+  var box = $('tks');
+  box.innerHTML = TICKETS.map(function(t){
+    var isFree = (t.id === 't1' && S.free > 0);
+    var poor = !isFree && S.cash < t.price;
+    var maxPrize = t.price * t.maxMult;
+    var winRate = t.odds.reduce(function(a,b){ return a + b[1]; }, 0);
+    return '<div class="tk' + (poor ? ' poor' : '') + (isFree ? ' free' : '') + '" data-id="' + t.id + '">' +
+        '<div class="fic">' + icon(t.icon) + '</div>' +
+        '<div class="price">¥' + t.price + '</div>' +
+        '<div class="nm">' + t.name + '</div>' +
+        '<div class="meta">最高 <b>' + fmtS(maxPrize) + '</b><br>中奖率 <b>' + winRate.toFixed(1) + '%</b></div>' +
+        '<div class="buy">' + (poor ? '钞票不足' : (isFree ? '免费刮（剩 ' + S.free + ' 张）' : '买一张')) + '</div>' +
+      '</div>';
+  }).join('');
+
+  box.querySelectorAll('.tk').forEach(function(el){
+    el.addEventListener('click', function(){
+      SND.init();
+      var t = TICKETS.filter(function(x){ return x.id === el.dataset.id; })[0];
+      buyTicket(t);
+    });
+  });
+}
+
+function buyTicket(t){
+  if(!t) return;
+  var isFree = (t.id === 't1' && S.free > 0);
+  if(!isFree && S.cash < t.price){
+    toast('钞票不够，去打工吧');
+    SND.lose();
+    return;
+  }
+  SND.buy();
+  if(isFree){ S.free--; refreshHud(); }
+  else { addCash(-t.price); }
+  var prize = drawPrize(t);
+  openScratch(t, prize);
+}
+
+function drawPrize(t){
+  var r = Math.random() * 100, acc = 0;
+  for(var i=0;i<t.odds.length;i++){
+    acc += t.odds[i][1];
+    if(r < acc) return t.price * t.odds[i][0];
+  }
+  return 0;
+}
+
+/* ========================================================
+   刮票
+   ======================================================== */
+var cv = null, cx = null, dpr = 1, scratching = false, lastPt = null, lastMoveT = 0;
+var moveCount = 0, revealed = false;
+
+function openScratch(t, prize){
+  activeTicket = {t:t, prize:prize};
+  revealed = false;
+  $('spTitle').innerHTML = t.name + '<span>¥' + t.price + '</span>';
+  $('tcName').textContent = t.name;
+  $('tcPrice').textContent = '¥' + t.price;
+  $('tcNo').textContent = 'NO.' + String(Math.floor(Math.random()*900000)+100000);
+
+  var uAmt = $('uAmt'), uLbl = $('uLbl'), uMult = $('uMult');
+  uAmt.classList.remove('pop');
+  if(prize > 0){
+    uLbl.textContent = '本张奖金';
+    uAmt.textContent = fmt(prize);
+    uAmt.className = 'amt win';
+    var pl = fmt(prize).length;
+    uAmt.style.fontSize = pl <= 7 ? '' : (pl <= 10 ? '34px' : (pl <= 13 ? '26px' : '21px'));
+    var m = Math.round(prize / t.price);
+    uMult.textContent = m + ' 倍 · ¥' + t.price + ' 变 ' + fmt(prize);
+  }else{
+    uLbl.textContent = '本张结果';
+    uAmt.textContent = '谢谢惠顾';
+    uAmt.className = 'amt lose';
+    uAmt.style.fontSize = '';
+    uMult.textContent = '';
+  }
+  $('spTip').textContent = '用手指刮开银色涂层';
+
+  showView('scratch');
+  setupCanvas();
+}
+
+function setupCanvas(){
+  cv = $('scratchCanvas');
+  var area = $('scratchArea');
+  var w = area.clientWidth, h = area.clientHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.floor(w * dpr);
+  cv.height = Math.floor(h * dpr);
+  cv.classList.remove('gone');
+  cx = cv.getContext('2d', {willReadFrequently:true});
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // 银色涂层
+  var g = cx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#B9C3BE');
+  g.addColorStop(0.35, '#DCE4DF');
+  g.addColorStop(0.55, '#A9B4AE');
+  g.addColorStop(0.8, '#CFD8D2');
+  g.addColorStop(1, '#9DA8A2');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, w, h);
+
+  // 噪点
+  for(var i=0;i<2600;i++){
+    var x = Math.random()*w, y = Math.random()*h;
+    cx.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.5).toFixed(2) + ')';
+    cx.fillRect(x, y, 1, 1);
+  }
+  for(i=0;i<1400;i++){
+    cx.fillStyle = 'rgba(90,105,98,' + (Math.random()*0.22).toFixed(2) + ')';
+    cx.fillRect(Math.random()*w, Math.random()*h, 1, 1);
+  }
+
+  // 提示文字
+  cx.save();
+  cx.fillStyle = 'rgba(60,75,68,.55)';
+  cx.font = '700 15px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  cx.textAlign = 'center';
+  cx.fillText('刮 开 这 里', w/2, h/2 - 4);
+  cx.font = '400 11px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  cx.fillStyle = 'rgba(60,75,68,.42)';
+  cx.fillText('用 手 指 刮 一 刮', w/2, h/2 + 18);
+  cx.strokeStyle = 'rgba(60,75,68,.22)';
+  cx.setLineDash([5,5]);
+  cx.strokeRect(12, 12, w-24, h-24);
+  cx.restore();
+
+  moveCount = 0;
+  bindScratch();
+}
+
+function bindScratch(){
+  cv.onpointerdown = function(e){
+    if(revealed) return;
+    SND.init();
+    SND.startScratch();
+    scratching = true;
+    lastPt = pos(e);
+    cv.setPointerCapture(e.pointerId);
+    punch(lastPt.x, lastPt.y, 26);
+  };
+  cv.onpointermove = function(e){
+    if(!scratching || revealed) return;
+    var p = pos(e);
+    var t = performance.now();
+    var dist = Math.hypot(p.x - lastPt.x, p.y - lastPt.y);
+    var dt = Math.max(t - lastMoveT, 1);
+    var speed = dist / dt;               // px/ms
+    SND.scratchLevel(Math.min(speed / 1.6, 1));
+    lastMoveT = t;
+    lineTo(lastPt, p);
+    lastPt = p;
+    moveCount++;
+    if(moveCount % 7 === 0) checkReveal();
+  };
+  cv.onpointerup = function(){
+    scratching = false;
+    SND.stopScratch();
+    checkReveal();
+  };
+  cv.onpointercancel = function(){
+    scratching = false;
+    SND.stopScratch();
+  };
+}
+
+function pos(e){
+  var r = cv.getBoundingClientRect();
+  return {x: e.clientX - r.left, y: e.clientY - r.top};
+}
+function punch(x, y, r){
+  cx.globalCompositeOperation = 'destination-out';
+  cx.beginPath(); cx.arc(x, y, r, 0, Math.PI*2); cx.fill();
+  cx.globalCompositeOperation = 'source-over';
+}
+function lineTo(a, b){
+  cx.globalCompositeOperation = 'destination-out';
+  cx.lineWidth = 52;
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+  cx.globalCompositeOperation = 'source-over';
+  // 两端补圆，避免快速划动出现缺口
+  punch(b.x, b.y, 24);
+}
+
+function checkReveal(){
+  if(revealed || !cx) return;
+  var img = cx.getImageData(0, 0, cv.width, cv.height).data;
+  var total = 0, clear = 0;
+  for(var i = 3; i < img.length; i += 4 * 9){
+    total++;
+    if(img[i] < 40) clear++;
+  }
+  if(total && clear / total >= REVEAL_AT) reveal();
+}
+
+function reveal(){
+  if(revealed) return;
+  revealed = true;
+  SND.stopScratch();
+  cv.classList.add('gone');
+  $('spTip').textContent = '刮开完成';
+  setTimeout(playResult, 260);
+}
+
+function playResult(){
+  var t = activeTicket.t, prize = activeTicket.prize;
+  S.stats.totalScratched++;
+  if(prize > 0){
+    S.stats.totalWon++;
+    if(prize > S.stats.biggestWin) S.stats.biggestWin = prize;
+    addCash(prize);
+  }
+
+  var mult = prize > 0 ? Math.round(prize / t.price) : 0;
+  var isJackpot = prize > 0 && mult >= t.maxMult;
+  var isBig = prize > 0 && mult >= t.maxMult / 100;
+
+  $('uAmt').classList.add('pop');
+
+  if(!prize){
+    SND.lose();
+    var tkEl = document.querySelector('.ticket');
+    tkEl.classList.add('shake');
+    setTimeout(function(){ tkEl.classList.remove('shake'); }, 520);
+    $('spTip').textContent = '没中，下一张说不定就是它';
+  }else if(isJackpot){
+    SND.bigWin();
+    bigWinShow(prize, true);
+  }else if(isBig){
+    SND.bigWin();
+    bigWinShow(prize, false);
+  }else if(mult >= 5){
+    SND.midWin();
+    flyParticles(12);
+    $('spTip').textContent = '中了 ' + fmt(prize) + '，运气不错';
+  }else{
+    SND.smallWin();
+    flyParticles(6);
+    $('spTip').textContent = '中了 ' + fmt(prize);
+  }
+  save();
+  requestSync();
+}
+
+function flyParticles(n){
+  var fx = $('fx');
+  var r = $('scratchArea').getBoundingClientRect();
+  var cx0 = r.left + r.width/2, cy0 = r.top + r.height/2;
+  for(var i=0;i<n;i++){
+    var el = document.createElement('div');
+    el.className = 'particle';
+    el.innerHTML = icon('credit-card');
+    var ang = (Math.PI*2/n)*i + Math.random()*0.6;
+    var dist = 90 + Math.random()*130;
+    el.style.left = cx0 + 'px'; el.style.top = cy0 + 'px';
+    el.style.setProperty('--dx', (Math.cos(ang)*dist).toFixed(0) + 'px');
+    el.style.setProperty('--dy', (Math.sin(ang)*dist - 40).toFixed(0) + 'px');
+    el.style.setProperty('--rot', (Math.random()*540-270).toFixed(0) + 'deg');
+    el.style.animationDelay = (i*0.012) + 's';
+    fx.appendChild(el);
+    (function(node){ setTimeout(function(){ node.remove(); }, 1900); })(el);
+  }
+}
+
+function bigWinShow(prize, jackpot){
+  var fx = $('fx');
+  var flash = document.createElement('div');
+  flash.className = 'flash';
+  fx.appendChild(flash);
+  setTimeout(function(){ flash.remove(); }, 1000);
+
+  var box = document.createElement('div');
+  box.className = 'bigwin';
+  box.innerHTML = '<div class="t">' + (jackpot ? '头 奖' : '大 奖') + '</div>' +
+                  '<div class="v" id="bwv">¥0</div>';
+  document.body.appendChild(box);
+
+  // 数字滚轮
+  var start = performance.now(), dur = jackpot ? 1200 : 800;
+  function roll(t){
+    var p = Math.min((t - start)/dur, 1);
+    var e = 1 - Math.pow(1-p, 3);
+    var v = document.getElementById('bwv');
+    if(v) v.textContent = fmt(prize * e);
+    if(p < 1) requestAnimationFrame(roll);
+    else if(document.getElementById('bwv')) document.getElementById('bwv').textContent = fmt(prize);
+  }
+  requestAnimationFrame(roll);
+
+  if(jackpot){
+    document.body.classList.add('shake');
+    setTimeout(function(){ document.body.classList.remove('shake'); }, 520);
+    confetti(46);
+  }else{
+    flyParticles(20);
+  }
+  setTimeout(function(){ box.style.transition='.4s'; box.style.opacity='0'; }, jackpot?3200:1900);
+  setTimeout(function(){ box.remove(); }, jackpot?3700:2400);
+}
+
+function confetti(n){
+  var fx = $('fx');
+  var colors = ['#FFC93C','#2ED573','#7CEBA8','#FFF3C4','#FF9F43','#5AA9E6'];
+  for(var i=0;i<n;i++){
+    var c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.top = '-20px';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random()*0.8) + 's';
+    c.style.animationDuration = (2.2 + Math.random()*1.4) + 's';
+    fx.appendChild(c);
+    (function(node){ setTimeout(function(){ node.remove(); }, 4200); })(c);
+  }
+}
+
+/* ========================================================
+   打工
+   ======================================================== */
+function renderWork(){
+  var job = JOB_MAP[S.currentJob] || JOBS[0];
+  $('curIco').innerHTML = icon(job.icon);
+  $('curName').textContent = job.name;
+  $('curDesc').textContent = job.desc;
+  $('curPay').textContent = fmt(job.pay);
+  $('curExp').textContent = '+' + job.exp + ' 经验 · ' + job.sec + ' 秒';
+
+  var st = $('workState'), btn = $('btnWork');
+  if(S.working){
+    st.innerHTML = '<span class="working"><i class="dot"></i>正在上班</span>';
+    btn.textContent = '下 班'; btn.className = 'btn-work on';
+  }else{
+    st.innerHTML = '<span>已下班</span>';
+    btn.textContent = '上 班'; btn.className = 'btn-work off';
+    $('pgFill').style.width = '0%';
+  }
+
+  var box = $('jlist');
+  box.innerHTML = JOBS.map(function(j){
+    var lock = S.level < j.lv;
+    var on = j.id === S.currentJob && !lock;
+    return '<div class="jrow' + (lock?' lock':'') + (on?' on':'') + '" data-id="' + j.id + '">' +
+      '<div class="ji">' + icon(j.icon) + '</div>' +
+      '<div class="jm"><div class="jn">' + j.name + ' <span class="l">Lv.' + j.lv + '</span></div>' +
+      '<div class="jd">' + (lock ? '需要 Lv.' + j.lv + ' 解锁' : j.desc) + '</div></div>' +
+      '<div class="jr">' + (lock ? '<div class="m" style="color:#4E6157">—</div><div class="e" style="color:#4E6157">未解锁</div>'
+        : '<div class="m">' + fmt(j.pay) + '</div><div class="e">+' + j.exp + ' 经验 · ' + j.sec + '秒</div>') +
+      '</div></div>';
+  }).join('');
+
+  box.querySelectorAll('.jrow').forEach(function(el){
+    el.addEventListener('click', function(){
+      SND.init();
+      var j = JOB_MAP[el.dataset.id];
+      if(S.level < j.lv){ toast('需要 Lv.' + j.lv + ' 才能干这个'); return; }
+      if(S.currentJob === j.id) return;
+      S.currentJob = j.id;
+      workAcc = 0;
+      save();
+      renderWork();
+      toast('已换到：' + j.name);
+    });
+  });
+}
+
+function toggleWork(){
+  SND.init();
+  S.working = !S.working;
+  if(S.working){
+    workAcc = 0;
+    lastTick = now();
+    toast('开始上班：' + JOB_MAP[S.currentJob].name);
+  }else{
+    toast('已下班');
+  }
+  save(); renderWork();
+}
+
+function workTick(){
+  var t = now();
+  var dt = Math.min(t - lastTick, 1000);
+  lastTick = t;
+  if(!S.working) return;
+  var job = JOB_MAP[S.currentJob];
+  if(!job) return;
+
+  workAcc += dt;
+  var guard = 0;
+  while(workAcc >= job.sec * 1000 && guard++ < 5){
+    workAcc -= job.sec * 1000;
+    completeJob(job);
+  }
+  $('pgFill').style.width = Math.min(100, workAcc / (job.sec*1000) * 100) + '%';
+}
+
+var lastMachineRender = 0;
+function completeJob(job){
+  S.cash += job.pay;
+  SND.jobDone(job);
+  addExp(job.exp, false);
+  refreshHud();
+  // 售票台开着的时候，钱变了要重算哪些票买得起
+  if(view === 'machine' && now() - lastMachineRender > 1500){
+    lastMachineRender = now();
+    renderTickets();
+  }
+}
+
+/* ========================================================
+   离线结算
+   ======================================================== */
+function settleOffline(isBoot){
+  if(!S || !S.working) return false;
+  var job = JOB_MAP[S.currentJob];
+  if(!job) return false;
+
+  var sec = Math.floor((now() - S.lastSeenAt) / 1000);
+  if(sec < job.sec) {
+    if(isBoot && sec > 60) toast('只离开了几分钟，工位还热着');
+    return false;
+  }
+
+  var capped = Math.min(sec, OFFLINE_CAP);
+  var times = Math.floor(capped / job.sec);
+  if(times <= 0) return false;
+
+  var gainCash = times * job.pay;
+  var gainExp = times * job.exp;
+  pendingOfflineSec = capped;      // 让服务端知道这段时间是在挂机
+  var lvFrom = S.level, expFrom = S.exp;
+
+  S.cash += gainCash;
+  var unlocked = addExp(gainExp, true);
+
+  S.lastSeenAt = now();
+  S.workAcc = 0;
+  save();
+  refreshHud();
+
+  var lvTo = S.level;
+  var rows = '';
+  rows += line('离线时长', fmtDur(capped) + (sec > OFFLINE_CAP ? '（已满 8 小时）' : ''));
+  rows += line('完成次数', times + ' 次');
+  rows += line('获得钞票', fmt(gainCash), true);
+  rows += line('获得经验', '+' + gainExp.toLocaleString('en-US'), true);
+  if(lvTo > lvFrom) rows += line('等级变化', 'Lv.' + lvFrom + ' → Lv.' + lvTo, true);
+  if(unlocked.length) rows += line('解锁岗位', unlocked.map(function(j){return j.name}).join('、'), true);
+
+  showModal(
+    '<h3>你不在的这 ' + fmtDur(capped) + '</h3>' +
+    '<div class="msub">工作岗位：' + job.name + (sec > OFFLINE_CAP ? ' · 已挂满 8 小时' : '') + '</div>' +
+    rows +
+    (sec > OFFLINE_CAP ? '<div class="cap">挂机已达 8 小时上限，再多的时间也不算啦</div>' : ''),
+    '收下这笔钱'
+  );
+  setTimeout(function(){ SND.smallWin(); }, 200);
+  return true;
+}
+
+function line(label, val, up){
+  return '<div class="mline"><span>' + label + '</span><b' + (up?' class="up"':'') + '>' + val + '</b></div>';
+}
+function fmtDur(sec){
+  var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60);
+  if(h <= 0) return m + ' 分钟';
+  return h + ' 小时' + (m ? ' ' + m + ' 分' : ' 00 分');
+}
+
+function showModal(html, btnText){
+  var host = $('modalHost');
+  host.innerHTML = '<div class="mask"><div class="modal">' + html +
+    '<button class="btn btn-main" id="modalOk" style="margin-top:16px">' + btnText + '</button></div></div>';
+  $('modalOk').addEventListener('click', function(){
+    host.innerHTML = '';
+    lastTick = now();
+    save();
+    requestSync();
+  });
+}
+
+/* ========================================================
+   排行榜
+   ======================================================== */
+var currentRankType = 'level';
+var rankTimer = null;
+var online = true;                       // 直连 Supabase，随时可联机
+var SB_URL = 'https://csbicptfisprbdsjsjro.supabase.co';
+var SB_KEY = 'sb_publishable_D8bJDY-lgkJhKNdwI6KDqg_BvlzZ0n7';
+
+function sb(path, opt){
+  opt = opt || {};
+  var h = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY};
+  if(opt.body !== undefined) h['Content-Type'] = 'application/json';
+  if(opt.prefer) h['Prefer'] = opt.prefer;
+  var ctl = new AbortController();
+  var tm = setTimeout(function(){ ctl.abort(); }, 7000);
+  return fetch(SB_URL + '/rest/v1/' + path, {
+    method: opt.method || 'GET',
+    headers: h,
+    body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined,
+    signal: ctl.signal
+  }).then(function(r){
+    clearTimeout(tm);
+    return r.text().then(function(txt){
+      if(!r.ok) throw new Error('sb' + r.status);
+      if(!txt) return null;
+      try{ return JSON.parse(txt); }catch(e){ return null; }
+    });
+  }).catch(function(e){ clearTimeout(tm); throw e; });
+}
+
+function requestSync(){
+  if(!S || !S.nickname || !online) return;
+  var t = now();
+  if(!pendingOfflineSec && t - lastSync < 3000) return;
+  lastSync = t;
+  var offlineSec = pendingOfflineSec;
+  sb('players?nickname=eq.' + encodeURIComponent(S.nickname), {
+    method:'PATCH', prefer:'return=minimal',
+    body: {
+      level: S.level, exp: S.exp,
+      cash: Math.max(0, Math.round(S.cash)),
+      job_id: S.currentJob,
+      last_seen: new Date().toISOString()
+    }
+  }).then(function(){
+    if(offlineSec && pendingOfflineSec === offlineSec) pendingOfflineSec = 0;
+  }).catch(function(){});
+}
+
+function loadRank(type){
+  currentRankType = type;
+  document.querySelectorAll('.rktab').forEach(function(b){
+    b.classList.toggle('on', b.dataset.type === type);
+  });
+  var list = $('rklist'), note = $('rknote'), my = $('myrank');
+
+  list.innerHTML = '<div class="rkempty">加载中…</div>';
+  note.textContent = '每 60 秒自动刷新';
+
+  var order = type === 'level' ? 'level.desc,exp.desc' : 'cash.desc';
+
+  sb('players?select=nickname,level,exp,cash&order=' + order + '&limit=50')
+    .then(function(arr){
+      arr = arr || [];
+      if(!arr.length){
+        list.innerHTML = '<div class="rkempty">还没有人上榜<br>你是第一个</div>';
+      }else{
+        list.innerHTML = arr.map(function(it, i){
+          var rank = i + 1;
+          var mcls = rank <= 3 ? ' m' + rank : '';
+          var isMe = it.nickname === S.nickname;
+          var val = type === 'level' ? ('Lv.' + it.level) : fmtS(it.cash);
+          return '<div class="rkrow' + (isMe?' self':'') + '">' +
+            '<div class="no' + mcls + '">' + rank + '</div>' +
+            '<div class="av">' + esc(it.nickname.slice(0,1)) + '</div>' +
+            '<div class="nm">' + esc(it.nickname) + (isMe ? '<span class="me">我</span>' : '') + '</div>' +
+            '<div class="vl">' + val + '</div></div>';
+        }).join('');
+      }
+
+      var me = -1;
+      for(var i=0;i<arr.length;i++){ if(arr[i].nickname === S.nickname){ me = i+1; break; } }
+      if(me > 0){
+        showMyRank(type, me);
+      }else{
+        // 不在前 50，单独数一次名次
+        sb('players?select=nickname&order=' + order).then(function(all){
+          all = all || [];
+          var r = -1;
+          for(var i=0;i<all.length;i++){ if(all[i].nickname === S.nickname){ r = i+1; break; } }
+          if(r > 0) showMyRank(type, r); else my.classList.add('hidden');
+        }).catch(function(){ my.classList.add('hidden'); });
+      }
+    })
+    .catch(function(){
+      list.innerHTML = '<div class="rkempty">排行榜连不上了<br>检查网络，稍后再试</div>';
+      note.textContent = '网络没响应';
+      my.classList.add('hidden');
+    });
+}
+
+function showMyRank(type, rank){
+  var my = $('myrank');
+  my.classList.remove('hidden');
+  $('myName').textContent = S.nickname;
+  $('myVal').textContent = '第 ' + rank + ' 名 · ' +
+    (type === 'level' ? ('Lv.' + S.level) : fmtS(S.cash));
+}
+
+/* ========================================================
+   设置
+   ======================================================== */
+function renderSet(){
+  $('setNick').textContent = S.nickname;
+  $('setStat').textContent = S.stats.totalScratched + ' 张 / ' + S.stats.totalWon + ' 次中奖 / ' + fmtS(S.stats.biggestWin);
+  $('swSound').classList.toggle('on', !S.muted);
+}
+
+/* ========================================================
+   初始化
+   ======================================================== */
+function boot(){
+  SND.muted = false;
+  var saved = load();
+  if(saved){
+    S = saved;
+    SND.muted = !!S.muted;
+    startGame(true);
+  }
+  // 否则停在登录页
+
+  var lastNick = '';
+  try{ lastNick = localStorage.getItem(NICKS_KEY) || ''; }catch(e){}
+  if(lastNick) $('nickInput').value = lastNick;
+}
+
+function randomNick(){
+  var a = ['刮','砖','钞','票','富','马','王','阿','小','老','大','铁','金','龙','豹'];
+  var b = ['到天荒地老','一把梭哈','不搬砖','三百块','一夜暴富','手气王','别刮了','还想再刮','运气哥','财神爷','打工人','中个头奖'];
+  return a[Math.floor(Math.random()*a.length)] + b[Math.floor(Math.random()*b.length)];
+}
+
+function enterGame(){
+  SND.init();
+  var nick = $('nickInput').value.trim();
+  if(nick.length < 2){ toast('昵称至少 2 个字'); return; }
+  if(nick.length > 12){ toast('昵称最多 12 个字'); return; }
+  try{ localStorage.setItem(NICKS_KEY, nick); }catch(e){}
+
+  $('btnEnter').disabled = true;
+  $('btnEnter').textContent = '进厂中…';
+
+  function done(token, saveObj){
+    if(saveObj){
+      S = saveObj; S.nickname = nick;
+      S.stats = S.stats || {totalScratched:0,totalWon:0,biggestWin:0};
+      S.working = !!S.working;
+      // 服务端存档只要还是白纸一张，就照新号待遇再送 3 张 1 元票
+      S.free = (S.cash <= 0 && S.level <= 1 && (S.exp || 0) <= 0) ? 3 : 0;
+      S.workAcc = 0; S.muted = false;
+    }else{
+      S = newSave(nick, token || '');
+    }
+    save();
+    startGame(false);
+  }
+
+  if(!online){ done('', null); return; }
+
+  function fromRow(p){
+    return {
+      nickname: nick, token: p.token || '',
+      cash: p.cash || 0, level: p.level || 1, exp: p.exp || 0,
+      currentJob: p.job_id || 'brick', working: false,
+      lastSeenAt: p.last_seen ? Date.parse(p.last_seen) : now(),
+      workAcc: 0, free: 0,
+      stats: {totalScratched:0,totalWon:0,biggestWin:0},
+      muted: false
+    };
+  }
+  function findMe(){
+    return sb('players?select=*&nickname=eq.' + encodeURIComponent(nick));
+  }
+
+  findMe().then(function(rows){
+    if(rows && rows.length){
+      var p = rows[0];
+      done(p.token, fromRow(p));
+      return;
+    }
+    var token = 'tk' + Math.random().toString(36).slice(2,10) + now().toString(36);
+    sb('players', {method:'POST', prefer:'return=minimal', body:{
+      nickname: nick, token: token, level:1, exp:0, total_exp:0, cash:0, job_id:'brick'
+    }}).then(function(){
+      done(token, null);
+    }).catch(function(){
+      // 可能昵称刚好被别人抢注，再查一次
+      findMe().then(function(r2){
+        if(r2 && r2.length) done(r2[0].token, null);
+        else { toast('云端开号失败，先单机玩'); done('', null); }
+      }).catch(function(){
+        toast('连不上云端，先单机玩');
+        done('', null);
+      });
+    });
+  }).catch(function(){
+    toast('连不上云端，先单机玩');
+    done('', null);
+  });
+}
+
+function startGame(isResume){
+  $('login').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  $('setNick').textContent = S.nickname;
+  SND.setMuted(!!S.muted);
+
+  if(!S.working){ S.working = false; }
+  curJob = JOB_MAP[S.currentJob] || JOBS[0];
+  workAcc = S.workAcc || 0;
+
+  refreshHud();
+  renderTickets();
+  renderWork();
+  showView('machine');
+
+  // 离线结算
+  if(isResume) settleOffline(true);
+
+  lastTick = now();
+  if(tickTimer) clearInterval(tickTimer);
+  tickTimer = setInterval(workTick, 100);
+
+  // 排行榜自动刷新
+  if(rankTimer) clearInterval(rankTimer);
+  rankTimer = setInterval(function(){
+    if(view === 'rank') loadRank(currentRankType);
+    requestSync();
+  }, 60000);
+
+  save();
+  requestSync();
+}
+
+/* ========================================================
+   事件绑定
+   ======================================================== */
+$('btnEnter').addEventListener('click', enterGame);
+$('btnRandom').addEventListener('click', function(){
+  $('nickInput').value = randomNick();
+});
+$('nickInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') enterGame();
+});
+
+document.querySelectorAll('.tabbtn').forEach(function(b){
+  b.addEventListener('click', function(){
+    SND.init();
+    showView(b.dataset.view);
+  });
+});
+
+$('btnWork').addEventListener('click', toggleWork);
+
+$('btnBackScratch').addEventListener('click', function(){
+  if(!revealed && activeTicket){
+    toast('这张票没刮完就作废了');
+  }
+  SND.stopScratch();
+  showView('machine');
+});
+$('btnToMachine').addEventListener('click', function(){ showView('machine'); });
+$('btnAgain').addEventListener('click', function(){
+  if(!activeTicket) return showView('machine');
+  var t = activeTicket.t;
+  buyTicket(t);
+});
+
+$('swSound').addEventListener('click', function(){
+  S.muted = !S.muted;
+  SND.setMuted(S.muted);
+  renderSet();
+  save();
+  toast(S.muted ? '音效已关闭' : '音效已开启');
+});
+
+$('btnReset').addEventListener('click', function(){
+  $('modalHost').innerHTML =
+    '<div class="mask"><div class="modal"><h3>要清空存档吗</h3>' +
+    '<div class="msub">钞票、等级、统计全部归零，退不回来</div>' +
+    '<button class="btn btn-main" id="rsOk" style="background:linear-gradient(100deg,#FF6B6B,#FF9B9B);color:#2A0505">清空</button>' +
+    '<button class="btn btn-ghost" id="rsNo">算了</button></div></div>';
+  $('rsOk').addEventListener('click', function(){
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    location.reload();
+  });
+  $('rsNo').addEventListener('click', function(){ $('modalHost').innerHTML = ''; });
+});
+
+document.querySelectorAll('.rktab').forEach(function(b){
+  b.addEventListener('click', function(){ loadRank(b.dataset.type); });
+});
+
+// 页面切走时存档，切回来时结算
+document.addEventListener('visibilitychange', function(){
+  if(!S) return;
+  if(document.hidden){
+    save();
+  }else{
+    lastTick = now();
+    refreshHud();
+    if(view === 'work') renderWork();
+    settleOffline(false);
+    if(view === 'rank') loadRank(currentRankType);
+  }
+});
+window.addEventListener('pagehide', function(){ if(S) save(); });
+
+boot();
+
+})();
+</script>
+</body>
+</html>
