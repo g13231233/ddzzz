@@ -275,7 +275,7 @@ body{
 
 /* ============ 底部导航 ============ */
 .tabbar{
-  flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:rgba(9,15,11,.95);border-top:1px solid var(--line);backdrop-filter:blur(18px);z-index:30
 }
@@ -320,8 +320,9 @@ body{
 
 /* toast */
 #toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
-  background:rgba(20,32,25,.97);border:1px solid var(--line2);color:#D6E7DC;font-size:12.5px;
-  padding:9px 16px;border-radius:99px;z-index:95;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;
+  background:#0d0d15;border:1px solid rgba(168,85,247,.38);color:#e9e9f2;font-size:12px;
+  letter-spacing:.02em;padding:9px 15px;border-radius:2px;z-index:95;
+  box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;
   max-width:86vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -631,6 +632,8 @@ body::after{
   box-shadow:none;font-size:12.5px;
 }
 .btn-line{background:transparent;border:1px solid rgba(255,255,255,.10);color:var(--dim)}
+.modal .btn-main,.modal .btn-ghost{margin-top:14px}
+.modal .btn-main+.btn-line,.modal .bk-acts .btn{margin-top:0}
 
 /* 顶栏 */
 .hud{
@@ -664,6 +667,30 @@ body::after{
   margin-bottom:20px;padding-bottom:12px;border-bottom:1px dashed rgba(255,255,255,.07);
 }
 .vs::before{content:'// ';color:rgba(168,85,247,.75)}
+
+/* 头奖池 */
+.jp{
+  margin:0 0 16px;padding:13px 15px 14px;border-radius:3px;
+  border:1px solid rgba(245,158,11,.3);
+  background:linear-gradient(180deg,rgba(245,158,11,.075),rgba(245,158,11,.015));
+  position:relative;overflow:hidden;
+}
+.jp::after{
+  content:'';position:absolute;left:0;top:0;width:2px;height:100%;
+  background:linear-gradient(180deg,#f59e0b,rgba(34,211,238,.6));
+}
+.jp-k{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:#fde68a;
+  display:flex;align-items:center;gap:7px;opacity:.9;
+}
+.jp-k .oi{font-size:12px;color:#f59e0b}
+.jp-v{
+  font-family:var(--mono);font-size:27px;font-weight:700;color:#fde68a;
+  letter-spacing:.01em;margin:5px 0 4px;line-height:1;
+  text-shadow:0 0 18px rgba(245,158,11,.3);
+}
+.jp-s{font-size:10.5px;color:var(--dim2);letter-spacing:.02em;line-height:1.6}
+.jp-s b{color:#f59e0b;font-weight:600}
 
 /* 售票卡 */
 .tks{gap:12px}
@@ -800,6 +827,190 @@ body::after{
 .sw.on{background:#a855f7}
 .btn-danger{border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:.1em}
 
+/* 资产页 */
+.aset-top{
+  border:1px solid rgba(245,158,11,.3);border-radius:3px;padding:14px 15px 13px;
+  background:linear-gradient(180deg,rgba(245,158,11,.075),rgba(245,158,11,.012));
+  position:relative;overflow:hidden;
+}
+.aset-top::after{content:'';position:absolute;left:0;top:0;width:2px;height:100%;
+  background:linear-gradient(180deg,#f59e0b,rgba(34,211,238,.55))}
+.aset-top .ak{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:#fde68a;opacity:.85}
+.aset-top .av{font-family:var(--mono);font-size:26px;color:#fde68a;letter-spacing:.01em;margin:4px 0 9px;line-height:1}
+.aset-top .aline{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);padding:5px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.aset-top .aline b{color:#fff;font-weight:500}
+.aset-top .aline b.up{color:#67e8f9}
+.aset-top .ahint{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.07);
+  font-family:var(--mono);font-size:9.5px;line-height:1.7;color:var(--dim2);letter-spacing:.02em}
+.aset-top .avrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.aset-top .avrow .av{margin:4px 0 2px}
+.aset-top .abonus{text-align:right;padding-bottom:3px;flex:none}
+.aset-top .abonus span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--dim2)}
+.aset-top .abonus b{display:block;font-family:var(--mono);font-size:14px;color:#67e8f9;margin-top:3px;line-height:1}
+.aset-top .agrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:11px}
+.aset-top .agrid>div{border-top:1px dashed rgba(255,255,255,.07);padding-top:7px;min-width:0}
+.aset-top .agrid span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--dim2)}
+.aset-top .agrid b{display:block;font-size:12.5px;font-weight:500;color:#fff;margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 资产分段 */
+.aseg{display:flex;margin:18px 0 0;border:1px solid var(--line2)}
+.aseg-b{flex:1;position:relative;height:40px;background:transparent;border:none;
+  border-right:1px solid var(--line2);font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  color:var(--dim);cursor:pointer;transition:.18s}
+.aseg-b:last-child{border-right:none}
+.aseg-b i{font-style:normal;font-size:9.5px;color:var(--dim2);margin-left:6px}
+.aseg-b.on{color:#fff;background:rgba(168,85,247,.12)}
+.aseg-b.on i{color:#c4b5fd}
+.aseg-b.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--purple)}
+.alist{margin-top:12px}
+.alist .arow:first-child{border-top:1px dashed rgba(255,255,255,.06)}
+.alist .arow{padding:11px 10px 11px 0}
+
+/* 资产档位：越贵越有排面 */
+.arow{position:relative;border-left:2px solid transparent;padding-left:10px}
+.arow .alv{width:38px}
+.arow .alv b{display:block;font-family:var(--mono);font-size:16px;font-weight:700;line-height:1;color:#4a4a5c}
+.arow .alv i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.02em;
+  margin-top:5px;color:#5c5c70;white-space:nowrap}
+.arow .an{display:flex;align-items:center}
+.arow .own-ic{width:11px;height:11px;color:#4ade80;margin-left:6px;flex:none}
+.arow .asp{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:#5f5f73;
+  margin-left:7px;border-left:1px solid rgba(255,255,255,.1);padding-left:7px;flex:none}
+.arow.t4 .asp{color:#a07a3a;border-left-color:rgba(245,158,11,.3)}
+.arow.t3 .asp{color:#7a6a9a}
+.arow .ap span.use{color:#fcd34d;letter-spacing:.14em}
+.arow .ap b.use{color:#fcd34d}
+/* 天梯 */
+.arow .ap b.use{color:#fcd34d}
+
+.arow.t1{border-left-color:rgba(255,255,255,.16)}
+.arow.t1 .alv b{color:#9a9aad}
+.arow.t1 .alv i{color:#7a7a90}
+.arow.t2{border-left-color:rgba(34,211,238,.55)}
+.arow.t2 .alv b,.arow.t2 .alv i{color:#67e8f9}
+.arow.t2 .an{color:#e8fbff}
+.arow.t2 .ap b{color:#a5f3fc}
+.arow.t3{border-left-color:rgba(168,85,247,.7);background:linear-gradient(90deg,rgba(168,85,247,.075),transparent 74%)}
+.arow.t3 .alv b,.arow.t3 .alv i{color:#c4b5fd}
+.arow.t3 .an{color:#f3ecff}
+.arow.t3 .ap b{color:#d8b4fe;font-size:13px}
+.arow.t3{padding-top:13px;padding-bottom:13px}
+.arow.t4{border-left-color:#f59e0b;background:linear-gradient(90deg,rgba(245,158,11,.14),rgba(245,158,11,0) 76%)}
+.arow.t4 .alv b{color:#fcd34d}
+.arow.t4 .alv i{color:#b67f2a}
+.arow.t4 .an{color:#fde68a;font-size:14px;text-shadow:0 0 14px rgba(245,158,11,.45)}
+.arow.t4 .ad{color:#8f7147}
+.arow.t4 .ap b{color:#fcd34d;text-shadow:0 0 12px rgba(245,158,11,.55);font-size:15px}
+.arow.t4{padding-top:14px;padding-bottom:14px}
+.arow.t4 .alv b{font-size:18px}
+.arow .ap b.miss{color:var(--dim2)}
+
+.asec{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--dim2);
+  margin:22px 0 8px;display:flex;align-items:center;gap:7px}
+.asec::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.arow{display:flex;align-items:center;gap:11px;padding:12px 10px 12px 0;
+  border-bottom:1px dashed rgba(255,255,255,.06);cursor:pointer;transition:background .2s}
+.arow:active{background:rgba(255,255,255,.03)}
+.arow .alv{flex:none;width:20px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim2)}
+.arow .amain{flex:1;min-width:0}
+.arow .an{font-size:13.5px;color:#fff;line-height:1.3}
+.arow .ad{font-family:var(--mono);font-size:9.5px;color:var(--dim2);margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.arow .ap{flex:none;text-align:right;min-width:74px}
+.arow .ap b{display:block;font-family:var(--mono);font-size:12.5px;color:#fcd34d;font-weight:700}
+.arow .ap span{display:block;font-family:var(--mono);font-size:9px;color:var(--dim2);margin-top:3px;letter-spacing:.06em}
+.arow.own .ap b.on{color:#4ade80}
+.arow.poor{opacity:1}
+.arow.poor .ad{color:#43434f}
+.arow.poor .ap span{color:#5f5f73}
+.borrow-btn{
+  margin:26px 0 4px;width:100%;height:48px;border-radius:2px;
+  background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.3);color:#fca5a5;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+}
+.borrow-btn:active{background:rgba(239,68,68,.14)}
+.borrow-btn.off{opacity:.4}
+.bnote{font-family:var(--mono);font-size:9px;color:var(--dim2);text-align:center;margin-top:8px;letter-spacing:.06em}
+
+/* 借钱列表 */
+.tg{margin-top:4px}
+.tg-row{display:flex;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px dashed rgba(255,255,255,.07);cursor:pointer}
+.tg-row:active{background:rgba(255,255,255,.03)}
+.tg-row .tn{flex:1;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-row .tl{font-family:var(--mono);font-size:10.5px;color:#c4b5fd;letter-spacing:.08em}
+
+/* 中奖公告条 */
+.ticker{
+  flex:none;height:34px;display:none;align-items:stretch;overflow:hidden;
+  background:linear-gradient(90deg,rgba(245,158,11,.1),rgba(245,158,11,.02));
+  border-top:1px solid rgba(245,158,11,.34);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  cursor:pointer;
+}
+.ticker.on{display:flex}
+.ticker .tkl{
+  flex:none;display:flex;align-items:center;gap:5px;padding:0 10px 0 12px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#fde68a;
+  border-right:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.06);
+}
+.ticker .tkl .oi{font-size:11px;color:#f59e0b}
+.ticker .tkr{
+  flex:1;overflow:hidden;display:flex;align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);
+}
+.ticker .tkr-in{
+  display:flex;align-items:center;white-space:nowrap;will-change:transform;
+  animation:tkRun 60s linear infinite;
+}
+.ticker .tkr-in span{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.01em}
+.ticker .tkr-in b{color:#fcd34d;font-weight:700}
+.ticker .tkr-in em{color:#fff;font-style:normal}
+.ticker .tkr-in i{color:rgba(255,255,255,.16);font-style:normal;margin:0 9px}
+@keyframes tkRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* 中奖名单抽屉 */
+.winmask{position:fixed;inset:0;background:rgba(3,3,7,.8);z-index:88;animation:fi .2s ease}
+.winpanel{
+  position:fixed;left:0;right:0;bottom:0;z-index:89;max-height:74vh;
+  display:flex;flex-direction:column;background:#0b0b12;
+  border-top:1px solid rgba(245,158,11,.42);border-radius:3px 3px 0 0;
+  box-shadow:0 -20px 60px -20px #000;
+  animation:winUp .3s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes winUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.winhead{padding:16px 18px 13px;border-bottom:1px solid rgba(255,255,255,.07);flex:none;position:relative}
+.winhead .wt{
+  font-family:var(--serif);font-size:17px;font-weight:900;color:#fff;letter-spacing:.02em;
+  display:flex;align-items:center;gap:8px;
+}
+.winhead .wt .oi{font-size:15px;color:#f59e0b}
+.winhead .ws{
+  font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.06em;
+  margin-top:6px;display:flex;justify-content:space-between;
+}
+.winhead .ws b{color:#fcd34d;font-weight:600}
+.winclose{
+  position:absolute;right:12px;top:14px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+  background:none;border:1px solid rgba(255,255,255,.12);border-radius:2px;color:var(--dim);cursor:pointer;font-size:13px;
+}
+.winlist{overflow-y:auto;padding:4px 0 calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.wrow{
+  display:flex;align-items:center;gap:10px;padding:11px 18px;
+  border-bottom:1px dashed rgba(255,255,255,.06);
+}
+.wrow .wn{flex:1;min-width:0;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .wn .me{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#67e8f9;
+  border:1px solid rgba(34,211,238,.4);border-radius:2px;padding:1px 3px;margin-left:5px;vertical-align:1px;
+}
+.wrow .wtk{flex:none;font-family:var(--mono);font-size:9.5px;color:var(--dim2);letter-spacing:.04em}
+.wrow .wa{flex:none;font-family:var(--mono);font-size:13px;font-weight:700;color:#fcd34d;min-width:76px;text-align:right}
+.wrow .wtm{flex:none;font-family:var(--mono);font-size:9px;color:var(--dim2);min-width:52px;text-align:right;opacity:.7}
+.winempty{padding:44px 20px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim2);letter-spacing:.08em;line-height:2}
+
 /* 底栏 */
 .tabbar{
   background:#08080e;border-top:1px solid var(--line);
@@ -808,6 +1019,44 @@ body::after{
 .tabbtn{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim2)}
 .tabbtn.on{color:#c4b5fd}
 .tabbtn.on .oi{color:#a855f7}
+
+/* ============ 股票 ============ */
+.stk-top{position:relative;padding:13px 14px 12px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.stk-top::before{content:'';position:absolute;left:0;top:0;width:2px;height:100%;background:var(--purple);box-shadow:0 0 16px var(--purple)}
+.stk-top .ak{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:#c4b5fd;opacity:.85}
+.stk-top .avrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:5px}
+.stk-top .av{font-family:var(--mono);font-size:25px;color:#fff;line-height:1;letter-spacing:.01em}
+.stk-top .apl{text-align:right;flex:none;padding-bottom:1px}
+.stk-top .apl span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--dim2)}
+.stk-top .apl b{display:block;font-family:var(--mono);font-size:13.5px;margin-top:4px;line-height:1;color:#f87171}
+.stk-top .apl b.dn{color:#4ade80}
+.stk-top .smeta{display:flex;justify-content:space-between;margin-top:11px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.07);font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim2)}
+.stk-list{margin-top:14px}
+.srow{display:flex;align-items:center;gap:11px;padding:12px 2px 12px 10px;border-top:1px dashed rgba(255,255,255,.07);border-left:2px solid transparent;cursor:pointer;transition:.15s}
+.srow:active{background:rgba(255,255,255,.03)}
+.srow .sc{flex:none;width:44px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#5f5f73}
+.srow .sn{flex:1;min-width:0;font-size:13.5px;color:#fff;line-height:1.25}
+.srow .sn .sd{display:block;font-family:var(--mono);font-size:9px;color:var(--dim2);margin-top:4px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .sn .sd em{font-style:normal;color:#f87171}
+.srow .sn .sd em.dn{color:#4ade80}
+.srow .sp{flex:none;text-align:right;min-width:80px}
+.srow .sp b{display:block;font-family:var(--mono);font-size:13px;font-weight:700;color:#fff}
+.srow .sp i{display:block;font-style:normal;font-family:var(--mono);font-size:10px;margin-top:3px;color:#f87171}
+.srow .sp i.dn{color:#4ade80}
+.srow.hold{border-left-color:rgba(168,85,247,.7);background:linear-gradient(90deg,rgba(168,85,247,.08),transparent 76%)}
+.srow.hold .sc{color:#c4b5fd}
+.stk-note{margin-top:14px;font-family:var(--mono);font-size:9px;line-height:2;letter-spacing:.06em;color:#4a4a5c}
+
+.stk-m .qt{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 4px}
+.stk-m .qt button{width:38px;height:38px;background:transparent;border:1px solid var(--line2);color:#fff;font-family:var(--mono);font-size:16px;cursor:pointer;line-height:1}
+.stk-m .qt button:active{background:rgba(255,255,255,.07)}
+.stk-m .qt input{width:72px;height:38px;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:#fff;text-align:center;font-family:var(--mono);font-size:16px;-webkit-appearance:none;border-radius:0;outline:none}
+.stk-m .qt .qmax{width:auto;padding:0 11px;font-size:9.5px;letter-spacing:.12em;color:#c4b5fd;border-color:rgba(168,85,247,.42)}
+.stk-m .qinfo{font-family:var(--mono);font-size:10.5px;color:var(--dim2);text-align:center;margin:10px 0 2px;letter-spacing:.04em;line-height:1.7}
+.stk-m .qinfo b{color:#fcd34d;font-weight:700}
+.stk-m .qinfo b.dn{color:#f87171}
+.stk-m .sacts{display:flex;gap:8px;margin-top:14px}
+.stk-m .sacts .btn{flex:1;margin-top:0}
 
 /* 刮票页 */
 .ticket{
@@ -1043,6 +1292,64 @@ body::after{
 .tk.poor{opacity:.52}
 .tk.poor .tkbuy{border-color:rgba(255,255,255,.08);color:#4c4c5c}
 .tk.poor:hover .tkbuy{background:transparent;border-color:rgba(255,255,255,.08);color:#4c4c5c}
+/* ===== 连刮 + 熟练度 ===== */
+.btn-bulk{
+  width:100%;height:42px;margin-top:10px;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;border:1px dashed rgba(34,211,238,.28);
+  color:#67e8f9;font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  cursor:pointer;transition:.16s;
+}
+.btn-bulk:hover{background:rgba(34,211,238,.07);border-color:rgba(34,211,238,.55);border-style:solid}
+.btn-bulk .oi{font-size:13px}
+.btn-bulk:disabled{opacity:.35;cursor:default}
+.bulk-opt{
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid rgba(255,255,255,.09);border-radius:2px;
+  padding:14px;margin-bottom:8px;cursor:pointer;transition:.16s;
+}
+.bulk-opt:last-of-type{margin-bottom:0}
+.bulk-opt:hover{border-color:rgba(168,85,247,.5);background:rgba(168,85,247,.08)}
+.bulk-opt .bn{font-family:var(--mono);font-size:13.5px;color:#fff;letter-spacing:.06em}
+.bulk-opt .bc{font-family:var(--mono);font-size:11.5px;color:#67e8f9}
+.bulk-opt.off{opacity:.42}
+.bulk-opt.off .bc{color:var(--dim2)}
+.bulk-opt.off:hover{border-color:rgba(255,255,255,.09);background:none}
+.bk-tag{font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:#a855f7;text-align:center;margin-bottom:9px}
+.bk-net{
+  display:flex;justify-content:space-between;align-items:center;margin-top:4px;
+  padding-top:15px;border-top:1px solid rgba(255,255,255,.09);
+}
+.bk-net span{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--dim2)}
+.bk-net b{font-family:var(--mono);font-size:25px;font-weight:700;letter-spacing:-.01em}
+.bk-net b.up{color:#fcd34d}
+.bk-net b.down{color:#8b8b9e}
+.bk-acts{display:flex;gap:8px;margin-top:17px}
+.bk-acts .btn{flex:1;height:44px;border-radius:2px;margin-top:0}
+.sp-actions .btn{margin-top:0}
+.bk-acts,.sp-actions{align-items:stretch}
+/* 岗位卡：三段式 */
+.jrow{display:block;padding:14px 15px 12px}
+.jrow .jh{display:flex;align-items:center;gap:11px}
+.jrow .jnm{flex:1;min-width:0;font-size:14px;font-weight:700;color:#fff;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrow .jpay{flex:none;font-family:var(--mono);font-size:15px;font-weight:700;color:#fcd34d;line-height:1}
+.jrow .jpay em{font-style:normal;color:#3f3f52}
+.jrow .jd{font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.01em;
+  margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrow .jf{display:flex;align-items:center;gap:7px;margin-top:11px}
+.jrow .jsp{flex:1;height:1px}
+.jrow .jl{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim);
+  border:1px solid rgba(255,255,255,.1);padding:1px 5px;border-radius:2px;line-height:1.5}
+.jrow .jidle{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#3f3f52}
+.jrow .mst{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;padding:1px 5px;margin-left:0;
+  border-radius:2px;border:1px solid rgba(34,211,238,.26);background:rgba(34,211,238,.07);color:#67e8f9;line-height:1.5;
+}
+.jrow .mbar{height:3px;background:rgba(168,85,247,.14);margin-top:9px}
+.jrow .mbar i{display:block;height:100%;background:linear-gradient(90deg,#a855f7,#22d3ee)}
+.jrow .jcnt{margin-left:0}
+
 </style>
 </head>
 <body>
@@ -1090,15 +1397,15 @@ body::after{
   <div class="login-box">
     <div class="field">
       <svg class="oi"><use href="#i-people"/></svg>
-      <input id="accInput" maxlength="16" placeholder="账号（字母数字，登录身份）" autocomplete="off" spellcheck="false">
+      <input id="accInput" maxlength="16" placeholder="账号（登录用，3-16 位字母数字）" autocomplete="off" spellcheck="false">
     </div>
-    <div class="field">
+    <div class="field hidden" id="nickField">
       <svg class="oi"><use href="#i-hubot"/></svg>
-      <input id="nickInput" maxlength="12" placeholder="昵称（排行榜上显示）" autocomplete="off" spellcheck="false">
+      <input id="nickInput" maxlength="12" placeholder="昵称（排行榜上显示，2-12 字）" autocomplete="off" spellcheck="false">
     </div>
     <button class="btn btn-main" id="btnEnter">进 厂</button>
-    <button class="btn btn-ghost" id="btnRandom">随机起一个</button>
-    <div class="hint">账号就是你的身份，没有密码，记住了别丢</div>
+    <button class="btn btn-ghost hidden" id="btnRandom">随机起一个昵称</button>
+    <div class="hint" id="loginHint">有账号只填账号直接进，没账号会提示你起个昵称</div>
   </div>
 </div>
 
@@ -1123,6 +1430,11 @@ body::after{
     <section class="view on" id="v-machine">
       <div class="vt"><svg class="oi"><use href="#i-gift"/></svg>01 / 售票台</div>
       <div class="vs">选一张，刮开它，看看今天的运气</div>
+      <div class="jp" id="jpBar" style="display:none">
+        <div class="jp-k"><svg class="oi"><use href="#i-trophy"/></svg>JACKPOT · 全服头奖池</div>
+        <div class="jp-v" id="jpAmt">¥5,000</div>
+        <div class="jp-s">每张票 <b>5%</b> 票钱注入池子 · 刮中任意票<b>最高倍</b>全拿</div>
+      </div>
       <div class="tks" id="tks"></div>
     </section>
 
@@ -1151,13 +1463,27 @@ body::after{
       <div class="jlist" id="jlist"></div>
     </section>
 
+    <!-- 资产 -->
+    <section class="view" id="v-stock">
+      <div class="vt"><svg class="oi"><use href="#i-graph"/></svg>03 / 股票</div>
+      <div class="vs">钱自己去上班，5 分钟一个报价</div>
+      <div id="stkBody"></div>
+    </section>
+
+    <section class="view" id="v-assets">
+      <div class="vt"><svg class="oi"><use href="#i-package"/></svg>04 / 资产</div>
+      <div class="vs">钱攒够了，就换成留得住的东西</div>
+      <div id="asetBody"></div>
+    </section>
+
     <!-- 排行 -->
     <section class="view" id="v-rank">
-      <div class="vt"><svg class="oi"><use href="#i-trophy"/></svg>03 / 排行榜</div>
-      <div class="vs">只比等级和钞票，别的什么都没有</div>
+      <div class="vt"><svg class="oi"><use href="#i-trophy"/></svg>05 / 排行榜</div>
+      <div class="vs">等级、钞票、身家，三条榜</div>
       <div class="rktabs">
         <div class="rktab on" data-type="level"><svg class="oi"><use href="#i-graph"/></svg>等级榜</div>
         <div class="rktab" data-type="cash"><svg class="oi"><use href="#i-credit-card"/></svg>钞票榜</div>
+        <div class="rktab" data-type="worth"><svg class="oi"><use href="#i-package"/></svg>身家榜</div>
       </div>
       <div class="rklist" id="rklist"></div>
       <div class="myrank hidden" id="myrank">
@@ -1168,7 +1494,7 @@ body::after{
 
     <!-- 设置 -->
     <section class="view" id="v-set">
-      <div class="vt"><svg class="oi"><use href="#i-gear"/></svg>04 / 设置</div>
+      <div class="vt"><svg class="oi"><use href="#i-gear"/></svg>06 / 设置</div>
       <div class="vs">账号、数据、偏好</div>
 
       <div class="setpanel">
@@ -1194,7 +1520,7 @@ body::after{
       </div>
 
       <button class="btn-logout" id="btnLogout"><svg class="oi"><use href="#i-circle-slash"/></svg>退出登录</button>
-      <div class="set-foot">刮刮暴富 v2.1 · 打工赚钱，刮票做梦</div>
+      <div class="set-foot">刮刮暴富 v3.0 · 打工赚钱，刮票做梦</div>
     </section>
 
     <!-- 刮票 -->
@@ -1223,12 +1549,20 @@ body::after{
         <button class="btn btn-gold" id="btnAgain">再来一张</button>
         <button class="btn btn-line" id="btnToMachine">回售票台</button>
       </div>
+      <button class="btn-bulk" id="btnBulk"><svg class="oi"><use href="#i-sync"/></svg>连刮 · 一次刮一堆</button>
     </section>
+  </div>
+
+  <div class="ticker" id="ticker">
+    <span class="tkl"><svg class="oi"><use href="#i-star"/></svg>最新中奖</span>
+    <div class="tkr"><div class="tkr-in" id="tkrIn"></div></div>
   </div>
 
   <nav class="tabbar">
     <button class="tabbtn on" data-view="machine"><svg class="oi"><use href="#i-gift"/></svg>刮票</button>
     <button class="tabbtn" data-view="work"><svg class="oi"><use href="#i-briefcase"/></svg>打工</button>
+    <button class="tabbtn" data-view="stock"><svg class="oi"><use href="#i-graph"/></svg>股票</button>
+    <button class="tabbtn" data-view="assets"><svg class="oi"><use href="#i-package"/></svg>资产</button>
     <button class="tabbtn" data-view="rank"><svg class="oi"><use href="#i-trophy"/></svg>排行</button>
     <button class="tabbtn" data-view="set"><svg class="oi"><use href="#i-gear"/></svg>设置</button>
   </nav>
@@ -1238,6 +1572,7 @@ body::after{
 <div class="lvbanner" id="lvbanner"><svg class="oi"><use href="#i-north-star"/></svg><span id="lvbTxt">Lv.1 → Lv.2</span></div>
 <div id="toast"></div>
 <div id="modalHost"></div>
+<div id="winHost"></div>
 <script>
 (function(){
 'use strict';
@@ -1292,6 +1627,278 @@ function fmtS(n){
   return '¥' + n.toLocaleString('en-US');
 }
 function expReq(lv){ return Math.round(10 * Math.pow(lv, 1.8)); }
+
+/* ---------- 资产 ---------- */
+var HOUSES = [
+  {lv:1, name:'城中村单间',  price:30000,     spec:'18㎡',      text:'一张床，一个电饭锅，窗外是别人家的墙'},
+  {lv:2, name:'老小区一居',  price:120000,    spec:'42㎡',      text:'有独立厨房了，楼道声控灯经常不亮'},
+  {lv:3, name:'电梯两居',    price:500000,    spec:'78㎡',      text:'终于不用爬六楼，阳台能晾两床被子'},
+  {lv:4, name:'学区三居',    price:1800000,   spec:'112㎡',     text:'楼下就是小学，房价有一半是那块牌子'},
+  {lv:5, name:'江景大平层',  price:6000000,   spec:'190㎡',     text:'落地窗，晚上能看见对岸的灯'},
+  {lv:6, name:'独栋别墅',    price:22000000,  spec:'340㎡+院',  text:'有院子，有狗，有第三个卫生间'},
+  {lv:7, name:'山顶庄园',    price:80000000,  spec:'1200㎡',    text:'上山要过一道铁门，门是为你开的'},
+  {lv:8, name:'私人岛屿',    price:300000000, spec:'2.6 公顷',  text:'地图上那个点归你了，退潮时更大一点'}
+];
+var CARS = [
+  {lv:1, name:'二手电动车',  price:3000,     spec:'续航 28km',   text:'电池跑一半，冬天掉得更快'},
+  {lv:2, name:'面包车',      price:18000,    spec:'载重 1.2t',   text:'能拉货，也能拉人，后座拆了能睡'},
+  {lv:3, name:'国产家轿',    price:90000,    spec:'1.5T · 5 座', text:'第一辆四个轮子的车，洗得比谁都勤'},
+  {lv:4, name:'合资 SUV',    price:280000,   spec:'2.0T · 四驱', text:'坐着高，回村有面子'},
+  {lv:5, name:'行政级轿车',  price:800000,   spec:'3.0T · 后排', text:'后座比前座值钱，司机坐前面'},
+  {lv:6, name:'性能跑车',    price:2800000,  spec:'零百 3.2s',   text:'零百三秒，红绿灯前所有人都在看你'},
+  {lv:7, name:'超跑',        price:10000000, spec:'零百 2.6s',   text:'底盘低到过减速带要斜着走'},
+  {lv:8, name:'限量超跑',    price:50000000, spec:'全球 199 台', text:'全球两百台，你的是第几台没人知道'}
+];
+var GUARDS = [
+  {lv:1, name:'看场子的',   price:50000,    rate:25,  spec:'1 人 · 兼职', text:'楼下小卖部老板兼职，人很壮，晚上才来'},
+  {lv:2, name:'退役拳手',   price:300000,   rate:55,  spec:'1 人 · 全职', text:'打得过两个，打不过三个'},
+  {lv:3, name:'私人安保队', price:2000000,  rate:85,  spec:'4 人 · 带车', text:'四个，穿黑西装，站一排不说话'},
+  {lv:4, name:'贴身保镖团', price:20000000, rate:100, spec:'8 人 · 24h',  text:'你去哪他们去哪，你吃饭他们站着'}
+];
+function maxOwned(arr){
+  var m = 0;
+  (arr || []).forEach(function(x){ if(x > m) m = x; });
+  return m;
+}
+function assetBonus(){
+  return (maxOwned(S && S.house) + maxOwned(S && S.car)) * 0.01;
+}
+function worthOf(){
+  if(!S) return 0;
+  var w = 0;
+  (S.house || []).forEach(function(l){ if(HOUSES[l-1]) w += HOUSES[l-1].price; });
+  (S.car || []).forEach(function(l){ if(CARS[l-1]) w += CARS[l-1].price; });
+  w += stkValue();
+  return w;
+}
+
+/* ---------- 股票 ---------- */
+var STOCK_TICK = 300000;          // 5 分钟一个 tick
+var STOCK_FEE  = 0.006;           // 买卖各 0.6%
+var STOCKS = [
+  {code:'BRCK', name:'砖头建材', base:120,   amp:0.06, seed:11,  desc:'砖不会跑，也涨不到哪去'},
+  {code:'WMFD', name:'外卖科技', base:460,   amp:0.14, seed:37,  desc:'单量天天涨，故事很好讲'},
+  {code:'NBR',  name:'网吧连锁', base:1150,  amp:0.20, seed:73,  desc:'开了二十年还没倒'},
+  {code:'LOTO', name:'彩票概念', base:3200,  amp:0.34, seed:131, desc:'跟刮票一个脾气'},
+  {code:'ISLE', name:'海岛地产', base:18000, amp:0.42, seed:199, desc:'最贵，也最狠'}
+];
+var STOCK_MAP = {};
+STOCKS.forEach(function(x){ STOCK_MAP[x.code] = x; });
+var STOCK_WAVES = [[12, 0.30], [40, 0.35], [120, 0.35]];   // 周期(格) · 权重
+
+function stockTick(){ return Math.floor(Date.now() / STOCK_TICK); }
+function pxAt(st, tick){
+  var raw = 0;
+  for(var i = 0; i < 3; i++){
+    var ph = ((st.seed * (i + 1)) % 97) / 97 * Math.PI * 2;
+    raw += STOCK_WAVES[i][1] * Math.sin(2 * Math.PI * tick / STOCK_WAVES[i][0] + ph);
+  }
+  var v = st.base * (1 + raw * st.amp);
+  v = Math.max(st.base * 0.35, Math.min(st.base * 3.6, v));
+  return Math.max(1, Math.round(v));
+}
+function px(code){ return pxAt(STOCK_MAP[code], stockTick()); }
+function stkHold(code){
+  if(!S || !S.stocks) return null;
+  var h = S.stocks[code];
+  return (h && h.sh > 0) ? h : null;
+}
+function stkValue(){
+  if(!S || !S.stocks) return 0;
+  var t = stockTick(), w = 0;
+  Object.keys(S.stocks).forEach(function(c){
+    var h = S.stocks[c];
+    if(h && h.sh > 0 && STOCK_MAP[c]) w += pxAt(STOCK_MAP[c], t) * h.sh;
+  });
+  return w;
+}
+function stkCost(){
+  var w = 0;
+  if(S && S.stocks) Object.keys(S.stocks).forEach(function(c){ w += (S.stocks[c].cost || 0); });
+  return w;
+}
+function fmtPl(n){
+  var sn = n < 0 ? '-' : '+';
+  return sn + fmtS(Math.abs(n));
+}
+function pctTxt(a, b){
+  var d = b ? (a - b) / b * 100 : 0;
+  return (d >= 0 ? '+' : '') + d.toFixed(1) + '%';
+}
+function tickClock(){
+  var d = new Date(stockTick() * STOCK_TICK);
+  var h = d.getHours(), m = d.getMinutes();
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+
+function renderStock(){
+  var box = $('stkBody');
+  if(!box || !S) return;
+  var t = stockTick(), val = stkValue(), cost = stkCost(), pl = val - cost;
+  var html = '<div class="stk-top">' +
+      '<div class="ak">MARKET · 持仓市值</div>' +
+      '<div class="avrow">' +
+        '<div class="av">' + fmtS(val) + '</div>' +
+        '<div class="apl"><span>浮盈</span><b class="' + (pl < 0 ? 'dn' : '') + '">' +
+          (cost > 0 ? fmtPl(pl) : '—') + '</b></div>' +
+      '</div>' +
+      '<div class="smeta"><span>现金 ' + fmtS(S.cash) + '</span><span>' + tickClock() + ' 报价 · 5 分钟一换</span></div>' +
+    '</div>';
+
+  html += '<div class="stk-list">' + STOCKS.map(function(st){
+    var p = pxAt(st, t), pv = pxAt(st, t - 1);
+    var up = p >= pv;
+    var h = stkHold(st.code);
+    var sub;
+    if(h){
+      var hv = p * h.sh, hp = hv - h.cost;
+      sub = '持有 ' + h.sh + ' 股 · 成本 ' + fmt(h.cost) +
+            ' · <em class="' + (hp < 0 ? 'dn' : '') + '">浮盈 ' + fmtPl(hp) + '</em>';
+    }else{
+      sub = st.desc;
+    }
+    return '<div class="srow' + (h ? ' hold' : '') + '" data-code="' + st.code + '">' +
+        '<div class="sc">' + st.code + '</div>' +
+        '<div class="sn">' + st.name + '<span class="sd">' + sub + '</span></div>' +
+        '<div class="sp"><b>' + fmt(p) + '</b><i class="' + (up ? '' : 'dn') + '">' + pctTxt(p, pv) + '</i></div>' +
+      '</div>';
+  }).join('') + '</div>';
+
+  html += '<div class="stk-note">手续费 0.6% · 全服同一个报价 · 不会跌破发行价 35% · 不做杠杆</div>';
+  box.innerHTML = html;
+
+  box.querySelectorAll('.srow').forEach(function(el){
+    el.addEventListener('click', function(){
+      SND.init();
+      openTrade(el.dataset.code);
+    });
+  });
+}
+
+var stkCode = '', stkQ = 1;
+
+function openTrade(code){
+  var st = STOCK_MAP[code];
+  if(!st || !S) return;
+  stkCode = code; stkQ = 1;
+  var p = px(code), h = stkHold(code);
+  var host = $('modalHost');
+  host.innerHTML = '<div class="mask"><div class="modal stk-m">' +
+      '<div class="bk-tag">TRADE · ' + st.code + '</div>' +
+      '<h3>' + st.name + '</h3>' +
+      '<div class="msub">' + fmt(p) + ' / 股 · ' +
+        (h ? ('持有 ' + h.sh + ' 股 · 成本 ' + fmt(h.cost)) : '还没买过') + '</div>' +
+      '<div class="qt">' +
+        '<button id="qMinus">−</button>' +
+        '<input id="qNum" value="1" inputmode="numeric">' +
+        '<button id="qPlus">+</button>' +
+        '<button class="qmax" id="qMax">最大</button>' +
+      '</div>' +
+      '<div class="qinfo" id="qInfo"></div>' +
+      '<div class="sacts">' +
+        '<button class="btn btn-gold" id="btnStkBuy">买入</button>' +
+        '<button class="btn btn-line" id="btnStkSell">卖出</button>' +
+      '</div>' +
+      '<button class="btn btn-line" id="btnStkClose" style="margin-top:8px">关 闭</button>' +
+    '</div></div>';
+
+  var maxBuy = Math.floor(S.cash / (p * (1 + STOCK_FEE)));
+  var maxSell = h ? h.sh : 0;
+
+  function info(){
+    var q = stkQ, pay = Math.round(p * q * (1 + STOCK_FEE)), get = Math.round(p * q * (1 - STOCK_FEE));
+    $('qInfo').innerHTML = '买入需付 <b>' + fmt(pay) + '</b> · 可买 ' + maxBuy + ' 股<br>' +
+      '卖出可得 <b>' + fmt(get) + '</b> · 持有 ' + maxSell + ' 股';
+  }
+  function setQ(v){
+    var cap = Math.max(maxBuy, 1);
+    stkQ = Math.max(1, Math.min(cap, Math.round(v) || 1));
+    $('qNum').value = stkQ;
+    info();
+  }
+  $('qMinus').addEventListener('click', function(){ SND.init(); setQ(stkQ - 1); });
+  $('qPlus').addEventListener('click', function(){ SND.init(); setQ(stkQ + 1); });
+  $('qMax').addEventListener('click', function(){ SND.init(); setQ(Math.max(1, maxBuy)); });
+  $('qNum').addEventListener('input', function(){
+    var v = parseInt($('qNum').value, 10);
+    if(!isNaN(v)){ stkQ = v; info(); }
+  });
+  $('btnStkBuy').addEventListener('click', function(){
+    SND.init();
+    var q = Math.max(1, Math.min(stkQ, Math.max(maxBuy, 0)));
+    if(maxBuy < 1){ toast('钱不够买一股'); SND.lose(); return; }
+    stkBuy(code, q);
+  });
+  $('btnStkSell').addEventListener('click', function(){
+    SND.init();
+    var q = Math.max(1, Math.min(stkQ, maxSell));
+    if(maxSell < 1){ toast('手里没有这只股票'); return; }
+    stkSell(code, q);
+  });
+  $('btnStkClose').addEventListener('click', function(){ host.innerHTML = ''; });
+  host.querySelector('.mask').addEventListener('click', function(e){
+    if(e.target === this) host.innerHTML = '';
+  });
+  info();
+}
+
+function stkBuy(code, q){
+  var st = STOCK_MAP[code];
+  if(!st || q <= 0) return;
+  var p = px(code);
+  var cost = Math.round(p * q * (1 + STOCK_FEE));
+  if(S.cash < cost){ toast('还差 ' + fmtS(cost - S.cash)); SND.lose(); return; }
+  addCash(-cost);
+  S.stocks = S.stocks || {};
+  var h = S.stocks[code] || {sh: 0, cost: 0};
+  h.sh += q; h.cost += cost;
+  S.stocks[code] = h;
+  SND.buy(); save(); refreshHud();
+  lastSync = 0; requestSync();
+  renderStock(); openTrade(code);
+  toast('买入 ' + q + ' 股 ' + st.name);
+}
+
+function stkSell(code, q){
+  var st = STOCK_MAP[code];
+  var h = stkHold(code);
+  if(!st || !h || q <= 0) return;
+  q = Math.min(q, h.sh);
+  var p = px(code);
+  var gain = Math.round(p * q * (1 - STOCK_FEE));
+  var costPart = Math.round(h.cost * q / h.sh);
+  addCash(gain);
+  h.sh -= q; h.cost -= costPart;
+  if(h.sh <= 0) delete S.stocks[code];
+  SND.buy(); save(); refreshHud();
+  lastSync = 0; requestSync();
+  renderStock(); openTrade(code);
+  toast('卖出 ' + q + ' 股 · ' + (gain - costPart >= 0 ? '赚了 ' : '亏了 ') + fmtS(Math.abs(gain - costPart)));
+}
+
+/* ---------- 岗位熟练度 ---------- */
+var MST = [0, 50, 150, 400, 1000];
+var MST_NAME = ['', '新手', '上手', '熟练', '老手', '行家'];
+var MST_MUL  = [1, 1.10, 1.20, 1.35, 1.50];
+function mstCount(id){ return (S && S.mastery && S.mastery[id]) || 0; }
+function mstLv(n){
+  var lv = 1;
+  for(var i = 1; i < MST.length; i++){ if(n >= MST[i]) lv = i + 1; }
+  return lv;
+}
+function mstMul(id){ return MST_MUL[mstLv(mstCount(id)) - 1]; }
+function jobPay(job){ return Math.round(job.pay * mstMul(job.id) * (1 + assetBonus())); }
+function bumpMastery(id){
+  if(!S) return;
+  S.mastery = S.mastery || {};
+  S.mastery[id] = (S.mastery[id] || 0) + 1;
+}
+function mstProg(id){
+  var n = mstCount(id), lv = mstLv(n);
+  if(lv >= 5) return 1;
+  var a = MST[lv - 1], b = MST[lv];
+  return Math.max(0, Math.min(1, (n - a) / (b - a)));
+}
 function icon(name, cls){
   return '<svg class="oi ' + (cls||'') + '"><use href="#i-' + name + '"/></svg>';
 }
@@ -1448,11 +2055,18 @@ function newSave(nickname, token, account){
     lastSeenAt: now(), workAcc: 0,
     free: 3,
     stats: {totalScratched:0, totalWon:0, biggestWin:0},
+    mastery: {},
+    house: [], car: [], guard: 0,
+    stocks: {},
+    borrow: {day:'', used:0},
+    borrowSeen: 0,
     muted: false
   };
 }
+var LOGGING_OUT = false;
+
 function save(){
-  if(!S) return;
+  if(!S || LOGGING_OUT) return;
   S.lastSeenAt = now();
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
 }
@@ -1464,6 +2078,13 @@ function load(){
     if(!o || !o.nickname) return null;
     o.stats = o.stats || {totalScratched:0,totalWon:0,biggestWin:0};
     o.workAcc = o.workAcc || 0;
+    o.mastery = o.mastery || {};
+    o.house = Array.isArray(o.house) ? o.house : [];
+    o.car = Array.isArray(o.car) ? o.car : [];
+    o.guard = o.guard || 0;
+    o.stocks = (o.stocks && typeof o.stocks === 'object') ? o.stocks : {};
+    o.borrow = o.borrow || {day:'', used:0};
+    o.borrowSeen = o.borrowSeen || 0;
     o.muted = !!o.muted;
     return o;
   }catch(e){ return null; }
@@ -1535,7 +2156,7 @@ function addCash(n){
    ======================================================== */
 function showView(name){
   view = name;
-  var ids = {machine:'v-machine', work:'v-work', rank:'v-rank', set:'v-set', scratch:'v-scratch'};
+  var ids = {machine:'v-machine', work:'v-work', stock:'v-stock', assets:'v-assets', rank:'v-rank', set:'v-set', scratch:'v-scratch'};
   Object.keys(ids).forEach(function(k){
     $(ids[k]).classList.toggle('on', k === name);
   });
@@ -1547,6 +2168,255 @@ function showView(name){
   if(name === 'set') renderSet();
   if(name === 'work'){ renderWork(); refreshJobCounts(); }
   if(name === 'machine') renderTickets();
+  if(name === 'assets') renderAssets();
+  if(name === 'stock') renderStock();
+}
+
+/* ========================================================
+   资产
+   ======================================================== */
+function maskOf(arr){ var m = 0; (arr||[]).forEach(function(l){ m |= (1 << (l-1)); }); return m; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+function borrowLeft(){
+  if(!S) return 0;
+  if(!S.borrow || S.borrow.day !== todayStr()) return 3;
+  return Math.max(0, 3 - (S.borrow.used || 0));
+}
+
+var TIER_NAME = ['', '起步', '体面', '豪门', '传说'];
+
+function tierOf(kind, lv){
+  if(kind === 'guard') return Math.min(4, lv);
+  return lv <= 2 ? 1 : (lv <= 4 ? 2 : (lv <= 6 ? 3 : 4));
+}
+
+function assetRows(kind, list, owned){
+  return list.map(function(it){
+    var has = owned.indexOf(it.lv) >= 0;
+    var can = S.cash >= it.price;
+    var tier = tierOf(kind, it.lv);
+    var cls = ' t' + tier + (has ? ' own' : (can ? '' : ' poor'));
+    var right;
+    if(kind === 'guard' && S.guard > it.lv){
+      cls += ' poor';
+      right = '<b class="miss">已换掉</b>';
+    }else if(has){
+      var bestNow = Math.max.apply(null, owned.concat([0]));
+      var isTop = it.lv === bestNow && bestNow > 0;
+      if(kind === 'guard'){
+        right = '<b class="on">防守 ' + it.rate + '%</b><span class="use">在用</span>';
+      }else if(isTop){
+        right = '<b>' + fmtS(it.price) + '</b><span class="use">在用</span>';
+      }else{
+        right = '<b>' + fmtS(it.price) + '</b><span>已拥有</span>';
+      }
+    }else{
+      right = '<b>' + fmtS(it.price) + '</b><span>' + (can ? '买下' : '还差 ' + fmtS(it.price - S.cash)) + '</span>';
+    }
+    var mark = has ? '<svg class="oi own-ic"><use href="#i-check-circle"/></svg>' : '';
+    return '<div class="arow' + cls + '" data-kind="' + kind + '" data-lv="' + it.lv + '">' +
+        '<div class="alv"><b>' + it.lv + '</b><i>' + TIER_NAME[tier] + '</i></div>' +
+        '<div class="amain"><div class="an">' + it.name + mark +
+          '<span class="asp">' + (it.spec || '') + '</span></div>' +
+          '<div class="ad">' + it.text + '</div></div>' +
+        '<div class="ap">' + right + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+var assetTab = 'house';
+
+function segBtn(k, label, sub){
+  return '<button class="aseg-b' + (assetTab === k ? ' on' : '') + '" data-k="' + k + '">' +
+    label + '<i>' + sub + '</i></button>';
+}
+
+function renderAssets(){
+  var box = $('asetBody');
+  if(!box || !S) return;
+  var hMax = maxOwned(S.house), cMax = maxOwned(S.car);
+  var bonus = Math.round(assetBonus() * 100);
+
+  var list, owned;
+  if(assetTab === 'guard'){ list = GUARDS; owned = S.guard ? [S.guard] : []; }
+  else if(assetTab === 'car'){ list = CARS; owned = S.car || []; }
+  else { list = HOUSES; owned = S.house || []; }
+
+  var html = '<div class="aset-top">' +
+      '<div class="ak">ASSETS · 身家</div>' +
+      '<div class="avrow">' +
+        '<div class="av">' + fmtS(worthOf()) + '</div>' +
+        '<div class="abonus"><span>打工加成</span><b>+' + bonus + '%</b></div>' +
+      '</div>' +
+      '<div class="agrid">' +
+        '<div><span>HOUSE · 房</span><b>' + (hMax ? HOUSES[hMax-1].name : '还没有') + '</b></div>' +
+        '<div><span>CAR · 车</span><b>' + (cMax ? CARS[cMax-1].name : '还没有') + '</b></div>' +
+      '</div>' +
+      '<div class="ahint">买断永久 · 只按最贵的一套房和一台车算加成 · 合计上限 +16%</div>' +
+    '</div>';
+
+  html += '<div class="aseg">' +
+      segBtn('house', '房子', (S.house||[]).length + '/8') +
+      segBtn('car', '车', (S.car||[]).length + '/8') +
+      segBtn('guard', '保镖', S.guard ? (GUARDS[S.guard-1].rate + '%') : '无') +
+    '</div>';
+
+
+  var shown = list;
+  if(assetTab === 'guard' && S.guard){ shown = GUARDS.filter(function(g){ return g.lv >= S.guard; }); }
+  html += '<div class="alist">' + assetRows(assetTab, shown, owned) + '</div>';
+
+  var left = borrowLeft();
+  html += '<button class="borrow-btn' + (left <= 0 ? ' off' : '') + '" id="btnBorrow">' +
+      '<svg class="oi"><use href="#i-people"/></svg>借钱 · 今天还剩 ' + left + ' 次</button>' +
+    '<div class="bnote">全服随机抽人 · 只看得到名字和等级</div>';
+
+  box.innerHTML = html;
+
+  box.querySelectorAll('.aseg-b').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(assetTab === b.dataset.k) return;
+      SND.init();
+      assetTab = b.dataset.k;
+      var y = window.scrollY;
+      renderAssets();
+      window.scrollTo(0, y);
+    });
+  });
+  box.querySelectorAll('.arow').forEach(function(el){
+    el.addEventListener('click', function(){
+      SND.init();
+      buyAsset(el.dataset.kind, parseInt(el.dataset.lv, 10));
+    });
+  });
+  var bb = $('btnBorrow');
+  if(bb) bb.addEventListener('click', openBorrow);
+}
+
+function buyAsset(kind, lv){
+  if(!S) return;
+  var list = kind === 'house' ? HOUSES : (kind === 'car' ? CARS : GUARDS);
+  var it = list[lv-1];
+  if(!it) return;
+
+  if(kind === 'guard'){
+    if(S.guard >= lv){ toast('已经有更好的了'); return; }
+  }else{
+    var arr = kind === 'house' ? S.house : S.car;
+    if(arr.indexOf(lv) >= 0){ toast('这个已经有了'); return; }
+  }
+  if(S.cash < it.price){ toast('还差 ' + fmtS(it.price - S.cash)); SND.lose(); return; }
+
+  addCash(-it.price);
+  if(kind === 'guard') S.guard = lv;
+  else (kind === 'house' ? S.house : S.car).push(lv);
+
+  SND.buy();
+  save(); refreshHud();
+  lastSync = 0; requestSync();
+  renderAssets();
+  toast('买下：' + it.name + (kind === 'guard' ? ' · 防守 ' + it.rate + '%' : ''));
+}
+
+/* ---------- 借钱 ---------- */
+function openBorrow(){
+  if(!S) return;
+  if(borrowLeft() <= 0){ toast('今天借完了，明天再来'); return; }
+  var host = $('modalHost');
+  host.innerHTML = '<div class="mask"><div class="modal"><div class="bk-tag">BORROW</div><h3>找人借一笔</h3><div class="msub">正在挑人…</div></div></div>';
+
+  sb('rpc/draw_targets', {method:'POST', body:{n:6}}).then(function(arr){
+    arr = (arr || []).filter(function(x){ return x && x.account && x.account !== S.account; });
+    if(!arr.length){ host.innerHTML = ''; toast('这会儿没人能借'); return; }
+
+    var rows = arr.map(function(x, i){
+      return '<div class="tg-row" data-i="' + i + '"><div class="tn">' + esc(x.nickname) + '</div>' +
+             '<div class="tl">Lv.' + (x.lv || 1) + '</div></div>';
+    }).join('');
+
+    host.innerHTML = '<div class="mask"><div class="modal">' +
+      '<div class="bk-tag">BORROW · 全服蒙一个</div>' +
+      '<h3>向谁借一笔</h3>' +
+      '<div class="msub">今天还剩 ' + borrowLeft() + ' 次 · 看不见谁有钱</div>' +
+      '<div class="tg">' + rows + '</div>' +
+      '<div class="cap">点下去就是借了 · 没借到也扣次数</div>' +
+      '<button class="btn btn-line" id="bgCancel" style="width:100%;height:42px;margin-top:12px;border-radius:2px">算了</button>' +
+      '</div></div>';
+
+    $('bgCancel').addEventListener('click', function(){ host.innerHTML = ''; });
+    host.querySelectorAll('.tg-row').forEach(function(el){
+      el.addEventListener('click', function(){
+        SND.init();
+        var t = arr[parseInt(el.dataset.i, 10)];
+        host.innerHTML = '';
+        doBorrow(t);
+      });
+    });
+  }).catch(function(){
+    host.innerHTML = '';
+    toast('云端没响应，借不了');
+  });
+}
+
+function doBorrow(t){
+  if(!S) return;
+  var used = (S.borrow && S.borrow.day === todayStr()) ? (S.borrow.used || 0) : 0;
+  S.borrow = {day: todayStr(), used: used + 1};
+  save();
+
+  var host = $('modalHost');
+  host.innerHTML = '<div class="mask"><div class="modal"><div class="bk-tag">BORROW</div>' +
+    '<h3>' + esc(t.nickname) + '</h3><div class="msub">敲门…</div></div></div>';
+
+  sb('rpc/borrow_from', {method:'POST', body:{tgt: t.account}}).then(function(v){
+    var got = Number(v);
+    var ok = (!isNaN(got) && got > 0);
+    var msg;
+    if(isNaN(got)) msg = '他没应门';
+    else if(got > 0) msg = '借到 ' + fmt(got) + '，说改天还';
+    else if(got === 0) msg = '他门口有人，这事没成';
+    else if(got === -2) msg = '他手头也不宽裕，算了';
+    else msg = '人不在';
+
+    if(ok){
+      addCash(got);
+      sb('borrow_logs', {method:'POST', prefer:'return=minimal',
+        body:{ target_account: t.account, by_nickname: S.nickname, amount: got }}).catch(function(){});
+      save(); refreshHud();
+      lastSync = 0; requestSync();
+      SND.midWin();
+    }else{
+      SND.lose();
+    }
+
+    host.innerHTML = '<div class="mask"><div class="modal">' +
+      '<div class="bk-tag">BORROW · ' + (ok ? '借到了' : '没成') + '</div>' +
+      '<h3 style="color:' + (ok ? '#fcd34d' : '#fff') + '">' + esc(t.nickname) + '</h3>' +
+      '<div class="msub">' + msg + '</div>' +
+      '<div class="cap">今天还剩 ' + borrowLeft() + ' 次</div>' +
+      '<button class="btn btn-main" id="bgOk" style="width:100%;height:44px;margin-top:14px">知道了</button>' +
+      '</div></div>';
+    $('bgOk').addEventListener('click', function(){ host.innerHTML = ''; renderAssets(); });
+  }).catch(function(){
+    host.innerHTML = '';
+    toast('网络不行，这次不算');
+    S.borrow.used = Math.max(0, (S.borrow.used || 1) - 1);
+    save();
+  });
+}
+
+function checkBorrowed(){
+  if(!S || !S.account || !online) return;
+  sb('borrow_logs?target_account=eq.' + encodeURIComponent(S.account) + '&order=created_at.desc&limit=3')
+    .then(function(arr){
+      arr = arr || [];
+      if(!arr.length) return;
+      var t = new Date(arr[0].created_at).getTime();
+      if(!t || t <= (S.borrowSeen || 0)) return;
+      S.borrowSeen = t;
+      save();
+      setTimeout(function(){ toast('有人向你借了 ' + fmt(arr[0].amount) + ' · 说改天还'); }, 1200);
+    }).catch(function(){});
 }
 
 /* ========================================================
@@ -1590,9 +2460,125 @@ function buyTicket(t){
   }
   SND.buy();
   if(isFree){ S.free--; refreshHud(); }
-  else { addCash(-t.price); }
+  else { addCash(-t.price); poolAdd(t.price); }
   var prize = drawPrize(t);
   openScratch(t, prize);
+}
+
+/* ---------- 连刮 ---------- */
+function maxAfford(t){
+  return Math.floor(S.cash / t.price);
+}
+
+function openBulk(){
+  var t = activeTicket && activeTicket.t;
+  if(!t) return;
+  var opts = [10, 50, 100];
+  var rows = opts.map(function(n){
+    var cost = n * t.price;
+    var ok = S.cash >= cost;
+    return '<div class="bulk-opt' + (ok ? '' : ' off') + '" data-n="' + n + '">' +
+      '<span class="bn">' + n + ' 张</span>' +
+      '<span class="bc">' + (ok ? fmt(cost) : '最多 ' + maxAfford(t) + ' 张') + '</span></div>';
+  }).join('');
+  var host = $('modalHost');
+  host.innerHTML = '<div class="mask"><div class="modal">' +
+    '<div class="bk-tag">BULK SCRATCH</div>' +
+    '<h3>' + t.name + '</h3>' +
+    '<div class="msub">每张 ' + fmt(t.price) + ' · 余额 ' + fmt(S.cash) +
+      ((t.id === 't1' && S.free > 0) ? ' · 免费票不参与' : '') + '</div>' +
+    rows +
+    '<div class="cap">每张独立抽取 · 概率不变 · 不打折</div>' +
+    '<button class="btn btn-line" id="bulkCancel" style="width:100%;height:42px;margin-top:12px;border-radius:2px">取消</button>' +
+    '</div></div>';
+  $('bulkCancel').addEventListener('click', function(){ host.innerHTML = ''; });
+  host.querySelectorAll('.bulk-opt').forEach(function(el){
+    el.addEventListener('click', function(){
+      SND.init();
+      host.innerHTML = '';
+      bulkScratch(t, Math.min(parseInt(el.dataset.n, 10), maxAfford(t)));
+    });
+  });
+}
+
+function bulkScratch(t, n){
+  n = Math.max(1, Math.min(n, maxAfford(t)));
+  var cost = n * t.price;
+  if(S.cash < cost){ toast('钞票不够'); SND.lose(); return; }
+
+  S.cash -= cost;
+  poolAdd(t.price * n);
+
+  var total = 0, won = 0, maxP = 0;
+  for(var i = 0; i < n; i++){
+    var p = drawPrize(t);
+    total += p;
+    if(p > 0){ won++; if(p > maxP) maxP = p; }
+  }
+  S.cash += total;
+  S.stats.totalScratched += n;
+  S.stats.totalWon += won;
+  if(maxP > S.stats.biggestWin) S.stats.biggestWin = maxP;
+  refreshHud();
+  save();
+  requestSync();
+
+  if(total > 0 && total >= cost) SND.midWin(); else if(total > 0) SND.smallWin(); else SND.lose();
+  var hitJack = maxP > 0 && Math.round(maxP / t.price) >= t.maxMult;
+  if(hitJack){
+    poolClaim().then(function(extra){
+      extra = extra || 0;
+      if(extra > 0){ addCash(extra); refreshHud(); save(); lastSync = 0; requestSync(); }
+      recordWin(maxP + extra, t.name);
+      showBulkBill(t, n, cost, total, won, maxP, extra);
+    });
+  }else{
+    recordWin(maxP, t.name);
+    showBulkBill(t, n, cost, total, won, maxP, 0);
+  }
+}
+
+function showBulkBill(t, n, cost, total, won, maxP, extra){
+  extra = extra || 0;
+  var net = total + extra - cost;
+  var mult = maxP > 0 ? Math.round(maxP / t.price) : 0;
+  var host = $('modalHost');
+  host.innerHTML = '<div class="mask"><div class="modal">' +
+    '<div class="bk-tag">BULK · 连刮账单</div>' +
+    '<h3>' + t.name + ' ×' + n + '</h3>' +
+    '<div class="msub">每张 ' + fmt(t.price) + ' · 每张独立抽取</div>' +
+    line('总花费', fmt(cost)) +
+    line('中奖张数', won + ' / ' + n + ' 张') +
+    line('总奖金', fmt(total), total > 0) +
+    line('最高单张', maxP > 0 ? (fmt(maxP) + '（' + mult + ' 倍）') : '—') +
+    (extra > 0 ? line('头奖池追加', '+' + fmt(extra), true) : '') +
+    '<div class="bk-net"><span>净盈亏</span><b id="bkNet" class="' + (net >= 0 ? 'up' : 'down') + '">¥0</b></div>' +
+    '<div class="bk-acts">' +
+      '<button class="btn btn-main" id="bkAgain">再来一轮 ×' + n + '</button>' +
+      '<button class="btn btn-line" id="bkClose">回售票台</button>' +
+    '</div></div></div>';
+
+  rollNet($('bkNet'), net);
+
+  function done(){ host.innerHTML = ''; lastTick = now(); save(); requestSync(); }
+  $('bkClose').addEventListener('click', function(){ done(); showView('machine'); });
+  $('bkAgain').addEventListener('click', function(){
+    done();
+    setTimeout(function(){ bulkScratch(t, n); }, 80);
+  });
+}
+
+function rollNet(el, target){
+  var dur = 850, t0 = performance.now();
+  function step(t){
+    var k = Math.min(1, (t - t0) / dur);
+    var e = 1 - Math.pow(1 - k, 3);
+    var v = Math.round(target * e);
+    el.textContent = (v >= 0 ? '+' : '−') + fmt(Math.abs(v));
+    if(k < 1) requestAnimationFrame(step);
+    else el.textContent = (target >= 0 ? '+' : '−') + fmt(Math.abs(target));
+  }
+  requestAnimationFrame(step);
 }
 
 function drawPrize(t){
@@ -1780,6 +2766,9 @@ function playResult(){
 
   $('uAmt').classList.add('pop');
 
+  // 单张大奖写进公告（头奖走奖池那条路，金额含池子）
+  if(prize > 0 && mult < t.maxMult) recordWin(prize, t.name);
+
   if(!prize){
     SND.lose();
     var tkEl = document.querySelector('.ticket');
@@ -1788,7 +2777,7 @@ function playResult(){
     $('spTip').textContent = '没中，下一张说不定就是它';
   }else if(isJackpot){
     SND.bigWin();
-    bigWinShow(prize, true);
+    claimJackpotThen(prize, t);
   }else if(isBig){
     SND.bigWin();
     bigWinShow(prize, false);
@@ -1803,6 +2792,27 @@ function playResult(){
   }
   save();
   requestSync();
+}
+
+function claimJackpotThen(prize, t){
+  poolClaim().then(function(extra){
+    extra = extra || 0;
+    var whole = prize + extra;
+    if(extra > 0){
+      addCash(extra);
+      S.stats.biggestWin = Math.max(S.stats.biggestWin, whole);
+      var uAmt = $('uAmt');
+      uAmt.textContent = fmt(whole);
+      var pl = fmt(whole).length;
+      uAmt.style.fontSize = pl <= 7 ? '' : (pl <= 10 ? '34px' : (pl <= 13 ? '26px' : '21px'));
+      $('uMult').textContent = '头奖 ' + fmt(prize) + ' + 奖池 ' + fmt(extra);
+      $('spTip').textContent = '头奖池 ' + fmt(extra) + ' 一并拿走';
+      refreshHud();
+      save(); lastSync = 0; requestSync();
+    }
+    recordWin(whole, t.name);
+    bigWinShow(whole, true);
+  });
 }
 
 function flyParticles(n){
@@ -1902,19 +2912,18 @@ function renderWork(){
   $('curIco').innerHTML = icon(job.icon);
   $('curName').textContent = job.name;
   $('curDesc').textContent = job.desc;
-  $('curPay').textContent = fmt(job.pay);
+  $('curPay').textContent = fmt(jobPay(job));
   $('curExp').textContent = '+' + job.exp + ' 经验 · ' + job.sec + ' 秒';
+  var cmlv = mstLv(mstCount(job.id));
+  $('curName').innerHTML = job.name + (cmlv > 1
+    ? '<span class="mst" style="font-size:9px;margin-left:7px">' + MST_NAME[cmlv] + ' +' + Math.round((MST_MUL[cmlv-1]-1)*100) + '%</span>' : '');
 
   var st = $('workState'), btn = $('btnWork');
   if(S.working){
-    var cn = jobCounts[S.currentJob] || 0;
-    st.innerHTML = '<span class="working"><i class="dot"></i>正在上班</span>' +
-      (cn > 1 ? '<span class="jcnt"><i></i>当前 ' + cn + ' 人</span>' : '');
+    st.innerHTML = '<span class="working"><i class="dot"></i>正在上班</span>';
     btn.textContent = '下 班'; btn.className = 'btn-work on';
   }else{
-    var cn2 = jobCounts[S.currentJob] || 0;
-    st.innerHTML = '<span>已下班</span>' +
-      (cn2 ? '<span class="jcnt"><i></i>当前 ' + cn2 + ' 人</span>' : '');
+    st.innerHTML = '<span>已下班</span>';
     btn.textContent = '上 班'; btn.className = 'btn-work off';
     $('pgFill').style.width = '0%';
   }
@@ -1923,14 +2932,26 @@ function renderWork(){
   box.innerHTML = JOBS.map(function(j){
     var lock = S.level < j.lv;
     var on = j.id === S.currentJob && !lock;
+    var mlv = mstLv(mstCount(j.id));
+    var mtag = (!lock && mlv > 1)
+      ? '<span class="mst">' + MST_NAME[mlv] + ' +' + Math.round((MST_MUL[mlv-1] - 1) * 100) + '%</span>' : '';
+    var mbar = (!lock)
+      ? '<div class="mbar"><i style="width:' + Math.round(mstProg(j.id) * 100) + '%"></i></div>' : '';
+    var cnt = jobCounts[j.id] || 0;
     return '<div class="jrow' + (lock?' lock':'') + (on?' on':'') + '" data-id="' + j.id + '">' +
-      '<div class="ji">' + icon(j.icon) + '</div>' +
-      '<div class="jm"><div class="jn">' + j.name + ' <span class="l">Lv.' + j.lv + '</span>' +
-        ((jobCounts[j.id] || 0) ? '<span class="jcnt"><i></i>' + jobCounts[j.id] + ' 人</span>' : '') + '</div>' +
-      '<div class="jd">' + (lock ? '需要 Lv.' + j.lv + ' 解锁' : j.desc) + '</div></div>' +
-      '<div class="jr">' + (lock ? '<div class="m" style="color:#4E6157">—</div><div class="e" style="color:#4E6157">未解锁</div>'
-        : '<div class="m">' + fmt(j.pay) + '</div><div class="e">+' + j.exp + ' 经验 · ' + j.sec + '秒</div>') +
-      '</div></div>';
+      '<div class="jh">' +
+        '<div class="ji">' + icon(j.icon) + '</div>' +
+        '<div class="jnm">' + j.name + '</div>' +
+        '<div class="jpay">' + (lock ? '<em>—</em>' : '<b>' + fmt(jobPay(j)) + '</b>') + '</div>' +
+      '</div>' +
+      '<div class="jd">' + (lock ? ('需要 Lv.' + j.lv + ' 解锁') : (j.desc + ' · +' + j.exp + ' 经验 · ' + j.sec + ' 秒')) + '</div>' +
+      mbar +
+      '<div class="jf">' +
+        '<span class="jl">Lv.' + j.lv + '</span>' + mtag +
+        '<span class="jsp"></span>' +
+        (cnt ? ('<span class="jcnt"><i></i>' + cnt + ' 人</span>') : (lock ? '' : '<span class="jidle">现在没人</span>')) +
+      '</div>' +
+    '</div>';
   }).join('');
 
   box.querySelectorAll('.jrow').forEach(function(el){
@@ -1982,7 +3003,8 @@ function workTick(){
 
 var lastMachineRender = 0;
 function completeJob(job){
-  S.cash += job.pay;
+  S.cash += jobPay(job);
+  bumpMastery(job.id);
   SND.jobDone(job);
   addExp(job.exp, false);
   refreshHud();
@@ -2011,8 +3033,9 @@ function settleOffline(isBoot){
   var times = Math.floor(capped / job.sec);
   if(times <= 0) return false;
 
-  var gainCash = times * job.pay;
   var gainExp = times * job.exp;
+  var gainCash = 0;
+  for(var mi = 0; mi < times; mi++){ gainCash += jobPay(job); bumpMastery(job.id); }
   pendingOfflineSec = capped;      // 让服务端知道这段时间是在挂机
   var lvFrom = S.level, expFrom = S.exp;
 
@@ -2096,6 +3119,151 @@ function sb(path, opt){
   }).catch(function(e){ clearTimeout(tm); throw e; });
 }
 
+/* ---------- 头奖池 ---------- */
+var JACK = {amount: 5000, ok: false};
+
+function paintJackpot(){
+  var bar = $('jpBar');
+  if(!bar) return;
+  if(!JACK.ok){ bar.style.display = 'none'; return; }
+  bar.style.display = '';
+  $('jpAmt').textContent = fmt(JACK.amount);
+}
+
+function loadJackpot(){
+  return sb('jackpot?select=amount&id=eq.1').then(function(arr){
+    if(arr && arr.length){
+      JACK.amount = Math.max(0, Math.round((Number(arr[0].amount) || 0) / 100));
+      JACK.ok = true;
+      paintJackpot();
+    }
+  }).catch(function(){});
+}
+
+function poolAdd(priceYuan){
+  if(!JACK.ok) return;
+  var cents = Math.round(priceYuan * 5);   // 票面价 ×5%，单位：分
+  if(cents <= 0) return;
+  sb('rpc/pool_add', {method:'POST', body:{n: cents}}).then(function(v){
+    if(v !== null && v !== undefined && !isNaN(Number(v))){
+      JACK.amount = Math.max(0, Math.round(Number(v) / 100));
+      paintJackpot();
+    }
+  }).catch(function(){});
+}
+
+function poolClaim(){
+  if(!JACK.ok) return Promise.resolve(0);
+  return sb('rpc/pool_claim', {method:'POST', body:{who: (S && S.nickname) || '无名'}})
+    .then(function(v){
+      var got = Number(v);
+      got = isNaN(got) ? 0 : Math.max(0, Math.round(got / 100));
+      JACK.amount = 5000;
+      paintJackpot();
+      return got;
+    })
+    .catch(function(){ return 0; });
+}
+
+/* ---------- 中奖公告 ---------- */
+var WINNERS = [];
+var WIN_THRESHOLD = 1000;
+var winTimer = null;
+
+function relTime(iso){
+  var t = new Date(iso).getTime();
+  if(!t) return '';
+  var d = Date.now() - t;
+  if(d < 0) d = 0;
+  var m = Math.floor(d / 60000);
+  if(m < 1) return '刚刚';
+  if(m < 60) return m + ' 分钟前';
+  var h = Math.floor(m / 60);
+  if(h < 24) return h + ' 小时前';
+  var dd = Math.floor(h / 24);
+  if(dd === 1) return '昨天';
+  if(dd < 30) return dd + ' 天前';
+  return Math.floor(dd / 30) + ' 个月前';
+}
+
+function tidyWinners(arr){
+  var seen = {}, out = [];
+  (arr || []).forEach(function(w){
+    var n = w.nickname || '无名';
+    seen[n] = (seen[n] || 0) + 1;
+    if(seen[n] <= 3 && out.length < 50) out.push(w);
+  });
+  return out;
+}
+
+function loadWinners(){
+  return sb('winners?select=nickname,amount,ticket,created_at&order=created_at.desc&limit=50')
+    .then(function(arr){ WINNERS = tidyWinners(arr); renderTicker(); })
+    .catch(function(){});
+}
+
+function renderTicker(){
+  var bar = $('ticker'), inn = $('tkrIn');
+  if(!bar || !inn) return;
+  var list = WINNERS.slice(0, 10);
+  if(!list.length){ bar.classList.remove('on'); inn.innerHTML = ''; return; }
+  var one = list.map(function(w){
+    return '<span><em>' + esc(w.nickname || '无名') + '</em> · ' + esc(w.ticket || '刮刮乐') + ' · <b>' +
+      fmt(w.amount) + '</b></span><i>◆</i>';
+  }).join('');
+  inn.innerHTML = one + one;
+  bar.classList.add('on');
+  requestAnimationFrame(function(){
+    var w = inn.scrollWidth / 2;
+    if(w > 0) inn.style.animationDuration = Math.max(14, w / 40).toFixed(1) + 's';
+  });
+}
+
+function recordWin(amount, ticketName){
+  amount = Math.round(amount);
+  if(!S || !S.nickname || amount < WIN_THRESHOLD) return;
+  var item = {nickname: S.nickname, amount: amount, ticket: ticketName, created_at: new Date().toISOString()};
+  WINNERS.unshift(item);
+  WINNERS = tidyWinners(WINNERS);
+  renderTicker();
+  sb('winners', {
+    method:'POST', prefer:'return=minimal',
+    body:{nickname: item.nickname, amount: item.amount, ticket: item.ticket}
+  }).catch(function(){});
+}
+
+function closeWinList(){
+  var host = $('winHost');
+  if(host) host.innerHTML = '';
+}
+
+function openWinList(){
+  var host = $('winHost');
+  if(!host) return;
+  var sum = WINNERS.reduce(function(a,b){ return a + (Number(b.amount) || 0); }, 0);
+  var rows = WINNERS.length ? WINNERS.map(function(w){
+    var mine = (S && w.nickname === S.nickname);
+    return '<div class="wrow">' +
+      '<div class="wn">' + esc(w.nickname || '无名') + (mine ? '<span class="me">我</span>' : '') + '</div>' +
+      '<div class="wtk">' + esc(w.ticket || '刮刮乐') + '</div>' +
+      '<div class="wa">' + fmt(w.amount) + '</div>' +
+      '<div class="wtm">' + relTime(w.created_at) + '</div>' +
+    '</div>';
+  }).join('') : '<div class="winempty">还没有人刮出大奖<br>第一位可能就是你</div>';
+
+  host.innerHTML = '<div class="winmask" id="winMask"></div>' +
+    '<div class="winpanel">' +
+      '<div class="winhead">' +
+        '<div class="wt"><svg class="oi"><use href="#i-trophy"/></svg>中奖名单</div>' +
+        '<div class="ws"><span>最近 ' + WINNERS.length + ' 笔</span><span>合计派出 <b>' + fmt(sum) + '</b></span></div>' +
+        '<button class="winclose" id="winClose">✕</button>' +
+      '</div>' +
+      '<div class="winlist">' + rows + '</div>' +
+    '</div>';
+  $('winClose').addEventListener('click', closeWinList);
+  $('winMask').addEventListener('click', closeWinList);
+}
+
 function requestSync(){
   if(!S || !S.nickname || !online) return;
   var t = now();
@@ -2115,10 +3283,45 @@ function requestSync(){
     }
   }).then(function(){
     if(offlineSec && pendingOfflineSec === offlineSec) pendingOfflineSec = 0;
+    syncAssets();
   }).catch(function(){});
 }
 
-function loadRank(type){
+/* 云端可选列：worth / stocks 不存在时自动降级，不让整条 PATCH 一起失败 */
+var CLOUD_COLS = {probed: false, worth: false, stocks: false};
+function probeCols(){
+  sb('players?select=account,worth,stocks&limit=1').then(function(){
+    CLOUD_COLS.probed = true; CLOUD_COLS.worth = true; CLOUD_COLS.stocks = true;
+  }).catch(function(){
+    return sb('players?select=account,worth&limit=1').then(function(){
+      CLOUD_COLS.probed = true; CLOUD_COLS.worth = true; CLOUD_COLS.stocks = false;
+    }).catch(function(){
+      return sb('players?select=account&limit=1').then(function(){
+        CLOUD_COLS.probed = true; CLOUD_COLS.worth = false; CLOUD_COLS.stocks = false;
+      }).catch(function(){ CLOUD_COLS.probed = true; });
+    });
+  });
+}
+
+/* 资产字段单独推，表里没这几列也不会影响主存档同步 */
+function syncAssets(){
+  if(!S || !S.account || !online) return;
+  var body = {
+    house_mask: maskOf(S.house),
+    car_mask: maskOf(S.car),
+    guard_lv: S.guard || 0
+  };
+  if(CLOUD_COLS.probed && CLOUD_COLS.worth) body.worth = worthOf();
+  if(CLOUD_COLS.probed && CLOUD_COLS.stocks) body.stocks = S.stocks || {};
+  sb('players?account=eq.' + encodeURIComponent(S.account), {
+    method:'PATCH', prefer:'return=minimal',
+    body: body
+  }).catch(function(){});
+}
+
+function loadRank(type){ return loadRankX(type, false); }
+
+function loadRankX(type, noWorth){
   currentRankType = type;
   document.querySelectorAll('.rktab').forEach(function(b){
     b.classList.toggle('on', b.dataset.type === type);
@@ -2128,9 +3331,11 @@ function loadRank(type){
   list.innerHTML = '<div class="rkempty">加载中…</div>';
   note.textContent = '每 60 秒自动刷新';
 
-  var order = type === 'level' ? 'level.desc,exp.desc' : 'cash.desc';
+  var order = type === 'level' ? 'level.desc,exp.desc' : (type === 'worth' ? 'worth.desc' : 'cash.desc');
 
-  sb('players?select=nickname,level,exp,cash&order=' + order + '&limit=50')
+  var sel = noWorth ? 'nickname,level,exp,cash' : 'nickname,level,exp,cash,worth';
+  if(noWorth && type === 'worth') order = 'cash.desc';
+  sb('players?select=' + sel + '&order=' + order + '&limit=50')
     .then(function(arr){
       arr = arr || [];
       if(!arr.length){
@@ -2140,7 +3345,8 @@ function loadRank(type){
           var rank = i + 1;
           var mcls = rank <= 3 ? ' t' + rank : '';
           var isMe = it.nickname === S.nickname;
-          var val = type === 'level' ? ('Lv.' + it.level) : fmtS(it.cash);
+          var val = type === 'level' ? ('Lv.' + it.level)
+                  : (type === 'worth' ? fmtS(it.worth || 0) : fmtS(it.cash));
           return '<div class="rkrow' + mcls + (isMe?' self':'') + '">' +
             '<span class="no">' + (rank < 10 ? '0' : '') + rank + '</span>' +
             '<span class="nm">' + esc(it.nickname) + (isMe ? '<i class="me">我</i>' : '') + '</span>' +
@@ -2163,6 +3369,7 @@ function loadRank(type){
       }
     })
     .catch(function(){
+      if(!noWorth){ loadRankX(type, true); return; }
       list.innerHTML = '<div class="rkempty">排行榜连不上了<br>检查网络，稍后再试</div>';
       note.textContent = '网络没响应';
       my.classList.add('hidden');
@@ -2174,7 +3381,8 @@ function showMyRank(type, rank){
   my.classList.remove('hidden');
   $('myName').textContent = S.nickname;
   $('myVal').textContent = '第 ' + rank + ' 名 · ' +
-    (type === 'level' ? ('Lv.' + S.level) : fmtS(S.cash));
+    (type === 'level' ? ('Lv.' + S.level)
+     : (type === 'worth' ? fmtS(worthOf()) : fmtS(S.cash)));
 }
 
 /* ========================================================
@@ -2223,28 +3431,33 @@ function randomNick(){
   return a[Math.floor(Math.random()*a.length)] + b[Math.floor(Math.random()*b.length)];
 }
 
+var nickShown = false;
+function showNickField(){
+  if(nickShown) return;
+  nickShown = true;
+  $('nickField').classList.remove('hidden');
+  $('btnRandom').classList.remove('hidden');
+  $('btnEnter').textContent = '开 号';
+  $('loginHint').textContent = '新账号，起个昵称就能开号（排行榜上显示）';
+  setTimeout(function(){ try{ $('nickInput').focus(); }catch(e){} }, 80);
+}
+
 function enterGame(){
   SND.init();
   var acc = ($('accInput').value || '').trim();
   var nick = ($('nickInput').value || '').trim();
+  var btn = $('btnEnter');
 
   if(!/^[A-Za-z0-9_]{3,16}$/.test(acc)){ toast('账号 3-16 位，只能用字母数字和下划线'); return; }
-  if(nick.length < 2){ toast('昵称至少 2 个字'); return; }
-  if(nick.length > 12){ toast('昵称最多 12 个字'); return; }
 
-  try{
-    localStorage.setItem(ACCS_KEY, acc);
-    localStorage.setItem(NICKS_KEY, nick);
-  }catch(e){}
+  var idleLabel = nickShown ? '开 号' : '进 厂';
+  function release(){ btn.disabled = false; btn.textContent = idleLabel; }
+  function fail(msg){ release(); toast(msg || '连不上云端，检查网络'); }
 
-  $('btnEnter').disabled = true;
-  $('btnEnter').textContent = '进厂中…';
+  try{ localStorage.setItem(ACCS_KEY, acc); }catch(e){}
 
-  function fail(msg){
-    $('btnEnter').disabled = false;
-    $('btnEnter').textContent = '进 厂';
-    toast(msg || '连不上云端，检查网络');
-  }
+  btn.disabled = true;
+  btn.textContent = '查询中…';
 
   function fromRow(p){
     var old = load();
@@ -2261,21 +3474,26 @@ function enterGame(){
 
   function enterWith(sv){
     S = sv;
-    // 云端存档还是白纸一张，就照新号待遇再送 3 张 1 元票
     S.free = (S.cash <= 0 && S.level <= 1 && (S.exp || 0) <= 0) ? 3 : 0;
     SND.muted = !!S.muted;
     save();
     startGame(false);
   }
 
-  if(!online){ enterWith(newSave(nick, '', acc)); return; }
-
-  function findByAccount(){
-    return sb('players?select=*&account=eq.' + encodeURIComponent(acc));
+  // 没网：只能开本机新号
+  if(!online){
+    if(nick.length < 2){ release(); showNickField(); toast('没连上云端，先起个昵称开本机号'); return; }
+    try{ localStorage.setItem(NICKS_KEY, nick); }catch(e){}
+    enterWith(newSave(nick, '', acc));
+    return;
   }
 
-  findByAccount().then(function(rows){
-    if(rows && rows.length){ enterWith(fromRow(rows[0])); return; }
+  function createAccount(){
+    if(nick.length < 2){ release(); showNickField(); toast('新账号要起个昵称，至少 2 个字'); return; }
+    if(nick.length > 12){ release(); toast('昵称最多 12 个字'); return; }
+
+    btn.textContent = '开号中…';
+    try{ localStorage.setItem(NICKS_KEY, nick); }catch(e){}
 
     var token = 'tk' + Math.random().toString(36).slice(2,10) + now().toString(36);
     sb('players', {method:'POST', prefer:'return=minimal', body:{
@@ -2284,11 +3502,29 @@ function enterGame(){
     }}).then(function(){
       enterWith(newSave(nick, token, acc));
     }).catch(function(){
-      findByAccount().then(function(r2){
+      // 可能是并发/重复注册，回头再查一次
+      sb('players?select=*&account=eq.' + encodeURIComponent(acc)).then(function(r2){
         if(r2 && r2.length) enterWith(fromRow(r2[0]));
         else fail('开号失败，换一个账号试试');
       }).catch(function(){ fail('连不上云端，检查网络'); });
     });
+  }
+
+  sb('players?select=*&account=eq.' + encodeURIComponent(acc)).then(function(rows){
+    if(rows && rows.length){
+      // 账号已存在：昵称一律以云端为准，输入框里写什么都不影响
+      try{ localStorage.setItem(NICKS_KEY, rows[0].nickname || nick); }catch(e){}
+      enterWith(fromRow(rows[0]));
+      return;
+    }
+    // 账号不存在 → 要昵称
+    if(nick.length < 2){
+      release();
+      showNickField();
+      toast('这个账号还没注册，起个昵称就能开号');
+      return;
+    }
+    createAccount();
   }).catch(function(){ fail('连不上云端，检查网络'); });
 }
 
@@ -2316,10 +3552,23 @@ function startGame(isResume){
   if(tickTimer) clearInterval(tickTimer);
   tickTimer = setInterval(workTick, 100);
 
-  // 打工人数：进游戏就拉一次，之后 30 秒刷一次
+  // 打工人数 + 头奖池：进游戏就拉一次，之后 30 秒刷一次
+  probeCols();
   refreshJobCounts();
+  loadJackpot();
   if(countTimer) clearInterval(countTimer);
-  countTimer = setInterval(refreshJobCounts, 30000);
+  countTimer = setInterval(function(){ refreshJobCounts(); loadJackpot(); if(view === 'stock') renderStock(); }, 30000);
+
+  // 中奖公告：进游戏拉一次，之后 60 秒刷一次
+  loadWinners();
+  checkBorrowed();
+  if(winTimer) clearInterval(winTimer);
+  winTimer = setInterval(loadWinners, 60000);
+  if(!window.__tkBound){
+    window.__tkBound = 1;
+    var tkEl = $('ticker');
+    if(tkEl) tkEl.addEventListener('click', openWinList);
+  }
 
   // 排行榜自动刷新
   if(rankTimer) clearInterval(rankTimer);
@@ -2338,6 +3587,7 @@ function startGame(isResume){
 $('btnEnter').addEventListener('click', enterGame);
 $('btnRandom').addEventListener('click', function(){
   $('nickInput').value = randomNick();
+  showNickField();
   if(!($('accInput').value || '').trim()){
     $('accInput').value = 'user' + Math.floor(1000 + Math.random() * 9000);
   }
@@ -2371,6 +3621,11 @@ $('btnAgain').addEventListener('click', function(){
   buyTicket(t);
 });
 
+$('btnBulk').addEventListener('click', function(){
+  SND.init();
+  openBulk();
+});
+
 $('swSound').addEventListener('click', function(){
   S.muted = !S.muted;
   SND.setMuted(S.muted);
@@ -2387,8 +3642,14 @@ $('btnLogout').addEventListener('click', function(){
     '<button class="btn btn-main" id="loOk">退出</button>' +
     '<button class="btn btn-ghost" id="loNo">算了</button></div></div>';
   $('loOk').addEventListener('click', function(){
+    LOGGING_OUT = true;                 // 关掉存档回写，否则刷新前的 save() 会把存档又写回去
     if(S) requestSync();
-    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    try{
+      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem(ACCS_KEY);
+      localStorage.removeItem(NICKS_KEY);
+    }catch(e){}
+    S = null;
     setTimeout(function(){ location.reload(); }, 260);
   });
   $('loNo').addEventListener('click', function(){ $('modalHost').innerHTML = ''; });
