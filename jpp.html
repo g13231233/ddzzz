@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金牌牌之战 · 海克斯抽卡</title>
+<meta name="description" content="金牌牌之战的海克斯科技抽卡台：54 组卡牌，每局抽 4 张。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#07070b;
+  --line:rgba(168,85,247,.22);
+  --line2:rgba(255,255,255,.08);
+  --txt:#d9d9e3;
+  --dim:#8b8b9e;
+  --purple:#a855f7;
+  --cyan:#22d3ee;
+  --amber:#f59e0b;
+  --green:#4ade80;
+  --silver:#cbd5e1;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans SC",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#07070b}
+body{
+  background:none;color:var(--txt);height:100vh;overflow:hidden;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(168,85,247,.18), transparent 62%),
+    radial-gradient(700px 420px at 95% 6%, rgba(34,211,238,.10), transparent 60%),
+    linear-gradient(180deg,#07070b 0%,#0a0a12 45%,#07070b 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.30) 2px 3px);
+  opacity:.30;mix-blend-mode:multiply;
+}
+svg.ic{width:1.1em;height:1.1em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;flex:none}
+
+/* ===== 顶栏 ===== */
+.top{
+  flex:none;display:flex;align-items:center;gap:14px;
+  padding:10px 20px;background:#08080e;
+  border-bottom:1px solid var(--line);
+}
+.top .brand{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--purple)}
+.top h1{
+  font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;color:#fff;letter-spacing:.04em;
+  text-shadow:0 0 18px rgba(168,85,247,.55),2px 2px 0 rgba(34,211,238,.16);
+}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.top button,.top a{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--dim);
+  background:none;border:0;border-bottom:1px solid transparent;padding:2px 0;
+  cursor:pointer;text-decoration:none;transition:color .2s,border-color .2s;
+}
+.top button:hover,.top a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* ===== 工作区 ===== */
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* 抽卡台 */
+.stage{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:1040px;margin:0 auto;padding:16px 18px 14px}
+.toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.btn{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;cursor:pointer;
+  padding:8px 16px;border:1px solid var(--purple);border-radius:2px;
+  background:rgba(168,85,247,.18);color:#f0e6ff;transition:all .2s;
+}
+.btn:hover{background:rgba(168,85,247,.34);box-shadow:0 0 16px rgba(168,85,247,.35);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{border-color:var(--line2);background:transparent;color:var(--dim)}
+.btn.ghost:hover{border-color:var(--line);color:#fff;background:rgba(168,85,247,.08);box-shadow:none}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none;transform:none}
+.counter{margin-left:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--dim)}
+.counter b{color:var(--cyan);font-weight:500}
+.counter.full b{color:var(--amber)}
+
+.stage-body{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:14px}
+.results{
+  flex:1;min-height:0;overflow-y:auto;padding:4px 0;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center;
+}
+.results:empty{display:none}
+.empty-state{
+  flex:1;min-height:180px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px dashed var(--line2);border-radius:2px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:#4e4e60;
+}
+
+/* 海克斯卡 */
+.hx{
+  border:1px solid var(--line2);border-left:3px solid var(--rc);
+  border-radius:2px;background:rgba(255,255,255,.035);
+  padding:13px 15px 14px;animation:rise .26s ease-out both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hx.silver{--rc:var(--silver)}
+.hx.gold{--rc:var(--amber);background:linear-gradient(90deg,rgba(245,158,11,.08),rgba(255,255,255,.035) 62%)}
+.hx.vibrant{--rc:var(--purple);background:linear-gradient(90deg,rgba(168,85,247,.14),rgba(255,255,255,.035) 62%)}
+.hx .rk{display:flex;justify-content:space-between;gap:8px;align-items:baseline;
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--rc);margin-bottom:6px}
+.hx .rk i{font-style:normal;color:var(--dim);letter-spacing:.1em}
+.hx h4{font-family:"Noto Serif SC",serif;font-size:17px;font-weight:700;color:#fff;line-height:1.4}
+.hx h4 .em{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.1em;margin-left:6px;font-weight:400}
+.hx p{font-size:13px;line-height:1.7;color:#b6b6c6;margin-top:6px}
+
+.hint{flex:none;margin-top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);min-height:18px}
+.hint.warn{color:#fcd34d}
+.hint.ok{color:var(--green)}
+
+/* 卡池（弹窗内） */
+.pool-head{flex:none;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.pool-title{display:flex;align-items:baseline;gap:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--purple)}
+.pool-title b{margin-left:auto;color:var(--dim);font-weight:400;letter-spacing:.1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  padding:4px 10px;border:1px solid var(--line2);border-radius:2px;
+  background:transparent;color:var(--dim);cursor:pointer;transition:all .2s;
+}
+.chip:hover{color:#fff;border-color:var(--line)}
+.chip.on{background:rgba(168,85,247,.16);border-color:var(--purple);color:#e9d5ff}
+.search{
+  display:flex;align-items:center;gap:8px;margin-top:10px;
+  border:1px solid var(--line2);border-radius:2px;padding:5px 10px;background:rgba(255,255,255,.02);
+}
+.search:focus-within{border-color:var(--line)}
+.search .ic{color:var(--dim)}
+.search input{
+  flex:1;min-width:0;border:0;background:none;outline:none;
+  color:var(--txt);font-family:inherit;font-size:12.5px;
+}
+.search input::placeholder{color:#4e4e60}
+
+.pool-list{flex:1;min-height:0;overflow-y:auto;padding:6px 2px 4px}
+.p-row{
+  display:flex;gap:9px;align-items:flex-start;
+  padding:8px 9px;border-bottom:1px dashed rgba(255,255,255,.055);
+  border-left:2px solid var(--rc,transparent);
+}
+.p-row:hover{background:rgba(168,85,247,.06)}
+.p-row.silver{--rc:var(--silver)}
+.p-row.gold{--rc:var(--amber)}
+.p-row.vibrant{--rc:var(--purple)}
+.p-row .p-tag{
+  flex:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  color:var(--rc);border:1px solid var(--rc);border-radius:2px;
+  padding:0 4px;line-height:1.6;margin-top:2px;opacity:.85;
+}
+.p-row .p-body{min-width:0}
+.p-row b{display:block;font-size:13.5px;color:#eaeaf2;font-weight:500;line-height:1.5}
+.p-row p{font-size:12px;line-height:1.65;color:#8f8fa4;margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-empty{padding:26px 10px;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:#4e4e60}
+
+/* ===== 说明书 ===== */
+.modal{position:fixed;inset:0;z-index:9990;display:none;background:rgba(4,4,8,.82);
+  justify-content:center;align-items:center;padding:20px}
+.modal.open{display:flex}
+.modal-box{
+  width:100%;max-width:520px;max-height:86vh;overflow-y:auto;
+  background:#0b0b13;border:1px solid var(--line);border-radius:3px;
+  box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 40px rgba(168,85,247,.12);
+  padding:26px 26px 22px;position:relative;animation:rise .22s ease-out both;
+}
+.modal-box h3{font-family:"Noto Serif SC",serif;font-size:21px;font-weight:900;color:#fff;
+  text-align:center;letter-spacing:.04em;text-shadow:0 0 20px rgba(168,85,247,.5)}
+.modal-box .mh{font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--cyan);text-align:center;margin-top:6px}
+.modal-box hr{border:0;height:1px;background:var(--line2);margin:16px 0}
+.modal-box ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.9;color:#b6b6c6}
+.modal-box li{margin-bottom:8px}
+.modal-box li:last-child{margin-bottom:0}
+.modal-box li b{color:#f0e6ff;font-weight:500}
+.modal-box li b.cy{color:#67e8f9}
+.modal-close{position:absolute;top:10px;right:10px;width:28px;height:28px;
+  border:1px solid var(--line2);border-radius:2px;background:transparent;
+  color:var(--dim);font-size:16px;line-height:1;cursor:pointer;transition:all .2s}
+.modal-close:hover{border-color:var(--purple);color:#fff;background:rgba(168,85,247,.18)}
+
+/* 卡池弹窗（更宽，内部滚动） */
+.modal-box.wide{
+  max-width:720px;max-height:84vh;padding:20px 22px 14px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.modal-box.wide .pool-head{padding-right:38px}
+.modal-box.wide .pool-list{margin-top:8px;padding-right:6px}
+
+/* 滚动条 */
+.results::-webkit-scrollbar,.pool-list::-webkit-scrollbar,.modal-box::-webkit-scrollbar{width:8px}
+.results::-webkit-scrollbar-thumb,.pool-list::-webkit-scrollbar-thumb,.modal-box::-webkit-scrollbar-thumb{
+  background:rgba(168,85,247,.28);border-radius:0}
+.results::-webkit-scrollbar-track,.pool-list::-webkit-scrollbar-track{background:transparent}
+
+@media(max-width:900px){
+  body{height:auto;overflow:auto}
+  main{min-height:0}
+  .results{min-height:320px}
+  .modal-box.wide{max-height:88vh}
+}
+@media(max-width:560px){
+  .results{grid-template-columns:1fr}
+  .top h1{font-size:17px}
+  .top .brand{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="brand">JPPZZ</span>
+  <h1>金牌牌之战</h1>
+  <div class="right">
+    <button id="navPool" type="button">卡池</button>
+    <button id="navManual" type="button">说明书</button>
+    <a href="index.html">返回主页</a>
+  </div>
+</div>
+
+<main>
+  <!-- 抽卡台 -->
+  <section class="stage">
+    <div class="toolbar">
+      <button class="btn" id="drawButton" type="button">启用海克斯科技</button>
+      <button class="btn ghost" id="resetBtn" type="button">重置本局</button>
+      <button class="btn ghost" id="copyBtn" type="button">复制结果</button>
+      <span class="counter" id="counter">已抽 <b>0</b> / 4</span>
+    </div>
+
+    <div class="stage-body">
+      <div class="results" id="cardContainer"></div>
+      <div class="empty-state" id="emptyState">等待抽牌 · WAITING FOR DRAW</div>
+    </div>
+
+    <p class="hint" id="hint"></p>
+  </section>
+</main>
+
+<!-- 卡池 -->
+<div class="modal" id="poolModal" aria-hidden="true">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="poolTitle">
+    <button class="modal-close" id="closePool" type="button" aria-label="关闭">×</button>
+    <div class="pool-head">
+      <div class="pool-title" id="poolTitle">CARD POOL · 卡池 <b id="poolCount">162 / 162</b></div>
+      <div class="chips" id="chips">
+        <button class="chip on" type="button" data-r="all">全部</button>
+        <button class="chip" type="button" data-r="silver">白银</button>
+        <button class="chip" type="button" data-r="gold">黄金</button>
+        <button class="chip" type="button" data-r="vibrant">棱彩</button>
+      </div>
+      <label class="search">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="poolSearch" type="search" placeholder="搜卡名或效果，如：炸弹 / 积分" autocomplete="off">
+      </label>
+    </div>
+    <div class="pool-list" id="poolList"></div>
+  </div>
+</div>
+
+<!-- 说明书 -->
+<div class="modal" id="manual" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+    <button class="modal-close" id="closeManual" type="button" aria-label="关闭">×</button>
+    <h3 id="manualTitle">金牌牌之战说明书</h3>
+    <div class="mh">GAME RULES</div>
+    <hr>
+    <ol>
+      <li>玩家人数 <b>3–4 人</b>，一副扑克牌就够。</li>
+      <li>顺子最少三张，连对最少三对，炸弹最低三张或三张以上的牌。</li>
+      <li>大小王两张一起出可以当<b>王炸</b>，也可以当任意一张牌出。</li>
+      <li>花费 <b class="cy">50 积分</b>可重置全部玩家海克斯；不能三带一、三带二，咱不斗地主。</li>
+      <li>第一名加 <b>20 积分</b>，第二名加 <b>10</b>，第三名加 <b>5</b>，第四名没积分。</li>
+      <li>海克斯每局抽 <b>4 张</b>，抽满后点「重置本局」开下一把。</li>
+      <li>有好的建议可以发给官方客服 QQ：<b>1109987551</b>，或邮箱 <b>1109987551@qq.com</b>。</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== 卡池：54 组，每组白银/黄金/棱彩三档 ===== */
+  const cards = [
+    { name: '🖤白银🖤[坑上家]', description: '随机抽取上家1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[坑上家]', description: '随机抽取上家2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[坑上家]', description: '随机抽取上家3张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[抓咸菜]', description: '随机抽取牌库中1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[抓咸菜]', description: '随机抽取牌库中2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[抓咸菜]', description: '随机抽取牌库中3张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[心态炸了]', description: '收取上家1个炸弹，返还3张或3张以上自己不要的牌，如果选择的人没有炸弹的话倒贴1个炸弹给对方，自己也没有炸弹海克斯作废。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[心态炸了]', description: '收取上家1个炸弹，返还3张或3张以上自己不要的牌，如果选择的人没有炸弹就收取失败。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[心态炸了]', description: '收取上家1个炸弹，返还3张或3张以上自己不要的牌，如果没有炸弹用最大的3张牌代替。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[溜了溜了]', description: '选择1张牌扔掉。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[溜了溜了]', description: '选择2张牌扔掉。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[溜了溜了]', description: '选择3张牌扔掉。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[炸弹翻倍]', description: '本局使用1次炸弹积分翻1倍，只生效1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[炸弹翻倍]', description: '本局使用1次炸弹积分翻2倍，只生效1次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[炸弹翻倍]', description: '本局使用1次炸弹积分翻3倍，只生效1次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[公平交易]', description: '和上家互相交换1张牌，双方不允许交流，选好牌背面朝上交易。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[公平交易]', description: '和上家互相交换2张牌，双方不允许交流，选好牌背面朝上交易。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[公平交易]', description: '和上家互相交换3张牌，双方不允许交流，选好牌背面朝上交易。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[坐牢]', description: '本局没有任何海克斯效果，并且扣除5积分，刷新海克斯不扣5积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[坐牢]', description: '本局没有任何海克斯效果，但奖励5积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[坐牢]', description: '重置所有人的海克斯科技，但是没有任何奖励。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[禁言]', description: '禁止出牌1回合，1回合后从已出牌库中任选1张牌，也可以不禁言不选。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[禁言]', description: '禁止出牌2回合，2回合后从已出牌库中任选2张牌，也可以不禁言不选。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[禁言]', description: '禁止出牌3回合，3回合后从已出牌库中任选3张牌，也可以不禁言不选。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[预言家]', description: '你的上家把所有炸弹都明牌放在备战席。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[预言家]', description: '你的上家和下家把所有炸弹都明牌放在备战席。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[预言家]', description: '除自己外所有人把炸弹都明牌放在备战席，另外每个人都任意给自己1张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[妙手回春]', description: '给上家1张自己不想要的牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[妙手回春]', description: '给上家2张自己不想要的牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[妙手回春]', description: '给上家3张自己不想要的牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[炒冷饭]', description: '本局任何时候都可以在已出的牌库中选1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[炒冷饭]', description: '本局任何时候都可以在已出的牌库中选2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[炒冷饭]', description: '本局任何时候都可以在已出的牌库中选3张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[先手优势]', description: '开局优先抓牌和出牌，在牌库中随机摸1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[先手优势]', description: '开局优先抓牌和出牌，在牌库中随机摸2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[先手优势]', description: '开局优先抓牌和出牌，在牌库中任意选2张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[小偷小摸]', description: '出1次炸弹可以随机偷1次积分池中的积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[小偷小摸]', description: '出1次炸弹可以随机偷2次积分池中的积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[小偷小摸]', description: '出1次炸弹可以随机偷3次积分池中的积分。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[锦上添花]', description: '第1个出完牌的话，积分另外加5。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[锦上添花]', description: '第1个出完牌的话，积分另外加10。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[锦上添花]', description: '第1个出完牌的话，积分另外加20。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[军火商]', description: '可以使用5积分当作无敌炸弹，每局能使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[军火商]', description: '可以使用5积分当作无敌炸弹，每局能使用2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[军火商]', description: '可以使用5积分当作无敌炸弹，每局能使用3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[妮寇复制器]', description: '可以使用5积分复制1次已出牌库中的任意1张牌，无限次数。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[妮寇复制器]', description: '可以使用5积分复制1次已出牌库中的任意2张牌，无限次数。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[妮寇复制器]', description: '可以使用5积分复制1次已出牌库中的任意3张牌，无限次数。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[搞破坏]', description: '随机扔掉上家1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[搞破坏]', description: '随机扔掉上家2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[搞破坏]', description: '随机扔掉上家3张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[拆卸器]', description: '拆除上家抽到的海克斯科技为己用，没有上家则失效。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[拆卸器]', description: '把上家和下家的海克斯科技全部拆走自己用，没有上家的话只能拆下家。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[拆卸器]', description: '拆走所有人的海克斯科技自己用并禁用刷新。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[模仿秀]', description: '任何时候都可以模仿1次其他人出的牌，比如：其他人出345，自己也可以随时打出345。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[模仿秀]', description: '任何时候都可以模仿2次其他人出的牌，比如：其他人出345，自己也可以随时打出345。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[模仿秀]', description: '任何时候都可以模仿3次其他人出的牌，比如：其他人出345，自己也可以随时打出345。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[贼不走空]', description: '偷上家5积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[贼不走空]', description: '偷上家和下家各5积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[贼不走空]', description: '偷在场玩家每人10积分。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[黏性炸药]', description: '出炸弹的时候可以额外带1张牌，每局只能使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[黏性炸药]', description: '出炸弹的时候可以额外带2张牌，每局只能使用1次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[黏性炸药]', description: '出炸弹的时候可以额外带3张牌，每局只能使用1次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[盗版炸弹]', description: '任意3张牌当炸弹用，只能用来炸普通牌，对正版炸弹不生效。每局只能使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[盗版炸弹]', description: '任意3张牌当炸弹用，对正版炸弹生效，永远比正版炸弹大1个级别。每局只能使用1次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[盗版炸弹]', description: '任意3张牌当炸弹用，比王炸大，但比军火商的无敌炸弹弱。每局只能使用1次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[执法官]', description: '本局在已出的牌库中强制拿走任何人的1个炸弹。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[执法官]', description: '本局在已出的牌库中强制拿走任何人的2个炸弹。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[执法官]', description: '本局在已出的牌库中强制拿走任何人的3个炸弹。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[进化]', description: '任意1个炸弹变为王炸。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[进化]', description: '任意2个炸弹变为王炸。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[进化]', description: '任意3个炸弹变为王炸。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[点金器]', description: '本局每使用1次炸弹积分加5。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[点金器]', description: '本局每使用1次炸弹积分加10。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[点金器]', description: '本局每使用1次炸弹积分加20。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[强制交易]', description: '强制使用5积分购买上家1个炸弹，如果没有炸弹或者炸弹不够则交易失败也就无需支付积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[强制交易]', description: '强制使用5积分购买上家2个炸弹，如果没有炸弹或者炸弹不够则交易失败也就无需支付积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[强制交易]', description: '强制使用5积分购买上家3个炸弹，炸弹不够的话有1个给1个，有2个给2个。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[吸血鬼]', description: '本局口头自选上家1张牌，大小王不能吸，上家没有则吸血失败。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[吸血鬼]', description: '本局口头自选上家2张牌，大小王不能吸，上家没有则吸血失败。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[吸血鬼]', description: '本局口头自选上家3张牌，大小王不能吸，上家没有则吸血失败。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[丢垃圾]', description: '本局可以丢弃1张牌，其他人可以捡走，没人要的牌作废，请按顺序捡垃圾。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[丢垃圾]', description: '本局可以丢弃2张牌，其他人可以捡走，没人要的牌作废，请按顺序捡垃圾。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[丢垃圾]', description: '本局可以丢弃3张牌，其他人可以捡走，没人要的牌作废，请按顺序捡垃圾。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[狸猫换太子]', description: '本局可以拿出自己1张不要的牌换已出牌库中的任意1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[狸猫换太子]', description: '本局可以拿出自己2张不要的牌换已出牌库中的任意2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[狸猫换太子]', description: '本局可以拿出自己3张不要的牌换已出牌库中的任意3张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[有内鬼终止交易]', description: '本局每出1个炸弹，扣除5积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[有内鬼终止交易]', description: '本局每出1个炸弹，扣除10积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[有内鬼终止交易]', description: '本局每出1个炸弹，扣除20积分。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[超级加倍]', description: '把自己任意数量的积分放到积分池，挑战获得第1名积分翻1倍，挑战失败积分消失，不可放弃挑战，可刷新海克斯。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[超级加倍]', description: '把自己任意数量的积分放到积分池，挑战获得第1名积分翻2倍，挑战失败积分消失，不可放弃挑战，可刷新海克斯。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[超级加倍]', description: '把自己任意数量的积分放到积分池，挑战获得第1名积分翻3倍，挑战失败积分消失，不可放弃挑战，可刷新海克斯。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[篡改数据]', description: '强制把上家海克斯删除，在牌库随机抽1张牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[篡改数据]', description: '强制把上家和下家海克斯删除，在牌库随机抽2张牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[篡改数据]', description: '强制把所有人海克斯删除，在牌库随机抽3张牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[驯龙大师]', description: '把任意1张王放在备战席，3回合后加上任意1张牌组成王炸。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[驯龙大师]', description: '把任意1张王放在备战席，2回合后加上任意1张牌组成王炸。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[驯龙大师]', description: '把任意1张王放在备战席，1回合后加上任意1张牌组成王炸。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[制裁者]', description: '本局第1个出炸弹的人你可以随机抽他手中1张牌自己用，每局只能抽1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[制裁者]', description: '本局第1个出炸弹的人你可以随机抽他手中2张牌自己用，每局只能抽1次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[制裁者]', description: '本局第1个出炸弹的人你可以随机抽他手中3张牌自己用，每局只能抽1次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[七天无理由]', description: '本局可以在上家手里随机抽1张牌，不想要的牌可以还回去。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[七天无理由]', description: '本局可以在上家手里随机抽2张牌，不想要的牌可以还回去。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[七天无理由]', description: '本局可以在上家手里随机抽3张牌，不想要的牌可以还回去。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[拆弹专家]', description: '给上家5积分让他任意扔掉1个炸弹，如果没有炸弹积分不退，可以不用。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[拆弹专家]', description: '给上家5积分让他任意扔掉2个炸弹，有几个仍几个，如果没有炸弹积分不退，可以不用。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[拆弹专家]', description: '给上家5积分让他任意扔掉3个炸弹，有几个仍几个，如果没有炸弹积分不退，可以不用。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[指挥官]', description: '强制指挥上家收回刚出的牌1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[指挥官]', description: '强制指挥上家收回刚出的牌2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[指挥官]', description: '强制指挥上家收回刚出的牌3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[幸运大奖]', description: '在积分池随机抽出3个积分币，如果抽出3个同样面额的积分币就可以拿走其中1个积分币，其他情况积分币都放回积分池。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[幸运大奖]', description: '在积分池随机抽出3个积分币，如果抽出3个同样面额的积分币就可以拿走其中1个积分币，其他情况积分币都放回积分池。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[幸运大奖]', description: '在积分池随机抽出3个积分币，如果抽出3个同样面额的积分币就可以拿走其中1个积分币，其他情况积分币都放回积分池。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[克隆实验室]', description: '克隆任意1个人的海克斯，遇见不想克隆的可以放弃。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[克隆实验室]', description: '克隆任意2个人的海克斯，遇见不想克隆的可以放弃。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[克隆实验室]', description: '克隆任意3个人的海克斯，遇见不想克隆的可以放弃。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[老八保底]', description: '如果自己是最后1名，保底积分加5，如果不是最后1名则失效。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[老八保底]', description: '如果自己是最后1名，保底积分加10，如果不是最后1名则失效。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[老八保底]', description: '如果自己是最后1名，保底积分加20，如果不是最后1名则失效。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[约德尔人]', description: '每回合必须从已出牌库中拿走1张最小的牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[约德尔人]', description: '每回合必须从已出牌库中拿走2张最小的牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[约德尔人]', description: '每回合必须从已出牌库中拿走3张最小的牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[两极反转]', description: '除了炸弹外，强制改变牌型，比如：上家出了连子，你可以出任意对子改变牌型，不能出同牌型，每局能使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[两极反转]', description: '除了炸弹外，强制改变牌型，比如：上家出了连子，你可以出任意对子改变牌型，不能出同牌型，每局能使用2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[两极反转]', description: '除了炸弹外，强制改变牌型，比如：上家出了连子，你可以出任意对子改变牌型，不能出同牌型，每局能使用3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[真假美猴王]', description: '选择任意1张牌可以当做小王使用，小王的功能它都有，但不能当王炸出，每局可以使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[真假美猴王]', description: '选择任意1张牌可以当做小王使用，小王的功能它都有，但不能当王炸出，每局可以使用2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[真假美猴王]', description: '选择任意1张牌可以当做小王使用，小王的功能它都有，但不能当王炸出，每局可以使用3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[卧底炸弹]', description: '其他人出的炸弹可以说是自己出的卧底炸弹，别人压不上的话，自己就可以接着出任意牌型，每局能用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[卧底炸弹]', description: '其他人出的炸弹可以说是自己出的卧底炸弹，别人压不上的话，自己就可以接着出任意牌型，每局能用2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[卧底炸弹]', description: '其他人出的炸弹可以说是自己出的卧底炸弹，别人压不上的话，自己就可以接着出任意牌型，每局能用3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[买定离手]', description: '无论谁使用了炸弹你都可以在刚出的炸弹中任意选择1张牌，让其他人猜花色，猜对的人给他5积分，猜错的人给你5积分，每局只能使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[买定离手]', description: '无论谁使用了炸弹你都可以在刚出的炸弹中任意选择1张牌，让其他人猜花色，猜对的人给他5积分，猜错的人给你5积分，每局只能使用2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[买定离手]', description: '无论谁使用了炸弹你都可以在刚出的炸弹中任意选择1张牌，让其他人猜花色，猜对的人给他5积分，猜错的人给你5积分，每局只能使用3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[最强防御]', description: '可以选择性防御其他人对自己使用的一切负面被动效果，每局能防御1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[最强防御]', description: '可以选择性防御其他人对自己使用的一切负面被动效果，每局能防御2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[最强防御]', description: '可以选择性防御其他人对自己使用的一切负面被动效果，每局能防御3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[灵魂互换]', description: '所有人互相交换手牌给上家，任何人都可以选择不换。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[灵魂互换]', description: '强制所有人互相交换手牌给上家，海克斯归属者可以自由选择换与不换。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[灵魂互换]', description: '强制所有人互相交换手牌给上家，海克斯归属者可以自由选择任何人换，不可被拒绝。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[变形重组器]', description: '任何时候都可以把手中的牌放入已出牌库中打乱重新抓同样数量的牌，每局能使用1次。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[变形重组器]', description: '任何时候都可以把手中的牌放入已出牌库中打乱重新抓同样数量的牌，每局能使用2次。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[变形重组器]', description: '任何时候都可以把手中的牌放入已出牌库中打乱重新抓同样数量的牌，每局能使用3次。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[魔法攻击]', description: '本局只能通过花色来出牌，无论别人出了多大的牌，无论什么牌型，你需要出同样数量同样花色的牌就能管上，比如：上家出345，你出任意3张牌只要花色一样就行，每回合都需要报牌，大小王不能王炸但可以是任意花色。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[魔法攻击]', description: '本局只能通过花色来出牌，无论别人出了多大的牌，无论什么牌型，你只需要出同样数量的牌就能管上，不用看花色，比如：上家出345，你出任意3张牌就行，每回合都需要报牌，大小王不能炸功能全部失效。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[魔法攻击]', description: '本局只能通过花色来出牌，无论别人出了多大的牌，无论什么牌型，你只需要出同样数量的牌就能管上，比如：上家出345，你出任意3张牌就行，不需要报牌，大小王不能炸功能全部失效。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[慈善家]', description: '本局如果没拿前2名，送在场每人5积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[慈善家]', description: '本局如果没拿前2名，送在场每人10积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[慈善家]', description: '本局如果没拿前2名，送在场每人20积分。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[撤股跑路]', description: '拿走第1名本局总积分收益的50%。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[撤股跑路]', description: '拿走前2名本局总积分收益的50%。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[撤股跑路]', description: '拿走所有人本局获得的积分。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[梭哈]', description: '本局没有系统积分奖励，所有人把桌面上的积分都放在一起，第1名把全部面额是20积分的拿走，第2名把全部面额是10积分的拿走，第3名把全部面额是5积分的拿走，第4没有。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[梭哈]', description: '本局没有系统积分奖励，所有人把桌面上的积分都放在一起，第1名把全部面额是20积分和10积分的拿走，第2名把全部面额是5积分的拿走，第3名和第4没有。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[梭哈]', description: '本局没有系统积分奖励，所有人把桌面上的积分都放在一起，第1名把全部面额的积分拿走，第2名第3名第4名都没有积分。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[权势滔天]', description: '本局4人打的话随机抽14张牌丢弃，3个人打丢9张，有大王或小王的人可以在丢弃的牌库中自选1张牌，大王优先选，大小王都在1个人手里的话可以拿走所有丢弃的牌。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[权势滔天]', description: '本局4人打的话随机抽14张牌丢弃，3个人打丢9张，有大王或小王的人可以在丢弃的牌库中自选2张牌，大王优先选，大小王都在1个人手里的话可以拿走所有丢弃的牌。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[权势滔天]', description: '本局4人打的话随机抽14张牌丢弃，3个人打丢9张，有大王或小王的人可以在丢弃的牌库中自选3张牌，大王优先选，大小王都在1个人手里的话可以拿走所有丢弃的牌。', rarity: 'vibrant', probability: 0.1 },
+
+    { name: '🖤白银🖤[财神降临]', description: '奖励在场每个人5积分。', rarity: 'silver', probability: 0.6 },
+    { name: '💛黄金💛[财神降临]', description: '奖励在场每个人10积分。', rarity: 'gold', probability: 0.3 },
+    { name: '💜棱彩💜[财神降临]', description: '奖励在场每个人20积分。', rarity: 'vibrant', probability: 0.1 }
+  ];
+
+  const TIER = {
+    silver:  { cn: '银' },
+    gold:    { cn: '金' },
+    vibrant: { cn: '彩' }
+  };
+  const MAX = 4;
+
+  const drawBtn = document.getElementById('drawButton');
+  const resetBtn = document.getElementById('resetBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const results = document.getElementById('cardContainer');
+  const emptyState = document.getElementById('emptyState');
+  const counter = document.getElementById('counter');
+  const hint = document.getElementById('hint');
+  const poolList = document.getElementById('poolList');
+  const poolCount = document.getElementById('poolCount');
+  const chips = document.getElementById('chips');
+  const poolSearch = document.getElementById('poolSearch');
+
+  let drawn = [];
+  let usedIdx = [];
+  let filterRarity = 'all';
+  let keyword = '';
+
+  function techName(name) {
+    const m = name.match(/\[(.+?)\]/);
+    return m ? m[1] : name;
+  }
+
+  function setHint(text, cls) {
+    hint.textContent = text || '';
+    hint.className = 'hint' + (cls ? ' ' + cls : '');
+  }
+
+  /* ===== 抽卡台 ===== */
+  function sync() {
+    const n = drawn.length;
+    counter.innerHTML = '已抽 <b>' + n + '</b> / ' + MAX;
+    counter.classList.toggle('full', n >= MAX);
+    emptyState.style.display = n ? 'none' : 'flex';
+    drawBtn.disabled = n >= MAX;
+    drawBtn.textContent = n >= MAX ? '本局已抽满' : '启用海克斯科技';
+  }
+
+  function renderCard(card, count) {
+    const el = document.createElement('div');
+    el.className = 'hx ' + card.rarity;
+
+    const rk = document.createElement('div');
+    rk.className = 'rk';
+    const left = document.createElement('span');
+    left.textContent = card.rarity.toUpperCase() + ' · ' + String(count).padStart(2, '0');
+    const right = document.createElement('i');
+    right.textContent = TIER[card.rarity].cn + ' ' + Math.round(card.probability * 100) + '%';
+    rk.appendChild(left);
+    rk.appendChild(right);
+
+    const h = document.createElement('h4');
+    h.textContent = techName(card.name);
+    const em = document.createElement('span');
+    em.className = 'em';
+    em.textContent = '· ' + count + ' 号玩家 ·';
+    h.appendChild(em);
+
+    const p = document.createElement('p');
+    p.textContent = card.description;
+
+    el.appendChild(rk);
+    el.appendChild(h);
+    el.appendChild(p);
+    results.appendChild(el);
+  }
+
+  function draw() {
+    if (drawn.length >= MAX) {
+      setHint('本局 4 张已抽满，点「重置本局」开下一把。', 'warn');
+      return;
+    }
+    const pool = [];
+    cards.forEach(function (c, i) {
+      if (usedIdx.indexOf(i) === -1) pool.push({ card: c, index: i });
+    });
+
+    let total = 0;
+    pool.forEach(function (p) { total += p.card.probability; });
+    let r = Math.random() * total;
+    let picked = pool[pool.length - 1];
+    for (let i = 0; i < pool.length; i++) {
+      r -= pool[i].card.probability;
+      if (r <= 0) { picked = pool[i]; break; }
+    }
+
+    usedIdx.push(picked.index);
+    drawn.push(picked.card);
+    renderCard(picked.card, drawn.length);
+    sync();
+
+    if (drawn.length >= MAX) {
+      setHint('本局抽满 4 张，打完点「重置本局」。', 'ok');
+    } else {
+      setHint('还剩 ' + (MAX - drawn.length) + ' 张。', '');
+    }
+    results.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function reset() {
+    drawn = [];
+    usedIdx = [];
+    results.innerHTML = '';
+    sync();
+    setHint('已重置，可以开新一局了。', 'ok');
+  }
+
+  function copyResult() {
+    if (!drawn.length) {
+      setHint('还没有抽牌，没东西可复制。', 'warn');
+      return;
+    }
+    const lines = ['金牌牌之战 · 本局海克斯'];
+    drawn.forEach(function (c, i) {
+      lines.push((i + 1) + '. ' + TIER[c.rarity].cn + ' · ' + techName(c.name) + ' —— ' + c.description);
+    });
+    const text = lines.join('\n');
+
+    function fallback() {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      setHint(ok ? '已复制到剪贴板。' : '复制失败，请手动选择文本。', ok ? 'ok' : 'warn');
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setHint('已复制到剪贴板。', 'ok');
+      }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  drawBtn.addEventListener('click', draw);
+  resetBtn.addEventListener('click', reset);
+  copyBtn.addEventListener('click', copyResult);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    if (anyOpen()) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'BUTTON')) return;
+    e.preventDefault();
+    draw();
+  });
+
+  /* ===== 卡池浏览 ===== */
+  function renderPool() {
+    const list = cards.filter(function (c) {
+      if (filterRarity !== 'all' && c.rarity !== filterRarity) return false;
+      if (!keyword) return true;
+      const k = keyword.toLowerCase();
+      return techName(c.name).toLowerCase().indexOf(k) > -1 ||
+             c.description.toLowerCase().indexOf(k) > -1;
+    });
+
+    poolCount.textContent = list.length + ' / ' + cards.length;
+
+    if (!list.length) {
+      poolList.innerHTML = '<div class="p-empty">没有匹配的卡牌 · NO RESULT</div>';
+      return;
+    }
+
+    const html = list.map(function (c) {
+      return '<div class="p-row ' + c.rarity + '">' +
+          '<span class="p-tag">' + TIER[c.rarity].cn + '</span>' +
+          '<div class="p-body"><b>' + techName(c.name) + '</b>' +
+          '<p>' + c.description.replace(/</g, '&lt;') + '</p></div>' +
+        '</div>';
+    }).join('');
+    poolList.innerHTML = html;
+  }
+
+  chips.addEventListener('click', function (e) {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    filterRarity = btn.dataset.r;
+    chips.querySelectorAll('.chip').forEach(function (b) {
+      b.classList.toggle('on', b === btn);
+    });
+    renderPool();
+  });
+
+  poolSearch.addEventListener('input', function () {
+    keyword = this.value.trim();
+    renderPool();
+  });
+
+  /* ===== 弹窗：卡池 / 说明书 ===== */
+  const manual = document.getElementById('manual');
+  const poolModal = document.getElementById('poolModal');
+  const navManual = document.getElementById('navManual');
+  const navPool = document.getElementById('navPool');
+  const closeManual = document.getElementById('closeManual');
+  const closePool = document.getElementById('closePool');
+
+  function openModal(el) {
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal(el) {
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+  function anyOpen() {
+    return manual.classList.contains('open') || poolModal.classList.contains('open');
+  }
+
+  navManual.addEventListener('click', function () {
+    closeModal(poolModal);
+    openModal(manual);
+  });
+  navPool.addEventListener('click', function () {
+    closeModal(manual);
+    openModal(poolModal);
+  });
+  closeManual.addEventListener('click', function () { closeModal(manual); });
+  closePool.addEventListener('click', function () { closeModal(poolModal); });
+
+  [manual, poolModal].forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (e.target === el) closeModal(el);
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (manual.classList.contains('open')) closeModal(manual);
+    if (poolModal.classList.contains('open')) closeModal(poolModal);
+  });
+
+  sync();
+  renderPool();
+  setHint('点按钮或按空格抽第一张，右上角可以查全部卡池。', '');
+})();
+</script>
+</body>
+</html>
