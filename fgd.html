@@ -1,209 +1,356 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>峰谷电费对比计算器</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-        }
-        body {
-            background-color: #f0f4f9;
-            padding: 40px 16px;
-        }
-        .container {
-            max-width: 460px;
-            margin: 0 auto;
-            background: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0, 40, 90, 0.08);
-            padding: 32px;
-        }
-        .title {
-            text-align: center;
-            font-size: 24px;
-            color: #1a2b48;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            text-align: center;
-            font-size: 14px;
-            color: #718096;
-            margin-bottom: 32px;
-        }
-        .input-group {
-            margin-bottom: 20px;
-        }
-        .input-group label {
-            display: block;
-            font-size: 15px;
-            color: #334155;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        .input-group input {
-            width: 100%;
-            height: 48px;
-            padding: 0 14px;
-            border: 1px solid #d8e2ef;
-            border-radius: 10px;
-            font-size: 16px;
-            color: #1a2b48;
-            transition: border 0.25s ease;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        .row-wrap {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-        .calc-btn {
-            width: 100%;
-            height: 50px;
-            background-color: #2563eb;
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            font-size: 17px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.25s ease;
-            margin-top: 10px;
-        }
-        .calc-btn:hover {
-            background-color: #1d4ed8;
-        }
-        .result-card {
-            margin-top: 28px;
-            padding: 22px;
-            border-radius: 12px;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-        }
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            font-size: 15px;
-            color: #334155;
-        }
-        .divider {
-            height: 1px;
-            background-color: #e2e8f0;
-            margin: 12px 0;
-        }
-        .profit-text {
-            font-size: 18px;
-            font-weight: 600;
-            text-align: center;
-            padding-top: 10px;
-        }
-        .save {
-            color: #16a34a;
-        }
-        .loss {
-            color: #dc2626;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>峰谷电费对比计算器</title>
+<meta name="description" content="输入峰、谷用电量，一次算清开不开峰谷电价到底是省还是亏。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#07070b;
+  --line:rgba(168,85,247,.22);
+  --line2:rgba(255,255,255,.08);
+  --txt:#d9d9e3;
+  --dim:#8b8b9e;
+  --purple:#a855f7;
+  --cyan:#22d3ee;
+  --amber:#f59e0b;
+  --green:#4ade80;
+  --red:#f87171;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans SC",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#07070b}
+body{
+  background:none;color:var(--txt);min-height:100vh;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(168,85,247,.18), transparent 62%),
+    radial-gradient(700px 420px at 95% 6%, rgba(34,211,238,.10), transparent 60%),
+    linear-gradient(180deg,#07070b 0%,#0a0a12 45%,#07070b 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.30) 2px 3px);
+  opacity:.30;mix-blend-mode:multiply;
+}
+
+/* ===== 顶栏 ===== */
+.top{
+  flex:none;display:flex;align-items:center;gap:14px;
+  padding:10px 20px;background:#08080e;border-bottom:1px solid var(--line);
+}
+.top .brand{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--purple)}
+.top h1{
+  font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;color:#fff;letter-spacing:.03em;
+  text-shadow:0 0 18px rgba(168,85,247,.55),2px 2px 0 rgba(34,211,238,.16);
+}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sp{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;cursor:pointer;
+  color:var(--dim);background:rgba(255,255,255,.02);
+  border:1px solid var(--line2);border-radius:2px;padding:5px 10px;
+  transition:color .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+.sp:hover,.sp.on{
+  color:#fff;border-color:var(--purple);background:rgba(168,85,247,.16);
+  box-shadow:0 0 14px rgba(168,85,247,.30);
+}
+
+/* 赞助二维码弹层 */
+.qr-pop{position:fixed;top:54px;right:20px;z-index:60;display:none}
+.qr-pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.qr-card{
+  border:1px solid var(--line);border-radius:3px;background:#0b0b12;padding:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.75);
+}
+.qr-card img{
+  display:block;width:200px;height:200px;object-fit:contain;
+  background:#fff;border:1px solid var(--line2);
+}
+.qr-cap{display:flex;align-items:baseline;gap:8px;margin-top:9px}
+.qr-cap b{font-size:12.5px;font-weight:500;color:#eaeaf2}
+.qr-cap span{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim)}
+
+/* ===== 主体 ===== */
+main{flex:1;width:100%;max-width:660px;margin:0 auto;padding:18px 18px 40px}
+.panel{
+  border:1px solid var(--line2);border-radius:3px;background:rgba(255,255,255,.022);
+  padding:16px 18px 18px;
+}
+.panel + .panel{margin-top:14px}
+.sec-no{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--purple);
+  padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line2);
+  display:flex;align-items:baseline;gap:10px;
+}
+.sec-no b{margin-left:auto;color:var(--dim);font-weight:400;letter-spacing:.1em;font-family:var(--mono);font-size:10px}
+
+/* 表单 */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:block}
+.field.full{grid-column:1 / -1}
+.field span{
+  display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  color:var(--dim);margin-bottom:6px;
+}
+.field input,.field select{
+  width:100%;height:40px;padding:0 12px;
+  background:rgba(255,255,255,.03);color:#f0f0f6;
+  border:1px solid var(--line2);border-radius:2px;
+  font-family:var(--mono);font-size:14px;letter-spacing:.04em;
+  transition:border-color .2s,background .2s;
+}
+.field input::placeholder{color:#4e4e60;letter-spacing:.06em}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--purple);background:rgba(168,85,247,.07);
+  box-shadow:0 0 0 3px rgba(168,85,247,.10);
+}
+.field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* 底部提示 */
+.foot{
+  display:flex;align-items:center;gap:10px;margin-top:16px;
+  border-top:1px dashed rgba(255,255,255,.07);padding-top:12px;
+}
+.hint{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--dim)}
+.hint.warn{color:#fcd34d}
+
+/* 结果 */
+.result .verdict{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;
+  padding:2px 0 14px;border-bottom:1px dashed rgba(255,255,255,.07);margin-bottom:14px;
+}
+.result .verdict .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim)}
+.result .verdict .num{
+  font-family:"Noto Serif SC",serif;font-size:38px;font-weight:900;line-height:1.1;letter-spacing:.01em;
+}
+.result .verdict .num .unit{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:.1em;margin-left:4px}
+.result .verdict.save .num{color:var(--green);text-shadow:0 0 22px rgba(74,222,128,.35)}
+.result .verdict.loss .num{color:var(--red);text-shadow:0 0 22px rgba(248,113,113,.30)}
+.result .verdict .advice{
+  margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  border:1px solid var(--line2);border-radius:2px;padding:3px 9px;color:var(--dim);
+}
+.result .verdict.save .advice{border-color:rgba(74,222,128,.35);color:#86efac}
+.result .verdict.loss .advice{border-color:rgba(248,113,113,.35);color:#fca5a5}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{
+  border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.022);
+  padding:10px 12px;display:flex;flex-direction:column;gap:2px;
+}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.stat b{font-family:var(--mono);font-size:16px;font-weight:500;color:#eaeaf2;letter-spacing:.03em}
+.stat b i{font-style:normal;font-size:10.5px;color:var(--dim);margin-left:3px}
+
+.empty-state{
+  border:1px dashed var(--line2);border-radius:2px;
+  padding:34px 10px;text-align:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#4e4e60;
+}
+
+@media(max-width:560px){
+  .top h1{font-size:16px}
+  .top .brand{display:none}
+  .fields{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .result .verdict .num{font-size:32px}
+  .hint{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-<div class="container">
-    <h1 class="title">峰谷电费对比计算器</h1>
-    <p class="subtitle">自动对比平价电价 / 峰谷电价，计算周期盈亏</p>
 
-    <!-- 统一平价电价单独整行 -->
-    <div class="input-group">
-        <label>统一平价电价(元/度)</label>
-        <input type="number" step="0.0001" id="priceNormal" value="0.5283">
+<div class="top">
+  <span class="brand">FGD</span>
+  <h1>峰谷电费对比计算器</h1>
+  <div class="right">
+    <button class="sp" type="button" data-qr="https://daoyidle.com/wx.jpg" data-name="微信支付">微信</button>
+    <button class="sp" type="button" data-qr="https://daoyidle.com/zfb.jpg" data-name="支付宝">支付宝</button>
+  </div>
+</div>
+
+<main>
+  <section class="panel">
+    <div class="sec-no">INPUT · 电价与用电量 <b>元 / 度</b></div>
+    <div class="fields">
+      <label class="field full">
+        <span>统一平价电价</span>
+        <input type="number" step="0.0001" id="priceNormal" value="0.5283" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>峰段电价</span>
+        <input type="number" step="0.0001" id="pricePeak" value="0.5583" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>谷段电价</span>
+        <input type="number" step="0.0001" id="priceValley" value="0.3583" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>峰用电量（度）</span>
+        <input type="number" step="0.01" id="peakNum" placeholder="如 120" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>谷用电量（度）</span>
+        <input type="number" step="0.01" id="valleyNum" placeholder="如 80" inputmode="decimal">
+      </label>
     </div>
-
-    <!-- 峰、谷电价并排一行 -->
-    <div class="row-wrap">
-        <div class="input-group">
-            <label>峰段电价(元/度)</label>
-            <input type="number" step="0.0001" id="pricePeak" value="0.5583">
-        </div>
-        <div class="input-group">
-            <label>谷段电价(元/度)</label>
-            <input type="number" step="0.0001" id="priceValley" value="0.3583">
-        </div>
+    <div class="foot">
+      <span class="hint" id="hint">填完电量自动出结果</span>
     </div>
+  </section>
 
-    <!-- 去掉当日字样，支持单日/整月数据输入 -->
-    <div class="row-wrap">
-        <div class="input-group">
-            <label>峰用电量(度)</label>
-            <input type="number" step="0.01" id="peakNum" placeholder="峰总电量">
-        </div>
-        <div class="input-group">
-            <label>谷用电量(度)</label>
-            <input type="number" step="0.01" id="valleyNum" placeholder="谷总电量">
-        </div>
+  <section class="panel result" id="resultBox">
+    <div class="sec-no">RESULT · 本周期结算 <b id="periodTag">—</b></div>
+
+    <div class="empty-state" id="emptyState">等待输入电量 · WAITING</div>
+
+    <div id="resultBody" style="display:none">
+      <div class="verdict" id="verdict">
+        <span class="lab">合计节省</span>
+        <span class="num"><span id="diffNum">0.00</span><span class="unit">元</span></span>
+        <span class="advice" id="advice">建议开通峰谷</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>总用电量</span><b id="rTotal">—<i>度</i></b></div>
+        <div class="stat"><span>峰谷平均电价</span><b id="rAvg">—<i>元/度</i></b></div>
+        <div class="stat"><span>不开峰谷 · 总电费</span><b id="rOld">—<i>元</i></b></div>
+        <div class="stat"><span>开通峰谷 · 总电费</span><b id="rNew">—<i>元</i></b></div>
+      </div>
     </div>
+  </section>
+</main>
 
-    <button class="calc-btn" onclick="calculateBill()">一键计算盈亏</button>
-
-    <div class="result-card" id="resultBox" style="display: none;">
-        <div class="result-item">
-            <span>不开峰谷总电费</span>
-            <span id="oldCost">0.00 元</span>
-        </div>
-        <div class="result-item">
-            <span>开通峰谷总电费</span>
-            <span id="newCost">0.00 元</span>
-        </div>
-        <div class="divider"></div>
-        <div class="profit-text" id="profitText"></div>
-
-    </div>
+<div class="qr-pop" id="qrPop">
+  <div class="qr-card">
+    <img id="qrImg" alt="赞助二维码">
+    <div class="qr-cap"><b id="qrName">微信支付</b><span>扫码赞助</span></div>
+  </div>
 </div>
 
 <script>
-function calculateBill() {
-    // 获取所有输入数值
-    const priceNormal = parseFloat(document.getElementById('priceNormal').value);
-    const pricePeak = parseFloat(document.getElementById('pricePeak').value);
-    const priceValley = parseFloat(document.getElementById('priceValley').value);
-    const peakNum = parseFloat(document.getElementById('peakNum').value);
-    const valleyNum = parseFloat(document.getElementById('valleyNum').value);
+(function () {
+  'use strict';
 
-    // 基础校验
-    if (isNaN(peakNum) || isNaN(valleyNum) || peakNum <= 0 || valleyNum <= 0) {
-        alert("请填写有效的峰、谷用电量");
-        return;
+  var $ = function (id) { return document.getElementById(id); };
+  var emptyState = $('emptyState');
+  var resultBody = $('resultBody');
+  var hint = $('hint');
+  var verdict = $('verdict');
+
+  function num(id) {
+    var v = parseFloat($(id).value);
+    return isNaN(v) ? NaN : v;
+  }
+
+  function setHint(text, cls) {
+    hint.textContent = text;
+    hint.className = 'hint' + (cls ? ' ' + cls : '');
+  }
+
+  function money(v) { return v.toFixed(2); }
+
+  function calc(silent) {
+    var pn = num('priceNormal'), pp = num('pricePeak'), pv = num('priceValley');
+    var qp = num('peakNum'), qv = num('valleyNum');
+
+    var badPrice = !(pn > 0) || !(pp > 0) || !(pv > 0);
+    var badUse = !(qp > 0) || !(qv > 0);
+
+    if (badPrice) {
+      showEmpty();
+      setHint('电价需要大于 0', 'warn');
+      return;
+    }
+    if (badUse) {
+      showEmpty();
+      if (!silent) setHint('请填写峰、谷用电量', 'warn');
+      else setHint('填完电量自动出结果');
+      return;
     }
 
-    const totalDegree = peakNum + valleyNum;
-    const costNormal = totalDegree * priceNormal;
-    const costPeakValley = peakNum * pricePeak + valleyNum * priceValley;
-    const difference = costNormal - costPeakValley;
+    var total = qp + qv;
+    var oldCost = total * pn;
+    var newCost = qp * pp + qv * pv;
+    var diff = oldCost - newCost;
+    var avg = newCost / total;
 
-    // 渲染结果
-    document.getElementById('resultBox').style.display = 'block';
-    document.getElementById('oldCost').innerText = costNormal.toFixed(2) + ' 元';
-    document.getElementById('newCost').innerText = costPeakValley.toFixed(2) + ' 元';
+    emptyState.style.display = 'none';
+    resultBody.style.display = 'block';
 
-    const profitDom = document.getElementById('profitText');
-    if (difference >= 0) {
-        profitDom.className = 'profit-text save';
-        profitDom.innerText = `✅ 合计节省：${difference.toFixed(2)} 元`;
-    } else {
-        profitDom.className = 'profit-text loss';
-        profitDom.innerText = `❌ 合计亏损：${Math.abs(difference).toFixed(2)} 元`;
-    }
-}
+    $('rTotal').innerHTML = total.toFixed(2) + '<i>度</i>';
+    $('rAvg').innerHTML = avg.toFixed(4) + '<i>元/度</i>';
+    $('rOld').innerHTML = money(oldCost) + '<i>元</i>';
+    $('rNew').innerHTML = money(newCost) + '<i>元</i>';
+    $('periodTag').textContent = qp.toFixed(2) + ' 度峰 / ' + qv.toFixed(2) + ' 度谷';
+
+    var saving = diff >= 0;
+    verdict.className = 'verdict ' + (saving ? 'save' : 'loss');
+    verdict.querySelector('.lab').textContent = saving ? '合计节省' : '合计多花';
+    $('diffNum').textContent = money(Math.abs(diff));
+    $('advice').textContent = saving
+      ? '建议开通峰谷（省 ' + (diff / oldCost * 100).toFixed(1) + '%）'
+      : '建议继续用平价（少花 ' + (Math.abs(diff) / oldCost * 100).toFixed(1) + '%）';
+
+    setHint(saving ? '峰谷更划算' : '峰谷反而更贵', saving ? '' : 'warn');
+  }
+
+  function showEmpty() {
+    emptyState.style.display = 'block';
+    resultBody.style.display = 'none';
+    $('periodTag').textContent = '—';
+  }
+
+  ['priceNormal', 'pricePeak', 'priceValley', 'peakNum', 'valleyNum'].forEach(function (id) {
+    $(id).addEventListener('input', function () { calc(true); });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') calc(false);
+  });
+
+  /* 赞助二维码 */
+  var pop = $('qrPop'), qrImg = $('qrImg'), qrName = $('qrName');
+  var spBtns = document.querySelectorAll('.sp');
+
+  function closePop() {
+    pop.classList.remove('on');
+    for (var i = 0; i < spBtns.length; i++) spBtns[i].classList.remove('on');
+  }
+
+  Array.prototype.forEach.call(spBtns, function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var same = pop.classList.contains('on') && qrImg.getAttribute('src') === btn.dataset.qr;
+      closePop();
+      if (same) return;
+      qrImg.src = btn.dataset.qr;
+      qrName.textContent = btn.dataset.name;
+      pop.classList.add('on');
+      btn.classList.add('on');
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!pop.contains(e.target)) closePop();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePop();
+  });
+
+  showEmpty();
+})();
 </script>
-    <a href="https://s41.ax1x.com/2026/07/31/pmhs7tK.jpg" style="color: blue;">微信赞助</a>
-    <a href="https://s41.ax1x.com/2026/07/31/pmhsHfO.jpg" style="color: blue;">支付宝赞助</a>
-    <a href="https://g13231233.github.io/durango/" style="color: blue;">弹弓配置模拟器</a>
 </body>
 </html>
