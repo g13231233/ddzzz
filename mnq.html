@@ -4,206 +4,430 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>弹弓锥度配珠计算器</title>
+<meta name="description" content="按锥度、皮筋厚度和拉距估算初速，给出钢珠、泥丸与绑长建议。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
+:root{
+  --bg:#07070b;
+  --line:rgba(168,85,247,.22);
+  --line2:rgba(255,255,255,.08);
+  --txt:#d9d9e3;
+  --dim:#8b8b9e;
+  --purple:#a855f7;
+  --cyan:#22d3ee;
+  --amber:#f59e0b;
+  --green:#4ade80;
+  --red:#f87171;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans SC",monospace;
+  color-scheme:dark;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#f4f6f8;font-family:system-ui,sans-serif;padding:16px;max-width:420px;margin:0 auto}
-.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
-h1{font-size:20px;text-align:center;margin-bottom:18px;color:#222}
-.label{font-size:14px;color:#555;margin:12px 0 6px}
-select,input{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;font-size:15px}
-button{width:100%;padding:14px;background:#1677ff;color:#fff;border:none;border-radius:12px;font-size:16px;margin:18px 0}
-.result{background:#e8f4ff;padding:16px;border-radius:12px;text-align:center;display:none}
-.item{margin:8px 0;font-size:16px}
-.big{font-size:24px;font-weight:bold;color:#1677ff}
-/* 初速颜色分级 */
-.speed-green{color:#4CAF50; font-weight:bold;}
-.speed-yellow{color:#FFC107; font-weight:bold;}
-.speed-red{color:#e53935; font-weight:bold;}
-.footer{margin-top:20px;text-align:center;font-size:13px;color:#666}
-.qr-row{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
-.qr-item{flex:1;text-align:center}
-.qr-item img{width:100%;max-width:120px;border-radius:8px}
-.qr-item p{font-size:12px;margin-top:4px;color:#666}
+html{background:#07070b}
+body{
+  background:none;color:var(--txt);min-height:100vh;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(168,85,247,.18), transparent 62%),
+    radial-gradient(700px 420px at 95% 6%, rgba(34,211,238,.10), transparent 60%),
+    linear-gradient(180deg,#07070b 0%,#0a0a12 45%,#07070b 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.30) 2px 3px);
+  opacity:.30;mix-blend-mode:multiply;
+}
+
+/* ===== 顶栏 ===== */
+.top{
+  flex:none;display:flex;align-items:center;gap:14px;
+  padding:10px 20px;background:#08080e;border-bottom:1px solid var(--line);
+}
+.top .brand{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--purple)}
+.top h1{
+  font-family:"Noto Serif SC",serif;font-size:19px;font-weight:900;color:#fff;letter-spacing:.03em;
+  text-shadow:0 0 18px rgba(168,85,247,.55),2px 2px 0 rgba(34,211,238,.16);
+}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sp{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;cursor:pointer;
+  color:var(--dim);background:rgba(255,255,255,.02);
+  border:1px solid var(--line2);border-radius:2px;padding:5px 10px;
+  transition:color .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+.sp:hover,.sp.on{
+  color:#fff;border-color:var(--purple);background:rgba(168,85,247,.16);
+  box-shadow:0 0 14px rgba(168,85,247,.30);
+}
+
+/* ===== 主体 ===== */
+main{flex:1;width:100%;max-width:660px;margin:0 auto;padding:18px 18px 40px}
+.panel{
+  border:1px solid var(--line2);border-radius:3px;background:rgba(255,255,255,.022);
+  padding:16px 18px 18px;
+}
+.panel + .panel{margin-top:14px}
+.sec-no{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--purple);
+  padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line2);
+  display:flex;align-items:baseline;gap:10px;
+}
+.sec-no b{margin-left:auto;color:var(--dim);font-weight:400;letter-spacing:.1em;font-size:10px}
+
+/* 表单 */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:block}
+.field span{
+  display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  color:var(--dim);margin-bottom:6px;
+}
+.field input,.field select{
+  width:100%;height:40px;padding:0 12px;
+  background:rgba(255,255,255,.03);color:#f0f0f6;
+  border:1px solid var(--line2);border-radius:2px;
+  font-family:var(--mono);font-size:14px;letter-spacing:.04em;
+  transition:border-color .2s,background .2s;
+}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--purple);background:rgba(168,85,247,.07);
+  box-shadow:0 0 0 3px rgba(168,85,247,.10);
+}
+.field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.hint{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--dim)}
+.hint.warn{color:#fcd34d}
+
+/* 结果 */
+.hero-stat{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;
+  padding:2px 0 14px;border-bottom:1px dashed rgba(255,255,255,.07);margin-bottom:14px;
+}
+.hero-stat .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim)}
+.hero-stat .val{
+  font-family:"Noto Serif SC",serif;font-size:34px;font-weight:900;line-height:1.1;letter-spacing:.01em;
+  color:#fff;
+}
+.hero-stat .val .unit{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.1em;margin-left:4px}
+.hero-stat .val.g{color:var(--green);text-shadow:0 0 22px rgba(74,222,128,.30)}
+.hero-stat .val.y{color:var(--amber);text-shadow:0 0 22px rgba(245,158,11,.30)}
+.hero-stat .val.r{color:var(--red);text-shadow:0 0 22px rgba(248,113,113,.28)}
+.hero-stat .tag{
+  margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  border:1px solid var(--line2);border-radius:2px;padding:3px 9px;color:var(--dim);
+}
+.hero-stat .tag.g{border-color:rgba(74,222,128,.35);color:#86efac}
+.hero-stat .tag.y{border-color:rgba(245,158,11,.35);color:#fcd34d}
+.hero-stat .tag.r{border-color:rgba(248,113,113,.35);color:#fca5a5}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{
+  border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.022);
+  padding:10px 12px;display:flex;flex-direction:column;gap:2px;
+}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.stat b{font-family:var(--mono);font-size:15.5px;font-weight:500;color:#eaeaf2;letter-spacing:.03em}
+.stat b i{font-style:normal;font-size:10.5px;color:var(--dim);margin-left:3px}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#5f5f73;
+}
+.legend i{font-style:normal}
+.legend .g{color:var(--green)}
+.legend .y{color:var(--amber)}
+.legend .r{color:var(--red)}
+
+/* 赞助二维码弹层 */
+.qr-pop{position:fixed;top:54px;right:20px;z-index:60;display:none}
+.qr-pop.on{display:block;animation:popin .18s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.qr-card{
+  border:1px solid var(--line);border-radius:3px;background:#0b0b12;padding:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.75);
+}
+.qr-card img{
+  display:block;width:200px;height:200px;object-fit:contain;
+  background:#fff;border:1px solid var(--line2);
+}
+.qr-cap{display:flex;align-items:baseline;gap:8px;margin-top:9px}
+.qr-cap b{font-size:12.5px;font-weight:500;color:#eaeaf2}
+.qr-cap span{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim)}
+
+@media(max-width:560px){
+  .top h1{font-size:16px}
+  .top .brand{display:none}
+  .fields{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .hero-stat .val{font-size:28px}
+  .hint{margin-left:0;width:100%}
+  .qr-card img{width:164px;height:164px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="card">
+
+<div class="top">
+  <span class="brand">MNQ</span>
   <h1>弹弓锥度配珠计算器</h1>
-  <div class="label">锥度</div>
-  <select id="cone">
-    <option value="1810">1810锥度</option>
-    <option value="1911">1911锥度</option>
-    <option value="2012">2012锥度</option>
-    <option value="2212">2212锥度</option>
-    <option value="2412">2412锥度</option>
-    <option value="2513">2513锥度</option>
-    <option value="2515">2515锥度</option>
-    <option value="3015">3015锥度</option>
-    <option value="4020">4020锥度</option>
-    <option value="6025">6025锥度</option>
-  </select>
-  <div class="label">皮筋厚度 mm</div>
-  <select id="thick">
-    <option>0.45</option>
-    <option>0.5</option>
-    <option>0.55</option>
-    <option>0.6</option>
-    <option>0.65</option>
-    <option>0.7</option>
-    <option>0.75</option>
-    <option>0.8</option>
-  </select>
-  <div class="label">拉距 cm</div>
-  <input id="draw" type="number" value="75">
-  <div class="label">极限拉伸比</div>
-  <input id="ratio" type="number" value="6.5">
-  <button onclick="calc()">计算</button>
-  <div class="result" id="result">
-    <div class="item">初速大约</div>
-    <div class="item big" id="speed"></div>
-    <div class="item" style="height:10px"></div>
-    <div class="item">推荐钢珠</div>
-    <div class="item big" id="ball"></div>
-    <div class="item" style="height:10px"></div>
-    <div class="item">推荐泥丸</div>
-    <div class="item big" id="mud"></div>
-    <div class="item" style="height:10px"></div>
-    <div class="item">推荐绑长</div>
-    <div class="item big" id="bind"></div>
-  </div>
-  <div class="footer">
-    <p>作者：杜岚哥</p>
-    <p style="margin-top:8px">扫码赞助，支持作者继续更新维护网站</p>
-    <div class="qr-row">
-      <div class="qr-item">
-        <img src="https://s41.ax1x.com/2026/07/31/pmhs7tK.jpg" alt="微信赞助码">
-        <p>微信支付</p>
-      </div>
-      <div class="qr-item">
-        <img src="https://s41.ax1x.com/2026/07/31/pmhsHfO.jpg" alt="支付宝赞助码">
-        <p>支付宝</p>
-      </div>
-    </div>
+  <div class="right">
+    <button class="sp" type="button" data-qr="https://daoyidle.com/wx.jpg" data-name="微信支付">微信</button>
+    <button class="sp" type="button" data-qr="https://daoyidle.com/zfb.jpg" data-name="支付宝">支付宝</button>
   </div>
 </div>
+
+<main>
+  <section class="panel">
+    <div class="sec-no">INPUT · 皮筋配置 <b id="confTag">—</b></div>
+    <div class="fields">
+      <label class="field">
+        <span>锥度</span>
+        <select id="cone">
+          <option value="1810">1810</option>
+          <option value="1911">1911</option>
+          <option value="2012">2012</option>
+          <option value="2212">2212</option>
+          <option value="2412">2412</option>
+          <option value="2513">2513</option>
+          <option value="2515">2515</option>
+          <option value="3015">3015</option>
+          <option value="4020">4020</option>
+          <option value="6025">6025</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>皮筋厚度（mm）</span>
+        <select id="thick">
+          <option>0.45</option>
+          <option>0.5</option>
+          <option>0.55</option>
+          <option>0.6</option>
+          <option>0.65</option>
+          <option>0.7</option>
+          <option>0.75</option>
+          <option>0.8</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>拉距（cm）</span>
+        <input id="draw" type="number" value="75" step="1" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>极限拉伸比</span>
+        <input id="ratio" type="number" value="6.5" step="0.1" inputmode="decimal">
+      </label>
+    </div>
+    <div class="actions">
+      <span class="hint" id="hint">改任意一项都会自动重算</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-no">RESULT · 配珠建议 <b>ESTIMATE</b></div>
+
+    <div class="hero-stat">
+      <span class="lab">初速区间</span>
+      <span class="val" id="speed">—</span>
+      <span class="tag" id="speedTag">—</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>推荐钢珠</span><b id="ball">—<i>mm</i></b></div>
+      <div class="stat"><span>推荐泥丸</span><b id="mud">—<i>mm</i></b></div>
+      <div class="stat"><span>推荐绑长</span><b id="bind">—<i>cm</i></b></div>
+      <div class="stat"><span>钢珠与泥丸</span><b id="pair">—</b></div>
+    </div>
+
+    <div class="legend">
+      <i class="g">绿 ≤79 m/s 稳</i>
+      <i class="y">黄 80–99 m/s 冲</i>
+      <i class="r">红 ≥100 m/s 爆</i>
+    </div>
+  </section>
+</main>
+
+<div class="qr-pop" id="qrPop">
+  <div class="qr-card">
+    <img id="qrImg" alt="赞助二维码">
+    <div class="qr-cap"><b id="qrName">微信支付</b><span>扫码赞助</span></div>
+  </div>
+</div>
+
 <script>
-// 基础固定配珠表（新增6025锥度，适配0.45-0.8全厚度）
-const baseConfig = {
-  "1810": { "0.45":7, "0.5":7.5, "0.55":8, "0.6":8.5, "0.65":9, "0.7":9.5, "0.75":10, "0.8":10.5 },
-  "1911": { "0.45":7.5, "0.5":8, "0.55":8.5, "0.6":9, "0.65":9.5, "0.7":10, "0.75":10.5, "0.8":11 },
-  "2012": { "0.45":7.5, "0.5":8, "0.55":8.5, "0.6":9, "0.65":9.5, "0.7":10, "0.75":10.5, "0.8":11 },
-  "2212": { "0.45":8, "0.5":8.5, "0.55":9, "0.6":9.5, "0.65":10, "0.7":11, "0.75":11.5, "0.8":12 },
-  "2412": { "0.45":8, "0.5":8.5, "0.55":9, "0.6":9.5, "0.65":10, "0.7":11, "0.75":11.5, "0.8":12 },
-  "2513": { "0.45":8.5, "0.5":9, "0.55":9.5, "0.6":10, "0.65":11, "0.7":12, "0.75":12.5, "0.8":13 },
-  "2515": { "0.45":8, "0.5":8.5, "0.55":9, "0.6":9.5, "0.65":10, "0.7":11, "0.75":11.5, "0.8":12 },
-  "3015": { "0.45":8.5, "0.5":9, "0.55":9.5, "0.6":10, "0.65":11, "0.7":12, "0.75":12.5, "0.8":13 },
-  "4020": { "0.45":9.5, "0.5":10, "0.55":11, "0.6":12, "0.65":13, "0.7":14, "0.75":14.5, "0.8":15 },
-  "6025": { "0.45":11, "0.5":11.5, "0.55":12, "0.6":13, "0.65":14, "0.7":15, "0.75":15.5, "0.8":16 }
-};
+(function () {
+  'use strict';
 
-// 实测初速库（你提供的精准数据，核心基准）
-const speedDb = {
-  "0.55-2212-100": {8:85.6,8.5:82.4,9:78.5,9.5:74.6,10:72.9},
-  "0.55-2212-95": {8:96.9,8.5:92.3,9:87.5,9.5:83.1,10:78.6},
-  "0.55-2513-95": {8:108,8.5:104,9:99,9.5:95,10:90},
-  "0.55-2515-87": {8:104.6,8.5:100.2,9:91.7,9.5:88.8,10:85.1},
-  "0.6-2012-85": {8:89,8.5:84.7,9:80,9.5:76.6,10:71.1},
-  "0.6-2012-90": {8:98.2,8.5:93.5,9:88.7,9.5:84.1,10:79.4},
-  "0.6-2515-95": {8:107.7,8.5:103.8,9:99.5,9.5:95.3,10:91.2},
-  "0.65-2012-75": {8:91.5,8.5:86.6,9:77.7,9.5:74.1,10:70.6},
-  "0.65-2515-70": {8:93.3,8.5:89.5,9:85.3,9.5:81.2,10:77.7}
-};
+  /* ===== 基础固定配珠表 ===== */
+  var baseConfig = {
+    "1810": { "0.45":7, "0.5":7.5, "0.55":8, "0.6":8.5, "0.65":9, "0.7":9.5, "0.75":10, "0.8":10.5 },
+    "1911": { "0.45":7.5, "0.5":8, "0.55":8.5, "0.6":9, "0.65":9.5, "0.7":10, "0.75":10.5, "0.8":11 },
+    "2012": { "0.45":7.5, "0.5":8, "0.55":8.5, "0.6":9, "0.65":9.5, "0.7":10, "0.75":10.5, "0.8":11 },
+    "2212": { "0.45":8, "0.5":8.5, "0.55":9, "0.6":9.5, "0.65":10, "0.7":11, "0.75":11.5, "0.8":12 },
+    "2412": { "0.45":8, "0.5":8.5, "0.55":9, "0.6":9.5, "0.65":10, "0.7":11, "0.75":11.5, "0.8":12 },
+    "2513": { "0.45":8.5, "0.5":9, "0.55":9.5, "0.6":10, "0.65":11, "0.7":12, "0.75":12.5, "0.8":13 },
+    "2515": { "0.45":8, "0.5":8.5, "0.55":9, "0.6":9.5, "0.65":10, "0.7":11, "0.75":11.5, "0.8":12 },
+    "3015": { "0.45":8.5, "0.5":9, "0.55":9.5, "0.6":10, "0.65":11, "0.7":12, "0.75":12.5, "0.8":13 },
+    "4020": { "0.45":9.5, "0.5":10, "0.55":11, "0.6":12, "0.65":13, "0.7":14, "0.75":14.5, "0.8":15 },
+    "6025": { "0.45":11, "0.5":11.5, "0.55":12, "0.6":13, "0.65":14, "0.7":15, "0.75":15.5, "0.8":16 }
+  };
 
-// 钢珠→泥丸精准对应（6.5→8、7→9、7.5→10…最低8mm泥丸）
-function getMudSize(ball) {
-  if (ball <= 6.5) return 8;
-  if (ball <= 7.0) return 9;
-  if (ball <= 7.5) return 10;
-  if (ball <= 8.0) return 11;
-  if (ball <= 8.5) return 12;
-  if (ball <= 9.0) return 13;
-  if (ball <= 9.5) return 14;
-  if (ball <= 10.0) return 15;
-  if (ball <= 11.0) return 16;
-  if (ball <= 12.0) return 17;
-  if (ball <= 13.0) return 18;
-  if (ball <= 14.0) return 19;
-  if (ball <= 15.0) return 20;
-  if (ball <= 16.0) return 21;
-  return 22;
-}
+  /* ===== 实测初速库 ===== */
+  var speedDb = {
+    "0.55-2212-100": {8:85.6,8.5:82.4,9:78.5,9.5:74.6,10:72.9},
+    "0.55-2212-95": {8:96.9,8.5:92.3,9:87.5,9.5:83.1,10:78.6},
+    "0.55-2513-95": {8:108,8.5:104,9:99,9.5:95,10:90},
+    "0.55-2515-87": {8:104.6,8.5:100.2,9:91.7,9.5:88.8,10:85.1},
+    "0.6-2012-85": {8:89,8.5:84.7,9:80,9.5:76.6,10:71.1},
+    "0.6-2012-90": {8:98.2,8.5:93.5,9:88.7,9.5:84.1,10:79.4},
+    "0.6-2515-95": {8:107.7,8.5:103.8,9:99.5,9.5:95.3,10:91.2},
+    "0.65-2012-75": {8:91.5,8.5:86.6,9:77.7,9.5:74.1,10:70.6},
+    "0.65-2515-70": {8:93.3,8.5:89.5,9:85.3,9.5:81.2,10:77.7}
+  };
 
-// 修正钢珠规格为实际售卖尺寸（≤10保留0.5，＞10取整）
-function fixBallSize(ball) {
-  if (ball <= 10) return ball;
-  else return Math.round(ball);
-}
+  function getMudSize(ball) {
+    if (ball <= 6.5) return 8;
+    if (ball <= 7.0) return 9;
+    if (ball <= 7.5) return 10;
+    if (ball <= 8.0) return 11;
+    if (ball <= 8.5) return 12;
+    if (ball <= 9.0) return 13;
+    if (ball <= 9.5) return 14;
+    if (ball <= 10.0) return 15;
+    if (ball <= 11.0) return 16;
+    if (ball <= 12.0) return 17;
+    if (ball <= 13.0) return 18;
+    if (ball <= 14.0) return 19;
+    if (ball <= 15.0) return 20;
+    if (ball <= 16.0) return 21;
+    return 22;
+  }
 
-// 核心初速计算函数（实测优先+规律推算，贴合实际）
-function getSpeed(cone, thick, draw, ball) {
-  const key = `${thick}-${cone}-${draw}`;
-  // 有实测数据直接返回精准值
-  if (speedDb[key] && speedDb[key][ball]) return speedDb[key][ball];
-  // 无实测数据按规律推算（基于你给的实测数据提炼）
-  let baseSpeed = 80;
-  const thickNum = Number(thick);
-  const drawNum = Number(draw);
-  const ballNum = Number(ball);
-  const coneWide = parseInt(cone.slice(0,2));
-  const coneNarrow = parseInt(cone.slice(2,4));
-  const coneDiff = coneWide - coneNarrow;
+  function fixBallSize(ball) {
+    if (ball <= 10) return ball;
+    return Math.round(ball);
+  }
 
-  // 锥度/厚度/拉距→初速提升，钢珠→初速降低
-  baseSpeed += (coneWide - 20) * 1.2 + coneDiff * 0.8;
-  baseSpeed += (thickNum - 0.5) * 80;
-  baseSpeed += (drawNum - 75) * 1.1;
-  baseSpeed -= (ballNum - 7) * 9;
-  // 合理边界修正
-  baseSpeed = Math.max(40, Math.min(140, baseSpeed));
-  return Math.round(baseSpeed * 10) / 10;
-}
+  function getSpeed(cone, thick, draw, ball) {
+    var key = thick + '-' + cone + '-' + draw;
+    if (speedDb[key] && speedDb[key][ball]) return speedDb[key][ball];
 
-// 初速颜色分级函数
-function getSpeedColor(speed) {
-  if (speed <= 79) return "speed-green";
-  else if (speed >= 80 && speed <= 99) return "speed-yellow";
-  else return "speed-red";
-}
+    var baseSpeed = 80;
+    var thickNum = Number(thick);
+    var drawNum = Number(draw);
+    var ballNum = Number(ball);
+    var coneWide = parseInt(cone.slice(0, 2), 10);
+    var coneNarrow = parseInt(cone.slice(2, 4), 10);
+    var coneDiff = coneWide - coneNarrow;
 
-// 主计算函数
-function calc() {
-  const cone = document.getElementById('cone').value;
-  const thick = document.getElementById('thick').value;
-  const draw = Number(document.getElementById('draw').value);
-  const ratio = Number(document.getElementById('ratio').value);
+    baseSpeed += (coneWide - 20) * 1.2 + coneDiff * 0.8;
+    baseSpeed += (thickNum - 0.5) * 80;
+    baseSpeed += (drawNum - 75) * 1.1;
+    baseSpeed -= (ballNum - 7) * 9;
+    baseSpeed = Math.max(40, Math.min(140, baseSpeed));
+    return Math.round(baseSpeed * 10) / 10;
+  }
 
-  // 1. 钢珠计算
-  let defaultBall = baseConfig[cone][thick];
-  defaultBall = fixBallSize(defaultBall);
-  let prevBall = defaultBall <= 10 ? (defaultBall - 0.5) : (defaultBall - 1);
+  /* <=79 绿 / 80-99 黄 / >=100 红 */
+  function speedTier(speed) {
+    if (speed <= 79) return { cls: 'g', tag: 'g', text: '稳' };
+    if (speed <= 99) return { cls: 'y', tag: 'y', text: '冲' };
+    return { cls: 'r', tag: 'r', text: '爆' };
+  }
 
-  // 2. 初速计算（低→高，小数值在前）
-  const lowSpeed = getSpeed(cone, thick, draw, defaultBall); // 大钢珠→低速
-  const highSpeed = getSpeed(cone, thick, draw, prevBall);  // 小钢珠→高速
-  const speedText = `${lowSpeed} ~ ${highSpeed} m/s`;
-  // 初速颜色（按最高速分级）
-  const speedColor = getSpeedColor(highSpeed);
-  document.getElementById('speed').className = `item big ${speedColor}`;
-  document.getElementById('speed').innerText = speedText;
+  var $ = function (id) { return document.getElementById(id); };
 
-  // 3. 泥丸/钢珠/绑长显示
-  const mudPrev = getMudSize(prevBall);
-  const mudDefault = getMudSize(defaultBall);
-  document.getElementById('ball').innerText = `${prevBall}mm / ${defaultBall}mm`;
-  document.getElementById('mud').innerText = `${mudPrev}mm / ${mudDefault}mm`;
-  
-  const limitBind = (draw / (ratio - 1)).toFixed(1);
-  const normalBind = (limitBind * 1 + 2).toFixed(1);
-  document.getElementById('bind').innerText = `${limitBind}cm / ${normalBind}cm`;
+  function calc() {
+    var cone = $('cone').value;
+    var thick = $('thick').value;
+    var draw = Number($('draw').value);
+    var ratio = Number($('ratio').value);
+    var hint = $('hint');
 
-  // 显示结果面板
-  document.getElementById('result').style.display = "block";
-}
+    $('confTag').textContent = cone + ' / ' + thick + 'mm';
+
+    if (!(draw > 0)) {
+      hint.textContent = '拉距要大于 0';
+      hint.className = 'hint warn';
+      return;
+    }
+    if (!(ratio > 1)) {
+      hint.textContent = '拉伸比要大于 1（常用 5.5–6.5）';
+      hint.className = 'hint warn';
+      return;
+    }
+
+    var defaultBall = fixBallSize(baseConfig[cone][thick]);
+    var prevBall = defaultBall <= 10 ? (defaultBall - 0.5) : (defaultBall - 1);
+
+    var lowSpeed = getSpeed(cone, thick, draw, defaultBall);
+    var highSpeed = getSpeed(cone, thick, draw, prevBall);
+    var tier = speedTier(highSpeed);
+
+    var speedEl = $('speed');
+    speedEl.innerHTML = lowSpeed + ' – ' + highSpeed + '<span class="unit">m/s</span>';
+    speedEl.className = 'val ' + tier.cls;
+
+    var tagEl = $('speedTag');
+    tagEl.textContent = tier.text + ' · ' + (highSpeed >= 100 ? '高动能注意安全' : highSpeed >= 80 ? '常规手感' : '偏稳好控');
+    tagEl.className = 'tag ' + tier.tag;
+
+    var mudPrev = getMudSize(prevBall);
+    var mudDefault = getMudSize(defaultBall);
+
+    $('ball').innerHTML = prevBall + ' / ' + defaultBall + '<i>mm</i>';
+    $('mud').innerHTML = mudPrev + ' / ' + mudDefault + '<i>mm</i>';
+    $('pair').innerHTML = prevBall + '→' + mudPrev + ' · ' + defaultBall + '→' + mudDefault;
+
+    var limitBind = (draw / (ratio - 1)).toFixed(1);
+    var normalBind = (limitBind * 1 + 2).toFixed(1);
+    $('bind').innerHTML = limitBind + ' / ' + normalBind + '<i>cm</i>';
+
+    hint.textContent = '绑长 = 拉距 ÷ (拉伸比 − 1)';
+    hint.className = 'hint';
+  }
+
+  ['cone', 'thick', 'draw', 'ratio'].forEach(function (id) {
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });
+
+  /* 赞助二维码 */
+  var pop = $('qrPop'), qrImg = $('qrImg'), qrName = $('qrName');
+  var spBtns = document.querySelectorAll('.sp');
+
+  function closePop() {
+    pop.classList.remove('on');
+    for (var i = 0; i < spBtns.length; i++) spBtns[i].classList.remove('on');
+  }
+
+  Array.prototype.forEach.call(spBtns, function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var same = pop.classList.contains('on') && qrImg.getAttribute('src') === btn.dataset.qr;
+      closePop();
+      if (same) return;
+      qrImg.src = btn.dataset.qr;
+      qrName.textContent = btn.dataset.name;
+      pop.classList.add('on');
+      btn.classList.add('on');
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!pop.contains(e.target)) closePop();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePop();
+  });
+
+  calc();
+})();
 </script>
 </body>
 </html>
