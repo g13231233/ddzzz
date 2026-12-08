@@ -1,209 +1,406 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>峰谷电费对比计算器</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-        }
-        body {
-            background-color: #f0f4f9;
-            padding: 40px 16px;
-        }
-        .container {
-            max-width: 460px;
-            margin: 0 auto;
-            background: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0, 40, 90, 0.08);
-            padding: 32px;
-        }
-        .title {
-            text-align: center;
-            font-size: 24px;
-            color: #1a2b48;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            text-align: center;
-            font-size: 14px;
-            color: #718096;
-            margin-bottom: 32px;
-        }
-        .input-group {
-            margin-bottom: 20px;
-        }
-        .input-group label {
-            display: block;
-            font-size: 15px;
-            color: #334155;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        .input-group input {
-            width: 100%;
-            height: 48px;
-            padding: 0 14px;
-            border: 1px solid #d8e2ef;
-            border-radius: 10px;
-            font-size: 16px;
-            color: #1a2b48;
-            transition: border 0.25s ease;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        .row-wrap {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-        .calc-btn {
-            width: 100%;
-            height: 50px;
-            background-color: #2563eb;
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            font-size: 17px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.25s ease;
-            margin-top: 10px;
-        }
-        .calc-btn:hover {
-            background-color: #1d4ed8;
-        }
-        .result-card {
-            margin-top: 28px;
-            padding: 22px;
-            border-radius: 12px;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-        }
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            font-size: 15px;
-            color: #334155;
-        }
-        .divider {
-            height: 1px;
-            background-color: #e2e8f0;
-            margin: 12px 0;
-        }
-        .profit-text {
-            font-size: 18px;
-            font-weight: 600;
-            text-align: center;
-            padding-top: 10px;
-        }
-        .save {
-            color: #16a34a;
-        }
-        .loss {
-            color: #dc2626;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杜岚哥 · 作品柜</title>
+<meta name="description" content="自己写的小工具和一点游戏，打开浏览器就能用。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#07070b;
+  --panel:rgba(255,255,255,.035);
+  --line:rgba(168,85,247,.22);
+  --line2:rgba(255,255,255,.08);
+  --txt:#d9d9e3;
+  --dim:#8b8b9e;
+  --purple:#a855f7;
+  --cyan:#22d3ee;
+  --amber:#f59e0b;
+  --green:#4ade80;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans SC",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:#07070b}
+body{
+  background:none;
+  color:var(--txt);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+/* 固定底图：紫青光晕 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 12% -8%, rgba(168,85,247,.20), transparent 62%),
+    radial-gradient(700px 420px at 92% 8%, rgba(34,211,238,.12), transparent 60%),
+    linear-gradient(180deg,#07070b 0%,#0a0a12 40%,#07070b 100%);
+}
+/* CRT 扫描线 */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.30) 2px 3px);
+  opacity:.35;mix-blend-mode:multiply;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 40px}
+svg.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em;flex:none;display:inline-block}
+
+/* ===== 顶部导航 ===== */
+nav{
+  position:sticky;top:0;z-index:60;
+  background:#08080e;
+  border-bottom:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+}
+nav .inner{max-width:1080px;margin:0 auto;padding:9px 22px;display:flex;align-items:center;gap:16px;overflow-x:auto}
+nav .brand{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--purple);white-space:nowrap}
+nav a{color:var(--dim);text-decoration:none;font-size:12.5px;white-space:nowrap;letter-spacing:.04em;padding:2px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+nav a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+nav .gh{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em}
+
+/* ===== 首屏 ===== */
+header.hero{padding:70px 0 30px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr 292px;gap:48px;align-items:start}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.badge{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  border:1px solid var(--line);border-radius:2px;padding:3px 9px;color:#c4b5fd;
+  background:rgba(168,85,247,.08);
+}
+.badge.cool{border-color:rgba(34,211,238,.32);color:#67e8f9;background:rgba(34,211,238,.07)}
+.badge.warn{border-color:rgba(245,158,11,.35);color:#fcd34d;background:rgba(245,158,11,.07)}
+h1.title{
+  font-family:"Noto Serif SC",serif;font-weight:900;
+  font-size:clamp(52px,11vw,110px);line-height:1;letter-spacing:.04em;color:#fff;
+  text-shadow:0 0 24px rgba(168,85,247,.55),0 0 66px rgba(168,85,247,.28),3px 3px 0 rgba(34,211,238,.20);
+}
+.en-sub{font-family:var(--mono);font-size:12px;letter-spacing:.42em;color:var(--cyan);margin-top:20px}
+.tagline{font-size:17px;color:#bdbdcc;margin-top:22px;max-width:660px}
+.tagline b{color:#fff;font-weight:700;box-shadow:inset 0 -8px 0 rgba(168,85,247,.35)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.hero-meta span b{color:#e5e5ef;font-weight:500}
+
+/* 状态面板 */
+.panel{border:1px solid var(--line2);border-radius:3px;background:rgba(255,255,255,.03);padding:14px 16px 10px}
+.panel-h{
+  display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:6px;
+  border-bottom:1px solid var(--line2);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--purple);
+}
+.panel-h .ic{color:var(--cyan)}
+.panel .row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:7px 0;font-family:var(--mono);font-size:11.5px;
+  border-bottom:1px dashed rgba(255,255,255,.07);
+}
+.panel .row:last-child{border-bottom:0}
+.panel .row span{color:var(--dim);letter-spacing:.1em}
+.panel .row b{color:#e5e5ef;font-weight:500;letter-spacing:.04em}
+.panel .row b.on{color:var(--green)}
+
+/* ===== 区块 ===== */
+section{padding:56px 0 6px;scroll-margin-top:62px}
+.sec-no{font-family:var(--mono);font-size:11px;color:var(--purple);letter-spacing:.3em;margin-bottom:10px}
+h2{font-family:"Noto Serif SC",serif;font-size:clamp(25px,3.4vw,36px);font-weight:900;color:#fff;letter-spacing:.02em;line-height:1.3}
+h2 .sub{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--dim);font-weight:400;margin-top:8px}
+
+/* 筛选 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.filters button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  padding:5px 13px;border:1px solid var(--line2);background:transparent;color:var(--dim);
+  border-radius:2px;cursor:pointer;transition:all .2s;
+}
+.filters button:hover{color:#fff;border-color:var(--line)}
+.filters button.on{background:rgba(168,85,247,.16);border-color:var(--purple);color:#e9d5ff}
+
+/* ===== 项目卡片 ===== */
+.grid{display:grid;gap:14px;margin-top:20px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{
+  background:var(--panel);border:1px solid var(--line2);border-radius:3px;
+  padding:18px 18px 16px;position:relative;display:flex;flex-direction:column;min-height:190px;
+  transition:border-color .25s,transform .25s,background .25s;
+  text-decoration:none;color:inherit;
+}
+.card:hover{border-color:var(--line);background:rgba(168,85,247,.06);transform:translateY(-2px)}
+.card .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--purple);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.card .k i{font-style:normal;color:var(--dim)}
+.card h3{font-size:16.5px;color:#fff;font-weight:700;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.card h3 .ic{color:var(--cyan);margin-top:3px}
+.card p{font-size:13.5px;line-height:1.75;color:#b6b6c6;margin:0}
+.card .go{
+  margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:7px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--cyan);
+}
+.card:hover .go{color:#fff}
+.card .go .ic{transition:transform .2s}
+.card:hover .go .ic{transform:translate(2px,-2px)}
+.card.empty{border-style:dashed;opacity:.55;cursor:default}
+.card.empty:hover{transform:none;border-color:var(--line2);background:var(--panel)}
+.card.empty .k, .card.empty h3 .ic{color:var(--dim)}
+
+/* ===== 说明 ===== */
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.about-grid .card{min-height:0}
+.about-grid h3{font-size:15.5px}
+
+/* ===== 链接 ===== */
+.links{margin-top:22px;border-top:1px solid var(--line2)}
+.link-row{
+  display:flex;align-items:center;gap:14px;
+  padding:15px 4px;border-bottom:1px solid var(--line2);
+  text-decoration:none;color:inherit;
+  transition:padding .2s,background .2s;
+}
+.link-row:hover{background:rgba(168,85,247,.06);padding-left:14px}
+.link-row .ic{color:var(--purple);width:17px;height:17px}
+.link-row .nm{font-size:14.5px;color:#fff;font-weight:500;flex:none}
+.link-row .ds{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+.link-row .arw{margin-left:auto;color:var(--dim);transition:transform .2s,color .2s}
+.link-row:hover .arw{color:var(--cyan);transform:translate(2px,-2px)}
+
+/* ===== 页脚 ===== */
+footer{border-top:1px solid var(--line2);margin-top:52px;padding:22px 0 44px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.foot span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#5f5f73}
+.foot span b{color:var(--dim);font-weight:400}
+
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .panel{max-width:420px}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .about-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .g3{grid-template-columns:1fr}
+  header.hero{padding:48px 0 20px}
+  .tagline{font-size:15.5px}
+  .card{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
 </head>
 <body>
-<div class="container">
-    <h1 class="title">峰谷电费对比计算器</h1>
-    <p class="subtitle">自动对比平价电价 / 峰谷电价，计算周期盈亏</p>
 
-    <!-- 统一平价电价单独整行 -->
-    <div class="input-group">
-        <label>统一平价电价(元/度)</label>
-        <input type="number" step="0.0001" id="priceNormal" value="0.5283">
+<nav>
+  <div class="inner">
+    <span class="brand">DU LANGE / 杜岚哥</span>
+    <a href="#projects">项目</a>
+    <a href="#about">关于</a>
+    <a href="#links">链接</a>
+    <a class="gh" href="https://github.com/g13231233" target="_blank" rel="noopener">
+      <svg class="ic" viewBox="0 0 16 16" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GITHUB
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+   <div class="hero-main">
+    <div class="badge-row">
+      <span class="badge">个人项目</span>
+      <span class="badge cool">工具为主</span>
+      <span class="badge warn">游戏随缘</span>
     </div>
-
-    <!-- 峰、谷电价并排一行 -->
-    <div class="row-wrap">
-        <div class="input-group">
-            <label>峰段电价(元/度)</label>
-            <input type="number" step="0.0001" id="pricePeak" value="0.5583">
-        </div>
-        <div class="input-group">
-            <label>谷段电价(元/度)</label>
-            <input type="number" step="0.0001" id="priceValley" value="0.3583">
-        </div>
+    <h1 class="title">作品柜</h1>
+    <div class="en-sub">TOOLS · GAMES · EXPERIMENTS</div>
+    <p class="tagline">电费、弹弓、各种<b>懒得手算的事</b>，都写成了打开网页就能用的工具。游戏是业余爱好，做好一个放一个。</p>
+    <div class="hero-meta">
+      <span>项目 <b id="metaCount">03</b></span>
+      <span>分类 <b>工具 / 游戏</b></span>
+      <span>更新 <b>2026.12</b></span>
+      <span>形态 <b>单文件网页</b></span>
     </div>
+   </div>
 
-    <!-- 去掉当日字样，支持单日/整月数据输入 -->
-    <div class="row-wrap">
-        <div class="input-group">
-            <label>峰用电量(度)</label>
-            <input type="number" step="0.01" id="peakNum" placeholder="峰总电量">
-        </div>
-        <div class="input-group">
-            <label>谷用电量(度)</label>
-            <input type="number" step="0.01" id="valleyNum" placeholder="谷总电量">
-        </div>
+   <aside class="panel" aria-label="站点状态">
+     <div class="panel-h">
+       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17V7M10 17V7M16 17V7M22 17V7"/></svg>
+       SYSTEM STATUS
+     </div>
+     <div class="row"><span>STATUS</span><b class="on">ONLINE</b></div>
+     <div class="row"><span>PROJECTS</span><b id="panelCount">03</b></div>
+     <div class="row"><span>STACK</span><b>HTML / CSS / JS</b></div>
+     <div class="row"><span>ACCOUNT</span><b>g13231233</b></div>
+     <div class="row"><span>UPDATED</span><b>2026.12.08</b></div>
+   </aside>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 项目 ===== -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-no">01 / PROJECTS</div>
+      <h2>项目列表<span class="sub">CLICK TO OPEN · 全部免费 · 无需注册</span></h2>
+      <div class="filters" id="tabs"></div>
+      <div class="grid g3" id="grid"></div>
+      <noscript><p style="margin-top:16px;color:#8b8b9e">请开启 JavaScript 才能看到项目列表。</p></noscript>
     </div>
+  </section>
 
-    <button class="calc-btn" onclick="calculateBill()">一键计算盈亏</button>
-
-    <div class="result-card" id="resultBox" style="display: none;">
-        <div class="result-item">
-            <span>不开峰谷总电费</span>
-            <span id="oldCost">0.00 元</span>
+  <!-- ===== 关于 ===== -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-no">02 / ABOUT</div>
+      <h2>做这些东西的原则<span class="sub">WHY IT IS BUILT THIS WAY</span></h2>
+      <div class="about-grid">
+        <div class="card">
+          <div class="k"><span>01 / 速度</span></div>
+          <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>打开就能用</h3>
+          <p>纯前端单文件，不加载后端、不弹注册，网速再差也能开。</p>
         </div>
-        <div class="result-item">
-            <span>开通峰谷总电费</span>
-            <span id="newCost">0.00 元</span>
+        <div class="card">
+          <div class="k"><span>02 / 隐私</span></div>
+          <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.2 3.1 7.7 7.5 9 4.4-1.3 7.5-4.8 7.5-9V6z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>数据留在本地</h3>
+          <p>输入只在你自己的浏览器里参与计算，不上传、不存库、不留记录。</p>
         </div>
-        <div class="divider"></div>
-        <div class="profit-text" id="profitText"></div>
-
+        <div class="card">
+          <div class="k"><span>03 / 更新</span></div>
+          <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.4"/><path d="M20 4.5V11h-6.5"/></svg>常用常改</h3>
+          <p>工具是按自己真实需求磨出来的，用着别扭就改，游戏有空才做。</p>
+        </div>
+      </div>
     </div>
-</div>
+  </section>
+
+  <!-- ===== 链接 ===== -->
+  <section id="links">
+    <div class="wrap">
+      <div class="sec-no">03 / LINKS</div>
+      <h2>找到我<span class="sub">SOURCE &amp; SUPPORT</span></h2>
+      <div class="links">
+        <a class="link-row" href="https://github.com/g13231233" target="_blank" rel="noopener">
+          <svg class="ic" viewBox="0 0 16 16" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="nm">GitHub</span>
+          <span class="ds">g13231233 · 源码与更新都在这里</span>
+          <svg class="ic arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="link-row" href="https://s41.ax1x.com/2026/07/31/pmhs7tK.jpg" target="_blank" rel="noopener">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.6 12 20 12 20z"/></svg>
+          <span class="nm">微信赞助</span>
+          <span class="ds">觉得好用，请我喝瓶水</span>
+          <svg class="ic arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="link-row" href="https://s41.ax1x.com/2026/07/31/pmhsHfO.jpg" target="_blank" rel="noopener">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8v8H8z"/></svg>
+          <span class="nm">支付宝赞助</span>
+          <span class="ds">扫码支持后续更新</span>
+          <svg class="ic arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 杜岚哥 · <b>个人项目 · 工具与游戏</b></span>
+    <span>BUILT WITH HTML / CSS / JS · NO FRAMEWORK</span>
+  </div>
+</footer>
 
 <script>
-function calculateBill() {
-    // 获取所有输入数值
-    const priceNormal = parseFloat(document.getElementById('priceNormal').value);
-    const pricePeak = parseFloat(document.getElementById('pricePeak').value);
-    const priceValley = parseFloat(document.getElementById('priceValley').value);
-    const peakNum = parseFloat(document.getElementById('peakNum').value);
-    const valleyNum = parseFloat(document.getElementById('valleyNum').value);
+/* =========================================================
+   项目清单：复制一段 { ... } 改字段就能加新项目
+   title  项目名            desc    一句话介绍
+   href   地址（同目录写文件名，外部站写完整 https 链接）
+   tag    分类（工具 / 游戏）  ext   true 表示外部站点，新窗口打开
+   icon   图标：bolt | target | layers | gamepad | sparkle
+   顺序就是列表显示顺序
+   ========================================================= */
+const CATEGORIES = ['全部', '工具', '游戏'];
 
-    // 基础校验
-    if (isNaN(peakNum) || isNaN(valleyNum) || peakNum <= 0 || valleyNum <= 0) {
-        alert("请填写有效的峰、谷用电量");
-        return;
-    }
+const WORKS = [
+  {
+    title: '峰谷电费对比计算器',
+    desc: '输入峰、谷用电量，一次算清开不开峰谷电价，这个月到底是省还是亏。',
+    href: 'fgd.html',
+    tag: '工具',
+    icon: 'bolt'
+  },
+  {
+    title: '弹弓锥度配珠计算器',
+    desc: '按锥度、皮筋厚度和拉距估算初速，推荐钢珠、泥丸规格与绑长。',
+    href: 'mnq.html',
+    tag: '工具',
+    icon: 'target'
+  },
+  {
+    title: '弹弓配置模拟器',
+    desc: '在线调整整套弹弓配置，改完直接看参数结果，独立的站点。',
+    href: 'https://g13231233.github.io/durango/',
+    tag: '工具',
+    ext: true,
+    icon: 'layers'
+  }
+];
 
-    const totalDegree = peakNum + valleyNum;
-    const costNormal = totalDegree * priceNormal;
-    const costPeakValley = peakNum * pricePeak + valleyNum * priceValley;
-    const difference = costNormal - costPeakValley;
+const ICONS = {
+  bolt: '<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12h3.2M19 12h3.2"/>',
+  layers: '<path d="M12 3 3.5 7.5 12 12l8.5-4.5z"/><path d="m3.5 12.2 8.5 4.5 8.5-4.5"/><path d="m3.5 16.6 8.5 4.5 8.5-4.5"/>',
+  gamepad: '<rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r="1.1"/><circle cx="18.3" cy="13.3" r="1.1"/>',
+  sparkle: '<path d="M12 3.2l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 10.7l5.6-1.9z"/>',
+  arrow: '<path d="M7 17 17 7M8 7h9v9"/>'
+};
 
-    // 渲染结果
-    document.getElementById('resultBox').style.display = 'block';
-    document.getElementById('oldCost').innerText = costNormal.toFixed(2) + ' 元';
-    document.getElementById('newCost').innerText = costPeakValley.toFixed(2) + ' 元';
-
-    const profitDom = document.getElementById('profitText');
-    if (difference >= 0) {
-        profitDom.className = 'profit-text save';
-        profitDom.innerText = `✅ 合计节省：${difference.toFixed(2)} 元`;
-    } else {
-        profitDom.className = 'profit-text loss';
-        profitDom.innerText = `❌ 合计亏损：${Math.abs(difference).toFixed(2)} 元`;
-    }
+function ic(name){
+  return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.sparkle) + '</svg>';
 }
+
+const grid = document.getElementById('grid');
+const tabs = document.getElementById('tabs');
+let currentTag = '全部';
+
+function cardHTML(w, i){
+  const link = w.ext ? ' target="_blank" rel="noopener"' : '';
+  return '<a class="card" href="' + w.href + '"' + link + '>' +
+      '<div class="k"><span>' + w.tag.toUpperCase() + ' · ' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<i>' + (w.ext ? 'EXTERNAL' : 'LOCAL') + '</i></div>' +
+      '<h3>' + ic(w.icon) + '<span>' + w.title + '</span></h3>' +
+      '<p>' + w.desc + '</p>' +
+      '<span class="go">' + (w.ext ? '前往站点' : '打开项目') + ic('arrow') + '</span>' +
+    '</a>';
+}
+
+function emptyHTML(tag){
+  return '<div class="card empty">' +
+      '<div class="k"><span>' + tag.toUpperCase() + ' · --</span><i>WIP</i></div>' +
+      '<h3>' + ic(tag === '游戏' ? 'gamepad' : 'sparkle') + '<span>这边还空着</span></h3>' +
+      '<p>' + tag + '还在做，做好一个就放上来。</p>' +
+      '<span class="go">筹备中</span>' +
+    '</div>';
+}
+
+function render(){
+  const list = currentTag === '全部' ? WORKS : WORKS.filter(w => w.tag === currentTag);
+  grid.innerHTML = list.length ? list.map(cardHTML).join('') : emptyHTML(currentTag);
+}
+
+function renderTabs(){
+  tabs.innerHTML = CATEGORIES.map(t =>
+    '<button type="button" data-tag="' + t + '" class="' + (t === currentTag ? 'on' : '') + '">' + t + '</button>'
+  ).join('');
+  tabs.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentTag = btn.dataset.tag;
+      tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+      render();
+    });
+  });
+}
+
+document.getElementById('metaCount').textContent = String(WORKS.length).padStart(2, '0');
+document.getElementById('panelCount').textContent = String(WORKS.length).padStart(2, '0');
+renderTabs();
+render();
 </script>
-    <a href="https://s41.ax1x.com/2026/07/31/pmhs7tK.jpg" style="color: blue;">微信赞助</a>
-    <a href="https://s41.ax1x.com/2026/07/31/pmhsHfO.jpg" style="color: blue;">支付宝赞助</a>
-    <a href="https://g13231233.github.io/durango/" style="color: blue;">弹弓配置模拟器</a>
 </body>
 </html>
