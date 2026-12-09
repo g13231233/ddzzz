@@ -1931,40 +1931,71 @@ function openTrade(code, mode){
 function stkBuy(code, q){
   var st = STOCK_MAP[code];
   if(!st || q <= 0) return;
+  if(buying){ return; }
   var p = px(code);
   var cost = Math.round(p * q * (1 + stkFee()));
   if(S.cash < cost){ toast('还差 ' + fmtS(cost - S.cash)); SND.lose(); return; }
-  addCash(-cost);
-  S.stocks = S.stocks || {};
-  var h = S.stocks[code] || {sh: 0, cost: 0};
-  h.sh += q; h.cost += cost;
-  S.stocks[code] = h;
-  S.stats.stockTrades = stn('stockTrades') + 1;
-  SND.buy(); save(); refreshHud();
-  lastSync = 0; requestSync();
-  renderStock(); openTrade(code, 'buy');
-  checkAch();
-  toast('买入 ' + q + ' 股 ' + st.name);
+  buying = true;
+  pushCash()
+    .then(function(){
+      return sb('rpc/stock_buy', {method:'POST', body:{
+        p_account: S.account, p_code: code, p_q: q
+      }});
+    })
+    .then(function(res){
+      buying = false;
+      if(!res || res.cash === undefined) throw new Error('bad_result');
+      S.cash = Math.max(0, Number(res.cash) || 0);
+      S.stocks = S.stocks || {};
+      S.stocks[code] = {sh: Number(res.sh) || 0, cost: Number(res.hold) || 0};
+      S.stats.stockTrades = stn('stockTrades') + 1;
+      SND.buy(); save(); refreshHud();
+      lastSync = 0; requestSync();
+      renderStock(); openTrade(code, 'buy');
+      checkAch();
+      toast('买入 ' + q + ' 股 ' + st.name);
+    })
+    .catch(function(e){
+      buying = false;
+      SND.lose();
+      toast(String(e && e.message) === 'sb404' ? '服务端结算还没开 · 先跑 SQL' : '没买成，钱没动');
+    });
 }
 
 function stkSell(code, q){
   var st = STOCK_MAP[code];
   var h = stkHold(code);
   if(!st || !h || q <= 0) return;
+  if(buying){ return; }
   q = Math.min(q, h.sh);
-  var p = px(code);
-  var gain = Math.round(p * q * (1 - stkFee()));
-  var costPart = Math.round(h.cost * q / h.sh);
-  S.stats.stockTrades = stn('stockTrades') + 1;
-  S.stats.bestGain = Math.max(stn('bestGain'), gain - costPart);
-  addCash(gain);
-  h.sh -= q; h.cost -= costPart;
-  if(h.sh <= 0) delete S.stocks[code];
-  SND.buy(); save(); refreshHud();
-  lastSync = 0; requestSync();
-  renderStock(); openTrade(code, 'sell');
-  checkAch();
-  toast('卖出 ' + q + ' 股 · ' + (gain - costPart >= 0 ? '赚了 ' : '亏了 ') + fmtS(Math.abs(gain - costPart)));
+  buying = true;
+  pushCash()
+    .then(function(){
+      return sb('rpc/stock_sell', {method:'POST', body:{
+        p_account: S.account, p_code: code, p_q: q
+      }});
+    })
+    .then(function(res){
+      buying = false;
+      if(!res || res.cash === undefined) throw new Error('bad_result');
+      S.cash = Math.max(0, Number(res.cash) || 0);
+      var left = Number(res.sh) || 0;
+      if(left > 0) S.stocks[code] = {sh: left, cost: Number(res.hold) || 0};
+      else delete S.stocks[code];
+      var net = Number(res.gain) || 0;
+      S.stats.stockTrades = stn('stockTrades') + 1;
+      S.stats.bestGain = Math.max(stn('bestGain'), net);
+      SND.buy(); save(); refreshHud();
+      lastSync = 0; requestSync();
+      renderStock(); openTrade(code, 'sell');
+      checkAch();
+      toast('卖出 ' + q + ' 股 · ' + (net >= 0 ? '赚了 ' : '亏了 ') + fmtS(Math.abs(net)));
+    })
+    .catch(function(e){
+      buying = false;
+      SND.lose();
+      toast(String(e && e.message) === 'sb404' ? '服务端结算还没开 · 先跑 SQL' : '没卖成，持仓没动');
+    });
 }
 
 
@@ -2558,17 +2589,33 @@ function buyAsset(kind, lv){
     if(arr.indexOf(lv) >= 0){ toast('这个已经有了'); return; }
   }
   if(S.cash < it.price){ toast('还差 ' + fmtS(it.price - S.cash)); SND.lose(); return; }
+  if(buying) return;
 
-  addCash(-it.price);
-  if(kind === 'guard') S.guard = lv;
-  else (kind === 'house' ? S.house : S.car).push(lv);
-
-  SND.buy();
-  save(); refreshHud();
-  lastSync = 0; requestSync();
-  renderAssets();
-  checkAch();
-  toast('买下：' + it.name + (kind === 'guard' ? ' · 防守 ' + it.rate + '%' : ''));
+  buying = true;
+  pushCash()
+    .then(function(){
+      return sb('rpc/buy_asset', {method:'POST', body:{
+        p_account: S.account, p_kind: kind, p_lv: lv
+      }});
+    })
+    .then(function(res){
+      buying = false;
+      if(!res || res.cash === undefined) throw new Error('bad_result');
+      S.cash  = Math.max(0, Number(res.cash) || 0);
+      S.house = maskToArr(Number(res.house_mask) || 0);
+      S.car   = maskToArr(Number(res.car_mask) || 0);
+      S.guard = Number(res.guard_lv) || 0;
+      SND.buy(); save(); refreshHud();
+      lastSync = 0; requestSync();
+      renderAssets();
+      checkAch();
+      toast('买下：' + it.name + (kind === 'guard' ? ' · 防守 ' + it.rate + '%' : ''));
+    })
+    .catch(function(e){
+      buying = false;
+      SND.lose();
+      toast(String(e && e.message) === 'sb404' ? '服务端还没开 · 先跑 SQL' : '没买成，钱没动');
+    });
 }
 
 /* ---------- 借钱 ---------- */
@@ -2632,8 +2679,12 @@ function doBorrow(t){
     else msg = '人不在';
 
     if(ok){
-      addCash(got);
       S.stats.borrowed = stn('borrowed') + 1;
+      sb('rpc/borrow_credit', {method:'POST', body:{p_account: S.account, p_amount: got}})
+        .then(function(r){
+          if(r && r.cash !== undefined){ S.cash = Math.max(0, Number(r.cash) || 0); refreshHud(); save(); }
+        })
+        .catch(function(){ toast('借款入账没成功，稍后找补'); });
       sb('borrow_logs', {method:'POST', prefer:'return=minimal',
         body:{ target_account: t.account, by_nickname: S.nickname, amount: got }}).catch(function(){});
       save(); refreshHud();
@@ -2677,6 +2728,21 @@ function checkBorrowed(){
 /* ========================================================
    售票台
    ======================================================== */
+function loadTicketCfg(){
+  return sb('ticket_cfg?select=id,price,max_mult,odds&order=sort').then(function(rows){
+    if(!rows || !rows.length) return;
+    rows.forEach(function(r){
+      var t = null;
+      for(var i=0;i<TICKETS.length;i++){ if(TICKETS[i].id === r.id){ t = TICKETS[i]; break; } }
+      if(!t) return;
+      if(r.price != null) t.price = Number(r.price);
+      if(r.max_mult != null) t.maxMult = Number(r.max_mult);
+      if(Array.isArray(r.odds)) t.odds = r.odds;
+    });
+    if(view === 'machine') renderTickets();
+  }).catch(function(){});
+}
+
 function renderTickets(){
   var box = $('tks');
   box.innerHTML = TICKETS.map(function(t){
@@ -2705,19 +2771,55 @@ function renderTickets(){
   });
 }
 
+var buying = false;
+
+/* 本地现金先推一遍，避免服务端账本和本地差一截 */
+function pushCash(){
+  if(!S || !S.account) return Promise.resolve();
+  return sb('players?account=eq.' + encodeURIComponent(S.account), {
+    method:'PATCH', prefer:'return=minimal',
+    body:{ cash: Math.max(0, Math.round(S.cash)) }
+  }).catch(function(){});
+}
+
+/* 抽奖唯一入口：结果、金额、池子全由服务端算 */
+function scratchRpc(t, n, isFree){
+  if(!S || !S.account) return Promise.reject(new Error('no_account'));
+  return sb('rpc/scratch_buy', {method:'POST', body:{
+    p_account: S.account,
+    p_ticket: t.id,
+    p_count: n,
+    p_free: !!isFree
+  }}).then(function(res){
+    if(!res || typeof res !== 'object' || res.cash === undefined) throw new Error('bad_result');
+    return res;
+  });
+}
+
 function buyTicket(t){
   if(!t) return;
+  if(buying) return;
   var isFree = (t.id === 't1' && S.free > 0);
   if(!isFree && S.cash < t.price){
     toast('钞票不够，去打工吧');
     SND.lose();
     return;
   }
+  buying = true;
   SND.buy();
-  if(isFree){ S.free--; refreshHud(); }
-  else { addCash(-t.price); poolAdd(t.price); }
-  var prize = drawPrize(t);
-  openScratch(t, prize);
+  pushCash()
+    .then(function(){ return scratchRpc(t, 1, isFree); })
+    .then(function(res){
+      buying = false;
+      S.cash = Math.max(0, Number(res.cash) || 0);
+      if(res.free !== undefined && res.free !== null) S.free = Number(res.free);
+      refreshHud(); save(); lastSync = 0; requestSync();
+      openScratch(t, res);
+    })
+    .catch(function(e){
+      buying = false;
+      toast(String(e && e.message) === 'sb404' ? '服务端抽奖还没开 · 先跑 SQL' : '云端没响应，这张没扣钱');
+    });
 }
 
 /* ---------- 连刮 ---------- */
@@ -2758,40 +2860,36 @@ function openBulk(){
 
 function bulkScratch(t, n){
   n = Math.max(1, Math.min(n, maxAfford(t)));
-  var cost = n * t.price;
-  if(S.cash < cost){ toast('钞票不够'); SND.lose(); return; }
+  if(!n){ toast('钞票不够'); SND.lose(); return; }
+  if(buying) return;
+  buying = true;
+  pushCash()
+    .then(function(){ return scratchRpc(t, n, false); })
+    .then(function(res){
+      buying = false;
+      var cost  = Number(res.cost) || 0;
+      var total = Number(res.win)  || 0;
+      var won   = Number(res.won)  || 0;
+      var best  = Number(res.best) || 0;
+      var pool  = Number(res.pool) || 0;
+      var jack  = !!res.jackpot;
 
-  S.cash -= cost;
-  poolAdd(t.price * n);
+      S.cash = Math.max(0, Number(res.cash) || 0);
+      S.stats.totalScratched += n;
+      S.stats.totalWon += won;
+      if(best > S.stats.biggestWin) S.stats.biggestWin = best;
+      if(jack) S.stats.jackpots = stn('jackpots') + 1;
+      refreshHud(); save(); lastSync = 0; requestSync();
 
-  var total = 0, won = 0, maxP = 0;
-  for(var i = 0; i < n; i++){
-    var p = drawPrize(t);
-    total += p;
-    if(p > 0){ won++; if(p > maxP) maxP = p; }
-  }
-  S.cash += total;
-  S.stats.totalScratched += n;
-  S.stats.totalWon += won;
-  if(maxP > S.stats.biggestWin) S.stats.biggestWin = maxP;
-  refreshHud();
-  save();
-  requestSync();
-
-  if(total > 0 && total >= cost) SND.midWin(); else if(total > 0) SND.smallWin(); else SND.lose();
-  var hitJack = maxP > 0 && Math.round(maxP / t.price) >= t.maxMult;
-  if(hitJack){ S.stats.jackpots = stn('jackpots') + 1; save(); checkAch(); }
-  if(hitJack){
-    poolClaim().then(function(extra){
-      extra = extra || 0;
-      if(extra > 0){ addCash(extra); refreshHud(); save(); lastSync = 0; requestSync(); }
-      recordWin(maxP + extra, t.name);
-      showBulkBill(t, n, cost, total, won, maxP, extra);
+      if(total > 0 && total >= cost) SND.midWin(); else if(total > 0) SND.smallWin(); else SND.lose();
+      if(best > 0) recordWin(total, t.name);
+      showBulkBill(t, n, cost, total - pool, won, best, pool);
+      checkAch();
+    })
+    .catch(function(e){
+      buying = false;
+      toast(String(e && e.message) === 'sb404' ? '服务端抽奖还没开 · 先跑 SQL' : '云端没响应，钱没动');
     });
-  }else{
-    recordWin(maxP, t.name);
-    showBulkBill(t, n, cost, total, won, maxP, 0);
-  }
 }
 
 function showBulkBill(t, n, cost, total, won, maxP, extra){
@@ -2852,8 +2950,12 @@ function drawPrize(t){
 var cv = null, cx = null, dpr = 1, scratching = false, lastPt = null, lastMoveT = 0;
 var moveCount = 0, revealed = false;
 
-function openScratch(t, prize){
-  activeTicket = {t:t, prize:prize};
+function openScratch(t, res){
+  res = res || {};
+  var prize = Number(res.win) || 0;
+  var face  = Number(res.best) || 0;
+  var pool  = Number(res.pool) || 0;
+  activeTicket = {t:t, prize:prize, res:res};
   revealed = false;
   $('spTitle').innerHTML = t.name + '<span>¥' + t.price + '</span>';
   $('tcName').textContent = t.name;
@@ -2863,13 +2965,15 @@ function openScratch(t, prize){
   var uAmt = $('uAmt'), uLbl = $('uLbl'), uMult = $('uMult');
   uAmt.classList.remove('pop');
   if(prize > 0){
-    uLbl.textContent = '本张奖金';
+    uLbl.textContent = pool > 0 ? '本张入账（含奖池）' : '本张奖金';
     uAmt.textContent = fmt(prize);
     uAmt.className = 'amt win';
     var pl = fmt(prize).length;
     uAmt.style.fontSize = pl <= 7 ? '' : (pl <= 10 ? '34px' : (pl <= 13 ? '26px' : '21px'));
-    var m = Math.round(prize / t.price);
-    uMult.textContent = m + ' 倍 · ¥' + t.price + ' 变 ' + fmt(prize);
+    var m = face > 0 ? Math.round(face / t.price) : 0;
+    uMult.textContent = pool > 0
+      ? ('头奖 ' + fmt(face) + ' + 奖池 ' + fmt(pool))
+      : (m + ' 倍 · ¥' + t.price + ' 变 ' + fmt(prize));
   }else{
     uLbl.textContent = '本张结果';
     uAmt.textContent = '谢谢惠顾';
@@ -3008,23 +3112,26 @@ function reveal(){
 }
 
 function playResult(){
-  var t = activeTicket.t, prize0 = activeTicket.prize;
-  var prize = prize0 > 0 ? Math.round(prize0 * ttlWin()) : 0;
-  S.stats.totalScratched++;
-  if(prize > 0){
-    S.stats.totalWon++;
-    if(prize > S.stats.biggestWin) S.stats.biggestWin = prize;
-    addCash(prize);
-  }
+  var t = activeTicket.t, res = activeTicket.res || {};
+  var prize = Number(res.win) || 0;
+  var face  = Number(res.best) || 0;
+  var pool  = Number(res.pool) || 0;
+  var isJackpot = !!res.jackpot;
 
-  var mult = prize0 > 0 ? Math.round(prize0 / t.price) : 0;
-  var isJackpot = prize > 0 && mult >= t.maxMult;
-  var isBig = prize > 0 && mult >= t.maxMult / 100;
+  S.stats.totalScratched++;
+  if(face > 0){
+    S.stats.totalWon++;
+    if(face > S.stats.biggestWin) S.stats.biggestWin = face;
+  }
+  if(isJackpot) S.stats.jackpots = stn('jackpots') + 1;
+
+  var mult = face > 0 ? Math.round(face / t.price) : 0;
+  var isBig = face > 0 && mult >= t.maxMult / 100;
 
   $('uAmt').classList.add('pop');
 
-  // 单张大奖写进公告（头奖走奖池那条路，金额含池子）
-  if(prize > 0 && mult < t.maxMult) recordWin(prize, t.name);
+  // 单张中奖写进公告（头奖下面单独写一条）
+  if(prize > 0 && !isJackpot) recordWin(prize, t.name);
 
   if(!prize){
     SND.lose();
@@ -3034,7 +3141,9 @@ function playResult(){
     $('spTip').textContent = '没中，下一张说不定就是它';
   }else if(isJackpot){
     SND.bigWin();
-    claimJackpotThen(prize, t);
+    recordWin(prize, t.name);
+    $('spTip').textContent = '头奖 ' + fmt(face) + ' + 奖池 ' + fmt(pool);
+    bigWinShow(prize, true);
   }else if(isBig){
     SND.bigWin();
     bigWinShow(prize, false);
@@ -3047,10 +3156,10 @@ function playResult(){
     flyParticles(6);
     $('spTip').textContent = '中了 ' + fmt(prize);
   }
-  if(isJackpot) S.stats.jackpots = stn('jackpots') + 1;
   save();
   requestSync();
   checkAch();
+  loadTicketCfg();
 }
 
 function claimJackpotThen(prize, t){
@@ -3261,13 +3370,42 @@ function workTick(){
 }
 
 var lastMachineRender = 0;
+var workPending = false;
+
+/* 打工结算唯一入口：干了多久、给多少钱，服务端按时间算 */
+function workRpc(){
+  if(!S || !S.account) return Promise.reject(new Error('no_account'));
+  return sb('rpc/work_tick', {method:'POST', body:{
+    p_account: S.account,
+    p_mastery: (S && S.mastery) ? S.mastery : {}
+  }});
+}
+
+function applyWork(res){
+  if(!res) return;
+  S.cash = Math.max(0, Number(res.cash) || 0);
+  if(res.mastery && typeof res.mastery === 'object') S.mastery = res.mastery;
+  refreshHud();
+  if(view === 'machine' && now() - lastMachineRender > 1500){
+    lastMachineRender = now();
+    renderTickets();
+  }
+}
+
 function completeJob(job){
   S.stats.workTimes = stn('workTimes') + 1;
-  S.cash += jobPay(job);
-  bumpMastery(job.id);
   SND.jobDone(job);
   addExp(job.exp, false);
-  refreshHud();
+  if(workPending) return;
+  workPending = true;
+  workRpc().then(function(res){
+    workPending = false;
+    applyWork(res);
+    checkAch();
+  }).catch(function(e){
+    workPending = false;
+    if(String(e && e.message) === 'sb404') toast('服务端结算还没开 · 先跑 SQL');
+  });
   // 售票台开着的时候，钱变了要重算哪些票买得起
   if(view === 'machine' && now() - lastMachineRender > 1500){
     lastMachineRender = now();
@@ -3295,37 +3433,42 @@ function settleOffline(isBoot){
   var times = Math.floor(capped / job.sec);
   if(times <= 0) return false;
 
-  var gainExp = times * job.exp;
-  var gainCash = 0;
-  for(var mi = 0; mi < times; mi++){ gainCash += jobPay(job); bumpMastery(job.id); }
-  pendingOfflineSec = capped;      // 让服务端知道这段时间是在挂机
-  var lvFrom = S.level, expFrom = S.exp;
+  pendingOfflineSec = capped;
+  var lvFrom = S.level;
+  var showFor = job, showCap = capS, showSec = sec;
 
-  S.cash += gainCash;
-  var unlocked = addExp(gainExp, true);
+  workRpc().then(function(res){
+    if(!res || !res.times) return;
+    var gainCash = Number(res.gain) || 0;
+    var doneTimes = Number(res.times) || 0;
+    var gainExp = doneTimes * showFor.exp;
 
-  S.lastSeenAt = now();
-  S.workAcc = 0;
-  save();
-  refreshHud();
+    applyWork(res);
+    var unlocked = addExp(gainExp, true);
 
-  var lvTo = S.level;
-  var rows = '';
-  rows += line('离线时长', fmtDur(capped) + (sec > capS ? '（已满 ' + offCapHours() + ' 小时）' : ''));
-  rows += line('完成次数', times + ' 次');
-  rows += line('获得钞票', fmt(gainCash), true);
-  rows += line('获得经验', '+' + gainExp.toLocaleString('en-US'), true);
-  if(lvTo > lvFrom) rows += line('等级变化', 'Lv.' + lvFrom + ' → Lv.' + lvTo, true);
-  if(unlocked.length) rows += line('解锁岗位', unlocked.map(function(j){return j.name}).join('、'), true);
+    S.lastSeenAt = now();
+    S.workAcc = 0;
+    save();
+    refreshHud();
 
-  showModal(
-    '<h3>你不在的这 ' + fmtDur(capped) + '</h3>' +
-    '<div class="msub">工作岗位：' + job.name + (sec > capS ? ' · 已挂满 ' + offCapHours() + ' 小时' : '') + '</div>' +
-    rows +
-    (sec > capS ? '<div class="cap">挂机已达 ' + offCapHours() + ' 小时上限，再多的时间也不算啦</div>' : ''),
-    '收下这笔钱'
-  );
-  setTimeout(function(){ SND.smallWin(); }, 200);
+    var lvTo = S.level;
+    var rows = '';
+    rows += line('离线时长', fmtDur(capped) + (showSec > showCap ? '（已满 ' + offCapHours() + ' 小时）' : ''));
+    rows += line('完成次数', doneTimes + ' 次');
+    rows += line('获得钞票', fmt(gainCash), true);
+    rows += line('获得经验', '+' + gainExp.toLocaleString('en-US'), true);
+    if(lvTo > lvFrom) rows += line('等级变化', 'Lv.' + lvFrom + ' → Lv.' + lvTo, true);
+    if(unlocked.length) rows += line('解锁岗位', unlocked.map(function(j){return j.name}).join('、'), true);
+
+    showModal(
+      '<h3>你不在的这 ' + fmtDur(capped) + '</h3>' +
+      '<div class="msub">工作岗位：' + showFor.name + (showSec > showCap ? ' · 已挂满 ' + offCapHours() + ' 小时' : '') + '</div>' +
+      rows +
+      (showSec > showCap ? '<div class="cap">挂机已达 ' + offCapHours() + ' 小时上限，再多的时间也不算啦</div>' : ''),
+      '收下这笔钱'
+    );
+    setTimeout(function(){ SND.smallWin(); }, 200);
+  }).catch(function(){});
   return true;
 }
 
