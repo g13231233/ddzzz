@@ -3405,7 +3405,7 @@ function loadJackpot(){
 
 function poolAdd(priceYuan){
   if(!JACK.ok) return;
-  var cents = Math.round(priceYuan * 50);  // 票面价 ×50%，单位：分
+  var cents = Math.round(priceYuan * 10);  // 票面价 ×10%，单位：分
   if(cents <= 0) return;
   sb('rpc/pool_add', {method:'POST', body:{n: cents}}).then(function(v){
     if(v !== null && v !== undefined && !isNaN(Number(v))){
