@@ -86,7 +86,7 @@ body{
 .hud-lv .xp{font-size:10px;color:var(--dim2);margin-top:3px;font-variant-numeric:tabular-nums}
 
 #views{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
-.view{display:none;padding:16px 18px calc(96px + env(safe-area-inset-bottom));animation:vin .26s ease}
+.view{display:none;padding:22px 18px calc(96px + env(safe-area-inset-bottom));animation:vin .26s ease}
 .view.on{display:block}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .vt{font-size:19px;font-weight:800;margin:4px 0 4px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
@@ -1055,6 +1055,10 @@ body::after{
 .stk-m .qinfo{font-family:var(--mono);font-size:10.5px;color:var(--dim2);text-align:center;margin:10px 0 2px;letter-spacing:.04em;line-height:1.7}
 .stk-m .qinfo b{color:#fcd34d;font-weight:700}
 .stk-m .qinfo b.dn{color:#f87171}
+.stk-m .seg{display:flex;border:1px solid var(--line2);margin:2px 0 13px}
+.stk-m .seg button{flex:1;height:34px;background:transparent;border:0;border-right:1px solid var(--line2);color:var(--dim2);font-family:var(--mono);font-size:10px;letter-spacing:.16em;cursor:pointer;line-height:1}
+.stk-m .seg button:last-child{border-right:0}
+.stk-m .seg button.on{background:rgba(168,85,247,.15);color:#e9d5ff;box-shadow:inset 0 -2px 0 #a855f7}
 .stk-m .sacts{display:flex;gap:8px;margin-top:14px}
 .stk-m .sacts .btn{flex:1;margin-top:0}
 
@@ -1428,8 +1432,6 @@ body::after{
   <div id="views">
     <!-- 售票台 -->
     <section class="view on" id="v-machine">
-      <div class="vt"><svg class="oi"><use href="#i-gift"/></svg>01 / 售票台</div>
-      <div class="vs">选一张，刮开它，看看今天的运气</div>
       <div class="jp" id="jpBar" style="display:none">
         <div class="jp-k"><svg class="oi"><use href="#i-trophy"/></svg>JACKPOT · 全服头奖池</div>
         <div class="jp-v" id="jpAmt">¥5,000</div>
@@ -1440,8 +1442,6 @@ body::after{
 
     <!-- 打工 -->
     <section class="view" id="v-work">
-      <div class="vt"><svg class="oi"><use href="#i-briefcase"/></svg>02 / 打工</div>
-      <div class="vs">钞票的唯一来路，点一次干一次</div>
       <div class="curjob">
         <div class="row1">
           <div class="cic" id="curIco"><svg class="oi"><use href="#i-stack"/></svg></div>
@@ -1465,21 +1465,15 @@ body::after{
 
     <!-- 资产 -->
     <section class="view" id="v-stock">
-      <div class="vt"><svg class="oi"><use href="#i-graph"/></svg>03 / 股票</div>
-      <div class="vs">钱自己去上班，5 分钟一个报价</div>
       <div id="stkBody"></div>
     </section>
 
     <section class="view" id="v-assets">
-      <div class="vt"><svg class="oi"><use href="#i-package"/></svg>04 / 资产</div>
-      <div class="vs">钱攒够了，就换成留得住的东西</div>
       <div id="asetBody"></div>
     </section>
 
     <!-- 排行 -->
     <section class="view" id="v-rank">
-      <div class="vt"><svg class="oi"><use href="#i-trophy"/></svg>05 / 排行榜</div>
-      <div class="vs">等级、钞票、身家，三条榜</div>
       <div class="rktabs">
         <div class="rktab on" data-type="level"><svg class="oi"><use href="#i-graph"/></svg>等级榜</div>
         <div class="rktab" data-type="cash"><svg class="oi"><use href="#i-credit-card"/></svg>钞票榜</div>
@@ -1494,8 +1488,6 @@ body::after{
 
     <!-- 设置 -->
     <section class="view" id="v-set">
-      <div class="vt"><svg class="oi"><use href="#i-gear"/></svg>06 / 设置</div>
-      <div class="vs">账号、数据、偏好</div>
 
       <div class="setpanel">
         <div class="set-h"><svg class="oi"><use href="#i-hubot"/></svg><span>ACCOUNT</span></div>
@@ -1520,7 +1512,7 @@ body::after{
       </div>
 
       <button class="btn-logout" id="btnLogout"><svg class="oi"><use href="#i-circle-slash"/></svg>退出登录</button>
-      <div class="set-foot">刮刮暴富 v3.0 · 打工赚钱，刮票做梦</div>
+      <div class="set-foot">刮刮暴富 v3.5 · 打工赚钱，刮票做梦</div>
     </section>
 
     <!-- 刮票 -->
@@ -1775,12 +1767,13 @@ function renderStock(){
   });
 }
 
-var stkCode = '', stkQ = 1;
+var stkCode = '', stkQ = 1, stkMode = 'buy';
 
-function openTrade(code){
+function openTrade(code, mode){
   var st = STOCK_MAP[code];
   if(!st || !S) return;
   stkCode = code; stkQ = 1;
+  stkMode = (mode === 'sell') ? 'sell' : 'buy';
   var p = px(code), h = stkHold(code);
   var host = $('modalHost');
   host.innerHTML = '<div class="mask"><div class="modal stk-m">' +
@@ -1788,6 +1781,10 @@ function openTrade(code){
       '<h3>' + st.name + '</h3>' +
       '<div class="msub">' + fmt(p) + ' / 股 · ' +
         (h ? ('持有 ' + h.sh + ' 股 · 成本 ' + fmt(h.cost)) : '还没买过') + '</div>' +
+      '<div class="seg">' +
+        '<button data-m="buy">买 入</button>' +
+        '<button data-m="sell">卖 出</button>' +
+      '</div>' +
       '<div class="qt">' +
         '<button id="qMinus">−</button>' +
         '<input id="qNum" value="1" inputmode="numeric">' +
@@ -1796,8 +1793,7 @@ function openTrade(code){
       '</div>' +
       '<div class="qinfo" id="qInfo"></div>' +
       '<div class="sacts">' +
-        '<button class="btn btn-gold" id="btnStkBuy">买入</button>' +
-        '<button class="btn btn-line" id="btnStkSell">卖出</button>' +
+        '<button class="btn btn-gold" id="btnGo">买入</button>' +
       '</div>' +
       '<button class="btn btn-line" id="btnStkClose" style="margin-top:8px">关 闭</button>' +
     '</div></div>';
@@ -1805,41 +1801,74 @@ function openTrade(code){
   var maxBuy = Math.floor(S.cash / (p * (1 + STOCK_FEE)));
   var maxSell = h ? h.sh : 0;
 
-  function info(){
-    var q = stkQ, pay = Math.round(p * q * (1 + STOCK_FEE)), get = Math.round(p * q * (1 - STOCK_FEE));
-    $('qInfo').innerHTML = '买入需付 <b>' + fmt(pay) + '</b> · 可买 ' + maxBuy + ' 股<br>' +
-      '卖出可得 <b>' + fmt(get) + '</b> · 持有 ' + maxSell + ' 股';
+  function cap(){ return stkMode === 'buy' ? maxBuy : maxSell; }
+
+  function paint(){
+    var on = host.querySelectorAll('.seg button');
+    for(var i = 0; i < on.length; i++){
+      on[i].className = (on[i].dataset.m === stkMode) ? 'on' : '';
+    }
+    var go = $('btnGo');
+    go.textContent = (stkMode === 'buy') ? '买 入' : '卖 出';
+    go.className = 'btn ' + (stkMode === 'buy' ? 'btn-gold' : 'btn-line');
   }
+
+  function info(){
+    var q = Math.max(1, Math.min(stkQ, Math.max(cap(), 1)));
+    var pay = Math.round(p * q * (1 + STOCK_FEE));
+    var get = Math.round(p * q * (1 - STOCK_FEE));
+    if(stkMode === 'buy'){
+      $('qInfo').innerHTML = '买入需付 <b>' + fmt(pay) + '</b> · 现金可买 <b>' + maxBuy + '</b> 股';
+    }else{
+      var cp = h ? Math.round(h.cost * Math.min(q, h.sh) / h.sh) : 0;
+      var pl = get - cp;
+      $('qInfo').innerHTML = '卖出可得 <b>' + fmt(get) + '</b> · 持有 <b>' + maxSell + '</b> 股<br>' +
+        '本笔盈亏 <b class="' + (pl >= 0 ? 'up' : 'dn') + '">' + (pl >= 0 ? '+' : '−') + fmt(Math.abs(pl)) + '</b>';
+    }
+  }
+
   function setQ(v){
-    var cap = Math.max(maxBuy, 1);
-    stkQ = Math.max(1, Math.min(cap, Math.round(v) || 1));
+    var c = Math.max(cap(), 1);
+    stkQ = Math.max(1, Math.min(c, Math.round(v) || 1));
     $('qNum').value = stkQ;
     info();
   }
+
+  host.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      SND.init();
+      stkMode = b.dataset.m;
+      stkQ = 1;
+      $('qNum').value = 1;
+      paint(); info();
+    });
+  });
   $('qMinus').addEventListener('click', function(){ SND.init(); setQ(stkQ - 1); });
   $('qPlus').addEventListener('click', function(){ SND.init(); setQ(stkQ + 1); });
-  $('qMax').addEventListener('click', function(){ SND.init(); setQ(Math.max(1, maxBuy)); });
+  $('qMax').addEventListener('click', function(){
+    SND.init();
+    if(cap() < 1){ toast(stkMode === 'buy' ? '现金不够买一股' : '手里没有这只股票'); return; }
+    setQ(cap());
+  });
   $('qNum').addEventListener('input', function(){
     var v = parseInt($('qNum').value, 10);
     if(!isNaN(v)){ stkQ = v; info(); }
   });
-  $('btnStkBuy').addEventListener('click', function(){
+  $('btnGo').addEventListener('click', function(){
     SND.init();
-    var q = Math.max(1, Math.min(stkQ, Math.max(maxBuy, 0)));
-    if(maxBuy < 1){ toast('钱不够买一股'); SND.lose(); return; }
-    stkBuy(code, q);
-  });
-  $('btnStkSell').addEventListener('click', function(){
-    SND.init();
-    var q = Math.max(1, Math.min(stkQ, maxSell));
-    if(maxSell < 1){ toast('手里没有这只股票'); return; }
-    stkSell(code, q);
+    if(stkMode === 'buy'){
+      if(maxBuy < 1){ toast('钱不够买一股'); SND.lose(); return; }
+      stkBuy(code, Math.max(1, Math.min(stkQ, maxBuy)));
+    }else{
+      if(maxSell < 1){ toast('手里没有这只股票'); return; }
+      stkSell(code, Math.max(1, Math.min(stkQ, maxSell)));
+    }
   });
   $('btnStkClose').addEventListener('click', function(){ host.innerHTML = ''; });
   host.querySelector('.mask').addEventListener('click', function(e){
     if(e.target === this) host.innerHTML = '';
   });
-  info();
+  paint(); info();
 }
 
 function stkBuy(code, q){
@@ -1855,7 +1884,7 @@ function stkBuy(code, q){
   S.stocks[code] = h;
   SND.buy(); save(); refreshHud();
   lastSync = 0; requestSync();
-  renderStock(); openTrade(code);
+  renderStock(); openTrade(code, 'buy');
   toast('买入 ' + q + ' 股 ' + st.name);
 }
 
@@ -1872,7 +1901,7 @@ function stkSell(code, q){
   if(h.sh <= 0) delete S.stocks[code];
   SND.buy(); save(); refreshHud();
   lastSync = 0; requestSync();
-  renderStock(); openTrade(code);
+  renderStock(); openTrade(code, 'sell');
   toast('卖出 ' + q + ' 股 · ' + (gain - costPart >= 0 ? '赚了 ' : '亏了 ') + fmtS(Math.abs(gain - costPart)));
 }
 
