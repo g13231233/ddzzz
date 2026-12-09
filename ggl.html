@@ -275,7 +275,7 @@ body{
 
 /* ============ 底部导航 ============ */
 .tabbar{
-  flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
+  flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:rgba(9,15,11,.95);border-top:1px solid var(--line);backdrop-filter:blur(18px);z-index:30
 }
@@ -1369,6 +1369,42 @@ body::after{
 .jrow .mbar i{display:block;height:100%;background:linear-gradient(90deg,#a855f7,#22d3ee)}
 .jrow .jcnt{margin-left:0}
 
+
+/* ===== 称号页 ===== */
+.tt-cur{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:13px 14px;margin-bottom:6px}
+.tt-cur .lb{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim2)}
+.tt-cur .nm{font-size:19px;margin-top:9px;letter-spacing:.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tt-cur .ef{font-size:12.5px;color:#c4b5fd;margin-top:9px}
+.tt-cur .sb{font-family:var(--mono);font-size:9.5px;color:var(--dim2);margin-top:8px;letter-spacing:.04em}
+.tt-cur.empty{border-style:dashed}
+.tt-cur.empty .nm{color:var(--dim2);font-size:15px}
+.tt-sec{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:#a78bfa;margin:18px 0 8px}
+.tt-row{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid rgba(255,255,255,.08);
+  border-bottom:0;background:rgba(255,255,255,.015);cursor:pointer;transition:background .15s}
+.tt-row:last-of-type{border-bottom:1px solid rgba(255,255,255,.08)}
+.tt-row:active{background:rgba(255,255,255,.04)}
+.tt-row .rr{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;padding:1px 4px;border:1px solid currentColor;flex:none;line-height:1.5}
+.tt-row .nm{font-size:13.5px;flex:none;letter-spacing:.01em}
+.tt-row .st{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--dim2);text-align:right;flex:none;line-height:1.5}
+.tt-row .st b{font-weight:400;color:#c8c8d4}
+.tt-row.lock{opacity:.55}
+.tt-row.lock .nm{color:#9b9baa}
+.tt-row.cur{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.42)}
+.tt-row.cur .st{color:#e9d5ff}
+.tt-row.n .rr{color:#9ca3af}
+.tt-row.r .rr{color:#67e8f9}
+.tt-row.sr .rr{color:#c4b5fd}
+.tt-row.ssr .rr{color:#fcd34d}
+.tt-row.n .nm{color:#d4d4dd}
+.tt-row.r .nm{color:#67e8f9}
+.tt-row.sr .nm{color:#c4b5fd}
+.tt-row.ssr .nm{color:#fcd34d}
+.rkttl{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;padding:1px 4px;border:1px solid currentColor;
+  margin-left:6px;flex:none;line-height:1.5;vertical-align:1px}
+.rkttl.n{color:#9ca3af}
+.rkttl.r{color:#67e8f9}
+.rkttl.sr{color:#c4b5fd;background:rgba(168,85,247,.12)}
+.rkttl.ssr{color:#fcd34d;background:rgba(252,211,77,.1)}
 </style>
 </head>
 <body>
@@ -1487,6 +1523,11 @@ body::after{
       <div id="asetBody"></div>
     </section>
 
+    <!-- 称号 -->
+    <section class="view" id="v-title">
+      <div id="ttlBody"></div>
+    </section>
+
     <!-- 排行 -->
     <section class="view" id="v-rank">
       <div class="rktabs">
@@ -1570,6 +1611,7 @@ body::after{
     <button class="tabbtn" data-view="work"><svg class="oi"><use href="#i-briefcase"/></svg>打工</button>
     <button class="tabbtn" data-view="stock"><svg class="oi"><use href="#i-graph"/></svg>股票</button>
     <button class="tabbtn" data-view="assets"><svg class="oi"><use href="#i-package"/></svg>资产</button>
+    <button class="tabbtn" data-view="title"><svg class="oi"><use href="#i-tag"/></svg>称号</button>
     <button class="tabbtn" data-view="rank"><svg class="oi"><use href="#i-trophy"/></svg>排行</button>
     <button class="tabbtn" data-view="set"><svg class="oi"><use href="#i-gear"/></svg>设置</button>
   </nav>
@@ -1813,7 +1855,7 @@ function openTrade(code, mode){
       '<button class="btn btn-line" id="btnStkClose" style="margin-top:8px">关 闭</button>' +
     '</div></div>';
 
-  var maxBuy = Math.floor(S.cash / (p * (1 + STOCK_FEE)));
+  var maxBuy = Math.floor(S.cash / (p * (1 + stkFee())));
   var maxSell = h ? h.sh : 0;
 
   function cap(){ return stkMode === 'buy' ? maxBuy : maxSell; }
@@ -1830,8 +1872,8 @@ function openTrade(code, mode){
 
   function info(){
     var q = Math.max(1, Math.min(stkQ, Math.max(cap(), 1)));
-    var pay = Math.round(p * q * (1 + STOCK_FEE));
-    var get = Math.round(p * q * (1 - STOCK_FEE));
+    var pay = Math.round(p * q * (1 + stkFee()));
+    var get = Math.round(p * q * (1 - stkFee()));
     if(stkMode === 'buy'){
       $('qInfo').innerHTML = '买入需付 <b>' + fmt(pay) + '</b> · 现金可买 <b>' + maxBuy + '</b> 股';
     }else{
@@ -1890,16 +1932,18 @@ function stkBuy(code, q){
   var st = STOCK_MAP[code];
   if(!st || q <= 0) return;
   var p = px(code);
-  var cost = Math.round(p * q * (1 + STOCK_FEE));
+  var cost = Math.round(p * q * (1 + stkFee()));
   if(S.cash < cost){ toast('还差 ' + fmtS(cost - S.cash)); SND.lose(); return; }
   addCash(-cost);
   S.stocks = S.stocks || {};
   var h = S.stocks[code] || {sh: 0, cost: 0};
   h.sh += q; h.cost += cost;
   S.stocks[code] = h;
+  S.stats.stockTrades = stn('stockTrades') + 1;
   SND.buy(); save(); refreshHud();
   lastSync = 0; requestSync();
   renderStock(); openTrade(code, 'buy');
+  checkAch();
   toast('买入 ' + q + ' 股 ' + st.name);
 }
 
@@ -1909,15 +1953,173 @@ function stkSell(code, q){
   if(!st || !h || q <= 0) return;
   q = Math.min(q, h.sh);
   var p = px(code);
-  var gain = Math.round(p * q * (1 - STOCK_FEE));
+  var gain = Math.round(p * q * (1 - stkFee()));
   var costPart = Math.round(h.cost * q / h.sh);
+  S.stats.stockTrades = stn('stockTrades') + 1;
+  S.stats.bestGain = Math.max(stn('bestGain'), gain - costPart);
   addCash(gain);
   h.sh -= q; h.cost -= costPart;
   if(h.sh <= 0) delete S.stocks[code];
   SND.buy(); save(); refreshHud();
   lastSync = 0; requestSync();
   renderStock(); openTrade(code, 'sell');
+  checkAch();
   toast('卖出 ' + q + ' 股 · ' + (gain - costPart >= 0 ? '赚了 ' : '亏了 ') + fmtS(Math.abs(gain - costPart)));
+}
+
+
+/* ========================================================
+   成就与称号
+   ======================================================== */
+var TT_LINES = [['scratch','刮票线'],['work','打工线'],['asset','资产线'],['stock','股票线'],['social','社交线']];
+var TT_MAP = {};
+function stn(k){ return (S && S.stats && typeof S.stats[k] === 'number') ? S.stats[k] : 0; }
+function topMst(){
+  if(!S) return 0;
+  var m = 0;
+  JOBS.forEach(function(j){ var c = mstCount(j.id); if(c > m) m = c; });
+  return m;
+}
+function proJobs(){
+  var n = 0;
+  for(var i = 0; i < JOBS.length; i++){ if(mstLv(mstCount(JOBS[i].id)) >= 5) n++; }
+  return n;
+}
+function allFull(){
+  return ((S.house || []).length >= 8 && (S.car || []).length >= 8 && (S.guard || 0) >= 4) ? 1 : 0;
+}
+
+var TITLES = [
+  {id:'s1', ln:'scratch', r:'n',  name:'初次上手', eff:'刮票中奖 +2%',  k:'win', v:0.02, need:20,    cur:function(){ return stn('totalScratched'); }},
+  {id:'s2', ln:'scratch', r:'r',  name:'手气不错', eff:'刮票中奖 +4%',  k:'win', v:0.04, need:50,    cur:function(){ return stn('totalWon'); }},
+  {id:'s3', ln:'scratch', r:'sr', name:'铁手指',   eff:'刮票中奖 +6%',  k:'win', v:0.06, need:1500,  cur:function(){ return stn('totalScratched'); }},
+  {id:'s4', ln:'scratch', r:'ssr',name:'天选之人', eff:'刮票中奖 +10%', k:'win', v:0.10, need:1,     cur:function(){ return stn('jackpots'); }},
+  {id:'w1', ln:'work', r:'n',  name:'第一天上班', eff:'工资 +2%',  k:'wage', v:0.02, need:30,   cur:function(){ return stn('workTimes'); }},
+  {id:'w2', ln:'work', r:'r',  name:'熟练工',     eff:'工资 +4%',  k:'wage', v:0.04, need:400,  cur:function(){ return topMst(); }},
+  {id:'w3', ln:'work', r:'sr', name:'劳模',       eff:'工资 +6%',  k:'wage', v:0.06, need:2500, cur:function(){ return stn('workTimes'); }},
+  {id:'w4', ln:'work', r:'ssr',name:'打工皇帝',   eff:'工资 +12%', k:'wage', v:0.12, need:3,    cur:function(){ return proJobs(); }},
+  {id:'a1', ln:'asset', r:'r',  name:'有房一族', eff:'离线时长 +10%', k:'off', v:0.10, need:1, cur:function(){ return (S.house || []).length; }},
+  {id:'a2', ln:'asset', r:'sr', name:'车队老板', eff:'离线时长 +25%', k:'off', v:0.25, need:4, cur:function(){ return (S.car || []).length; }},
+  {id:'a3', ln:'asset', r:'ssr',name:'人生赢家', eff:'离线时长 +50%', k:'off', v:0.50, need:1, cur:function(){ return allFull(); }},
+  {id:'k1', ln:'stock', r:'n',  name:'开户成功', eff:'手续费 −0.1%', k:'fee', v:0.001, need:5,     cur:function(){ return stn('stockTrades'); }},
+  {id:'k2', ln:'stock', r:'r',  name:'短线客',   eff:'手续费 −0.2%', k:'fee', v:0.002, need:50,    cur:function(){ return stn('stockTrades'); }},
+  {id:'k3', ln:'stock', r:'sr', name:'庄家',     eff:'手续费 −0.3%', k:'fee', v:0.003, need:50000, cur:function(){ return stn('bestGain'); }},
+  {id:'b1', ln:'social', r:'n',  name:'借到手',   eff:'每日借款 +1 次', k:'borrow', v:1, need:3, cur:function(){ return stn('borrowed'); }},
+  {id:'b2', ln:'social', r:'ssr',name:'全服首富', eff:'工资 +5%', k:'wage', v:0.05, need:1, cur:function(){ return stn('topOnce'); }}
+];
+TITLES.forEach(function(t){ TT_MAP[t.id] = t; });
+
+function ensureS(){
+  if(!S) return;
+  var d = {totalScratched:0,totalWon:0,biggestWin:0,workTimes:0,stockTrades:0,bestGain:0,borrowed:0,topOnce:0,jackpots:0};
+  S.stats = S.stats || {};
+  for(var k in d){ if(typeof S.stats[k] !== 'number') S.stats[k] = d[k]; }
+  S.ach = (S.ach && typeof S.ach === 'object') ? S.ach : {};
+  S.title = (typeof S.title === 'string' && TT_MAP[S.title]) ? S.title : '';
+}
+
+function ttCur(){ return (S && S.title && TT_MAP[S.title]) ? TT_MAP[S.title] : null; }
+function ttlVal(k){ var t = ttCur(); return (t && t.k === k) ? t.v : 0; }
+function ttUnlocked(id){ return !!(S && S.ach && S.ach[id]); }
+
+/* 只挂在末尾乘一层，不改原有公式 */
+function ttlWin(){ return 1 + ttlVal('win'); }
+function ttlWage(){ return 1 + ttlVal('wage'); }
+function stkFee(){ return Math.max(0.003, STOCK_FEE - ttlVal('fee')); }
+function offlineCapSec(){ return Math.round(OFFLINE_CAP * (1 + ttlVal('off'))); }
+function offCapHours(){ return Math.round(offlineCapSec() / 3600 * 10) / 10; }
+
+function checkAch(noRender){
+  if(!S) return;
+  ensureS();
+  var got = [];
+  TITLES.forEach(function(t){
+    if(S.ach[t.id]) return;
+    var c = 0;
+    try{ c = t.cur() || 0; }catch(e){ c = 0; }
+    if(c >= t.need){ S.ach[t.id] = Date.now(); got.push(t); }
+  });
+  if(!got.length) return;
+  save();
+  syncTitle();
+  if(got.length === 1){
+    setTimeout(function(){ toast('解锁称号 · ' + got[0].name); SND.buy(); }, 500);
+  }else{
+    setTimeout(function(){ toast('解锁 ' + got.length + ' 个称号 · 去称号页看看'); SND.midWin(); }, 500);
+  }
+  if(view === 'title' && !noRender) renderTitle();
+}
+
+function equipTitle(id){
+  if(!S) return;
+  if(!id){ S.title = ''; save(); syncTitle(); renderTitle(); toast('已取消佩戴'); return; }
+  if(!ttUnlocked(id)) return;
+  S.title = (S.title === id) ? '' : id;
+  save(); syncTitle();
+  SND.buy();
+  renderTitle();
+  toast(S.title ? ('佩戴 · ' + TT_MAP[id].name) : '已取消佩戴');
+}
+
+function renderTitle(){
+  if(!S) return;
+  ensureS();
+  checkAch(true);
+  var cur = ttCur();
+  var got = 0;
+  TITLES.forEach(function(t){ if(S.ach[t.id]) got++; });
+
+  var h = '<div class="tt-cur' + (cur ? '' : ' empty') + '">' +
+    '<div class="lb">EQUIPPED · 当前佩戴</div>';
+  if(cur){
+    h += '<div class="nm"><span style="color:' + ttColor(cur.r) + '">' + cur.name + '</span>' +
+         '<span class="rkttl ' + cur.r + '">' + cur.r.toUpperCase() + '</span></div>' +
+         '<div class="ef">' + cur.eff + '</div>';
+  }else{
+    h += '<div class="nm">还没佩戴称号</div><div class="ef" style="color:var(--dim2)">点下面任意一个已解锁的称号就能戴上</div>';
+  }
+  h += '<div class="sb">已解锁 ' + got + ' / ' + TITLES.length + ' · 加成只对佩戴中的称号生效</div></div>';
+
+  TT_LINES.forEach(function(pair){
+    var ln = pair[0], name = pair[1];
+    var list = TITLES.filter(function(t){ return t.ln === ln; });
+    h += '<div class="tt-sec">// ' + name + '</div>';
+    list.forEach(function(t){
+      var un = ttUnlocked(t.id);
+      var on = S.title === t.id;
+      var cls = 'tt-row ' + t.r + (un ? '' : ' lock') + (on ? ' cur' : '');
+      var right;
+      if(on) right = '已佩戴 · 点击卸下';
+      else if(un) right = '可佩戴';
+      else{
+        var c = Math.min(t.cur() || 0, t.need);
+        right = '<b>' + c + ' / ' + t.need + '</b><br>' + t.eff;
+      }
+      h += '<div class="' + cls + '" data-tt="' + t.id + '">' +
+             '<span class="rr">' + t.r.toUpperCase() + '</span>' +
+             '<span class="nm">' + t.name + '</span>' +
+             '<span class="st">' + right + '</span>' +
+           '</div>';
+    });
+  });
+
+  $('ttlBody').innerHTML = h;
+  document.querySelectorAll('#ttlBody .tt-row').forEach(function(el){
+    el.addEventListener('click', function(){ SND.init(); equipTitle(el.dataset.tt); });
+  });
+}
+
+function ttColor(r){
+  return r === 'ssr' ? '#fcd34d' : (r === 'sr' ? '#c4b5fd' : (r === 'r' ? '#67e8f9' : '#d4d4dd'));
+}
+
+/* 称号单独推云，列不存在也不影响主同步 */
+function syncTitle(){
+  if(!S || !S.account || !online || !CLOUD_COLS.title) return;
+  sb('players?account=eq.' + encodeURIComponent(S.account), {
+    method:'PATCH', prefer:'return=minimal',
+    body:{ title: S.title || null, ach: S.ach || {} }
+  }).catch(function(){});
 }
 
 /* ---------- 岗位熟练度 ---------- */
@@ -1931,7 +2133,7 @@ function mstLv(n){
   return lv;
 }
 function mstMul(id){ return MST_MUL[mstLv(mstCount(id)) - 1]; }
-function jobPay(job){ return Math.round(job.pay * mstMul(job.id) * (1 + assetBonus())); }
+function jobPay(job){ return Math.round(job.pay * mstMul(job.id) * (1 + assetBonus()) * ttlWage()); }
 function bumpMastery(id){
   if(!S) return;
   S.mastery = S.mastery || {};
@@ -2121,6 +2323,10 @@ function load(){
     var o = JSON.parse(raw);
     if(!o || !o.nickname) return null;
     o.stats = o.stats || {totalScratched:0,totalWon:0,biggestWin:0};
+    var ds = {totalScratched:0,totalWon:0,biggestWin:0,workTimes:0,stockTrades:0,bestGain:0,borrowed:0,topOnce:0,jackpots:0};
+    for(var dk in ds){ if(typeof o.stats[dk] !== 'number') o.stats[dk] = ds[dk]; }
+    o.ach = (o.ach && typeof o.ach === 'object') ? o.ach : {};
+    o.title = typeof o.title === 'string' ? o.title : '';
     o.workAcc = o.workAcc || 0;
     o.mastery = o.mastery || {};
     o.house = Array.isArray(o.house) ? o.house : [];
@@ -2200,7 +2406,7 @@ function addCash(n){
    ======================================================== */
 function showView(name){
   view = name;
-  var ids = {machine:'v-machine', work:'v-work', stock:'v-stock', assets:'v-assets', rank:'v-rank', set:'v-set', scratch:'v-scratch'};
+  var ids = {machine:'v-machine', work:'v-work', stock:'v-stock', assets:'v-assets', title:'v-title', rank:'v-rank', set:'v-set', scratch:'v-scratch'};
   Object.keys(ids).forEach(function(k){
     $(ids[k]).classList.toggle('on', k === name);
   });
@@ -2214,6 +2420,7 @@ function showView(name){
   if(name === 'machine') renderTickets();
   if(name === 'assets') renderAssets();
   if(name === 'stock') renderStock();
+  if(name === 'title') renderTitle();
 }
 
 /* ========================================================
@@ -2223,8 +2430,9 @@ function maskOf(arr){ var m = 0; (arr||[]).forEach(function(l){ m |= (1 << (l-1)
 function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
 function borrowLeft(){
   if(!S) return 0;
-  if(!S.borrow || S.borrow.day !== todayStr()) return 3;
-  return Math.max(0, 3 - (S.borrow.used || 0));
+  var cap = 3 + (ttlVal('borrow') ? 1 : 0);
+  if(!S.borrow || S.borrow.day !== todayStr()) return cap;
+  return Math.max(0, cap - (S.borrow.used || 0));
 }
 
 var TIER_NAME = ['', '起步', '体面', '豪门', '传说'];
@@ -2359,6 +2567,7 @@ function buyAsset(kind, lv){
   save(); refreshHud();
   lastSync = 0; requestSync();
   renderAssets();
+  checkAch();
   toast('买下：' + it.name + (kind === 'guard' ? ' · 防守 ' + it.rate + '%' : ''));
 }
 
@@ -2424,6 +2633,7 @@ function doBorrow(t){
 
     if(ok){
       addCash(got);
+      S.stats.borrowed = stn('borrowed') + 1;
       sb('borrow_logs', {method:'POST', prefer:'return=minimal',
         body:{ target_account: t.account, by_nickname: S.nickname, amount: got }}).catch(function(){});
       save(); refreshHud();
@@ -2440,6 +2650,7 @@ function doBorrow(t){
       '<div class="cap">今天还剩 ' + borrowLeft() + ' 次</div>' +
       '<button class="btn btn-main" id="bgOk" style="width:100%;height:44px;margin-top:14px">知道了</button>' +
       '</div></div>';
+    if(ok) checkAch();
     $('bgOk').addEventListener('click', function(){ host.innerHTML = ''; renderAssets(); });
   }).catch(function(){
     host.innerHTML = '';
@@ -2569,6 +2780,7 @@ function bulkScratch(t, n){
 
   if(total > 0 && total >= cost) SND.midWin(); else if(total > 0) SND.smallWin(); else SND.lose();
   var hitJack = maxP > 0 && Math.round(maxP / t.price) >= t.maxMult;
+  if(hitJack){ S.stats.jackpots = stn('jackpots') + 1; save(); checkAch(); }
   if(hitJack){
     poolClaim().then(function(extra){
       extra = extra || 0;
@@ -2796,7 +3008,8 @@ function reveal(){
 }
 
 function playResult(){
-  var t = activeTicket.t, prize = activeTicket.prize;
+  var t = activeTicket.t, prize0 = activeTicket.prize;
+  var prize = prize0 > 0 ? Math.round(prize0 * ttlWin()) : 0;
   S.stats.totalScratched++;
   if(prize > 0){
     S.stats.totalWon++;
@@ -2804,7 +3017,7 @@ function playResult(){
     addCash(prize);
   }
 
-  var mult = prize > 0 ? Math.round(prize / t.price) : 0;
+  var mult = prize0 > 0 ? Math.round(prize0 / t.price) : 0;
   var isJackpot = prize > 0 && mult >= t.maxMult;
   var isBig = prize > 0 && mult >= t.maxMult / 100;
 
@@ -2834,8 +3047,10 @@ function playResult(){
     flyParticles(6);
     $('spTip').textContent = '中了 ' + fmt(prize);
   }
+  if(isJackpot) S.stats.jackpots = stn('jackpots') + 1;
   save();
   requestSync();
+  checkAch();
 }
 
 function claimJackpotThen(prize, t){
@@ -2938,7 +3153,7 @@ var jobCounts = {};
 
 function refreshJobCounts(){
   if(!online) return;
-  var since = new Date(Date.now() - OFFLINE_CAP * 1000).toISOString();
+  var since = new Date(Date.now() - offlineCapSec() * 1000).toISOString();
   sb('players?select=job_id&working=eq.true&last_seen=gt.' + encodeURIComponent(since))
     .then(function(rows){
       var c = {};
@@ -3047,6 +3262,7 @@ function workTick(){
 
 var lastMachineRender = 0;
 function completeJob(job){
+  S.stats.workTimes = stn('workTimes') + 1;
   S.cash += jobPay(job);
   bumpMastery(job.id);
   SND.jobDone(job);
@@ -3057,6 +3273,7 @@ function completeJob(job){
     lastMachineRender = now();
     renderTickets();
   }
+  checkAch();
 }
 
 /* ========================================================
@@ -3073,7 +3290,8 @@ function settleOffline(isBoot){
     return false;
   }
 
-  var capped = Math.min(sec, OFFLINE_CAP);
+  var capS = offlineCapSec();
+  var capped = Math.min(sec, capS);
   var times = Math.floor(capped / job.sec);
   if(times <= 0) return false;
 
@@ -3093,7 +3311,7 @@ function settleOffline(isBoot){
 
   var lvTo = S.level;
   var rows = '';
-  rows += line('离线时长', fmtDur(capped) + (sec > OFFLINE_CAP ? '（已满 8 小时）' : ''));
+  rows += line('离线时长', fmtDur(capped) + (sec > capS ? '（已满 ' + offCapHours() + ' 小时）' : ''));
   rows += line('完成次数', times + ' 次');
   rows += line('获得钞票', fmt(gainCash), true);
   rows += line('获得经验', '+' + gainExp.toLocaleString('en-US'), true);
@@ -3102,9 +3320,9 @@ function settleOffline(isBoot){
 
   showModal(
     '<h3>你不在的这 ' + fmtDur(capped) + '</h3>' +
-    '<div class="msub">工作岗位：' + job.name + (sec > OFFLINE_CAP ? ' · 已挂满 8 小时' : '') + '</div>' +
+    '<div class="msub">工作岗位：' + job.name + (sec > capS ? ' · 已挂满 ' + offCapHours() + ' 小时' : '') + '</div>' +
     rows +
-    (sec > OFFLINE_CAP ? '<div class="cap">挂机已达 8 小时上限，再多的时间也不算啦</div>' : ''),
+    (sec > capS ? '<div class="cap">挂机已达 ' + offCapHours() + ' 小时上限，再多的时间也不算啦</div>' : ''),
     '收下这笔钱'
   );
   setTimeout(function(){ SND.smallWin(); }, 200);
@@ -3333,7 +3551,7 @@ function requestSync(){
 }
 
 /* 云端可选列：worth / stocks 不存在时自动降级，不让整条 PATCH 一起失败 */
-var CLOUD_COLS = {probed: false, worth: false, stocks: false};
+var CLOUD_COLS = {probed: false, worth: false, stocks: false, title: false};
 function probeCols(){
   sb('players?select=account,worth,stocks&limit=1').then(function(){
     CLOUD_COLS.probed = true; CLOUD_COLS.worth = true; CLOUD_COLS.stocks = true;
@@ -3346,6 +3564,9 @@ function probeCols(){
       }).catch(function(){ CLOUD_COLS.probed = true; });
     });
   });
+  sb('players?select=account,title&limit=1').then(function(){
+    CLOUD_COLS.title = true;
+  }).catch(function(){ CLOUD_COLS.title = false; });
 }
 
 /* 换设备 / 换了域名 / 清了缓存后，资产从云端补回来（每个本机存档只拉一次） */
@@ -3368,6 +3589,17 @@ function pullAssets(){
       }
       S.pulledOnce = true;
       save();
+      if(CLOUD_COLS.title){
+        sb('players?account=eq.' + encodeURIComponent(S.account) + '&select=title,ach').then(function(a){
+          if(!a || !a.length) return;
+          var t = a[0], changed = false;
+          if(t.ach && typeof t.ach === 'object' && Object.keys(t.ach).length && !Object.keys(S.ach || {}).length){
+            S.ach = t.ach; changed = true;
+          }
+          if(t.title && !S.title){ S.title = t.title; changed = true; }
+          if(changed){ save(); if(view === 'title') renderTitle(); }
+        }).catch(function(){});
+      }
       if(ch){
         refreshHud();
         if(view === 'stock') renderStock();
@@ -3387,6 +3619,7 @@ function syncAssets(){
   };
   if(CLOUD_COLS.probed && CLOUD_COLS.worth) body.worth = worthOf();
   if(CLOUD_COLS.probed && CLOUD_COLS.stocks) body.stocks = S.stocks || {};
+  if(CLOUD_COLS.title){ body.title = S.title || null; body.ach = S.ach || {}; }
   sb('players?account=eq.' + encodeURIComponent(S.account), {
     method:'PATCH', prefer:'return=minimal',
     body: body
@@ -3407,7 +3640,7 @@ function loadRankX(type, noWorth){
 
   var order = type === 'level' ? 'level.desc,exp.desc' : (type === 'worth' ? 'worth.desc' : 'cash.desc');
 
-  var sel = noWorth ? 'nickname,level,exp,cash' : 'nickname,level,exp,cash,worth';
+  var sel = (noWorth ? 'nickname,level,exp,cash' : 'nickname,level,exp,cash,worth') + (CLOUD_COLS.title ? ',title' : '');
   if(noWorth && type === 'worth') order = 'cash.desc';
   sb('players?select=' + sel + '&order=' + order + '&limit=50')
     .then(function(arr){
@@ -3421,13 +3654,18 @@ function loadRankX(type, noWorth){
           var isMe = it.nickname === S.nickname;
           var val = type === 'level' ? ('Lv.' + it.level)
                   : (type === 'worth' ? fmtS(it.worth || 0) : fmtS(it.cash));
+          var tt = (it.title && TT_MAP[it.title]) ? TT_MAP[it.title] : null;
           return '<div class="rkrow' + mcls + (isMe?' self':'') + '">' +
             '<span class="no">' + (rank < 10 ? '0' : '') + rank + '</span>' +
-            '<span class="nm">' + esc(it.nickname) + (isMe ? '<i class="me">我</i>' : '') + '</span>' +
+            '<span class="nm">' + esc(it.nickname) + (isMe ? '<i class="me">我</i>' : '') +
+              (tt ? '<i class="rkttl ' + tt.r + '">' + tt.name + '</i>' : '') + '</span>' +
             '<span class="vl">' + val + '</span></div>';
         }).join('');
       }
 
+      if(type === 'worth' && arr.length && arr[0].nickname === S.nickname && !stn('topOnce')){
+        S.stats.topOnce = 1; save(); checkAch();
+      }
       var me = -1;
       for(var i=0;i<arr.length;i++){ if(arr[i].nickname === S.nickname){ me = i+1; break; } }
       if(me > 0){
@@ -3443,6 +3681,7 @@ function loadRankX(type, noWorth){
       }
     })
     .catch(function(){
+      if(CLOUD_COLS.title){ CLOUD_COLS.title = false; loadRankX(type, noWorth); return; }
       if(!noWorth){ loadRankX(type, true); return; }
       list.innerHTML = '<div class="rkempty">排行榜连不上了<br>检查网络，稍后再试</div>';
       note.textContent = '网络没响应';
@@ -3551,6 +3790,8 @@ function enterGame(){
       mastery: keep ? (keep.mastery || {}) : {},
       borrow: keep ? (keep.borrow || {day:'', used:0}) : {day:'', used:0},
       borrowSeen: keep ? (keep.borrowSeen || 0) : 0,
+      ach: keep ? (keep.ach || {}) : {},
+      title: keep ? (keep.title || '') : '',
       pulledOnce: keep ? !!keep.pulledOnce : false
     };
   }
@@ -3614,6 +3855,7 @@ function enterGame(){
 var countTimer = null;
 
 function startGame(isResume){
+  ensureS();
   $('login').classList.add('hidden');
   $('game').classList.remove('hidden');
   $('setNick').textContent = S.nickname;
@@ -3663,6 +3905,7 @@ function startGame(isResume){
 
   save();
   requestSync();
+  checkAch();
 }
 
 /* ========================================================
