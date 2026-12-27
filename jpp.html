@@ -222,6 +222,54 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .modal-box.wide .pool-head{padding-right:38px}
 .modal-box.wide .pool-list{margin-top:8px;padding-right:6px}
 
+/* ===== 积分榜 / 管理员 ===== */
+.modal-box.bank{max-width:560px;max-height:86vh;padding:18px 20px 14px;display:flex;flex-direction:column;overflow:hidden}
+.bank-head{flex:none;display:flex;align-items:baseline;gap:10px;padding-right:38px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--purple)}
+.bank-head b{margin-left:auto;color:var(--dim);font-weight:400;letter-spacing:.1em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+.bank-body{flex:1;min-height:0;overflow-y:auto;margin-top:14px;padding-right:4px}
+.bank-body::-webkit-scrollbar{width:8px}
+.bank-body::-webkit-scrollbar-thumb{background:rgba(168,85,247,.28)}
+
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fld > span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.inp{
+  width:100%;height:38px;padding:0 11px;
+  background:rgba(255,255,255,.03);color:#f0f0f6;
+  border:1px solid var(--line2);border-radius:2px;
+  font-family:var(--mono);font-size:14px;letter-spacing:.06em;
+  outline:none;transition:border-color .2s,background .2s;
+}
+.inp:focus{border-color:var(--purple);background:rgba(168,85,247,.07)}
+.inp::placeholder{color:#4e4e60;letter-spacing:.04em}
+.inp::-webkit-outer-spin-button,.inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.ops{display:flex;gap:8px;margin-top:4px}
+.ops .inp{flex:1;min-width:0}
+.ops .btn{flex:none}
+
+.rank-row{display:flex;align-items:baseline;gap:10px;padding:9px 6px;
+  border-bottom:1px dashed rgba(255,255,255,.055)}
+.rank-row.top{background:linear-gradient(90deg,rgba(168,85,247,.10),rgba(255,255,255,.01) 72%)}
+.rank-row.top .no{color:var(--cyan);font-size:12px}
+.rank-row.top .rk-nick{font-weight:500}
+.rank-row .no{flex:none;width:20px;font-family:var(--mono);font-size:11px;color:#4e4e60}
+.rank-row .rk-nick{min-width:0;font-size:13.5px;color:#eaeaf2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-row .rk-pts{margin-left:auto;flex:none;font-family:var(--mono);font-size:12.5px;color:#67e8f9}
+.rank-row .rk-pts i,.adm-row .rk-pts i{font-style:normal;font-size:9.5px;color:var(--dim);margin-left:4px;letter-spacing:.1em}
+
+.adm-row{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;cursor:pointer;
+  background:none;border:0;border-bottom:1px dashed rgba(255,255,255,.055);
+  padding:8px 6px;font-family:inherit;transition:background .2s}
+.adm-row:hover{background:rgba(168,85,247,.07)}
+.adm-row.on{background:rgba(168,85,247,.14);border-left:2px solid var(--purple);padding-left:4px}
+.adm-row .rk-nick{min-width:0;font-size:13px;color:#eaeaf2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-row .rk-pts{margin-left:auto;flex:none;font-family:var(--mono);font-size:12.5px;color:#b6b6c6}
+.adm-new{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.10)}
+
 /* 滚动条 */
 .results::-webkit-scrollbar,.pool-list::-webkit-scrollbar,.modal-box::-webkit-scrollbar{width:8px}
 .results::-webkit-scrollbar-thumb,.pool-list::-webkit-scrollbar-thumb,.modal-box::-webkit-scrollbar-thumb{
@@ -238,6 +286,9 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
   .results{grid-template-columns:1fr}
   .top h1{font-size:17px}
   .top .brand{display:none}
+  .top .right{gap:10px}
+  .modal-box.bank{max-height:90vh}
+  .bal .num{font-size:32px}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
@@ -252,6 +303,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
   <div class="right">
     <button id="navPool" type="button">卡池</button>
     <button id="navManual" type="button">说明书</button>
+    <button id="navBank" type="button">排行</button>
     <span class="sp-sep" aria-hidden="true"></span>
     <button class="sp" type="button" data-qr="https://daoyidle.com/wx.jpg" data-name="微信支付">微信</button>
     <button class="sp" type="button" data-qr="https://daoyidle.com/zfb.jpg" data-name="支付宝">支付宝</button>
@@ -314,6 +366,68 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
       <li>海克斯每局抽 <b>4 张</b>，抽满后点「重置本局」开下一把。</li>
       <li>有好的建议可以发给官方客服 QQ：<b>1109987551</b>，或邮箱 <b>1109987551@qq.com</b>。</li>
     </ol>
+  </div>
+</div>
+
+<!-- 积分榜 + 管理员 -->
+<div class="modal" id="bankModal" aria-hidden="true">
+  <div class="modal-box bank" role="dialog" aria-modal="true" aria-labelledby="bankTitle">
+    <button class="modal-close" id="closeBank" type="button" aria-label="关闭">×</button>
+    <div class="bank-head" id="bankTitle">POINTS RANK · 积分榜 <b id="bankWho">TOP 20</b></div>
+
+    <div class="bank-body">
+      <!-- 排行榜：所有人可见，不用注册 -->
+      <div id="bankRankView">
+        <div id="bankRank"></div>
+        <p class="hint" id="rankHint">积分由管理员发放，每天自动 +5% 利息（每满 24 小时结算一次）。</p>
+        <div class="ops" style="margin-top:14px">
+          <button class="btn ghost" id="bankAdminLink" type="button">管理员登录</button>
+        </div>
+      </div>
+
+      <!-- 管理员 -->
+      <div id="bankAdmin" style="display:none">
+        <div id="adminGate">
+          <div class="fld">
+            <span>管理员密码</span>
+            <input class="inp" id="adminPass" type="password" placeholder="管理员密码" autocomplete="off">
+          </div>
+          <div class="ops">
+            <button class="btn" id="adminEnter" type="button">进入后台</button>
+            <button class="btn ghost" id="adminBack" type="button">返回榜单</button>
+          </div>
+          <p class="hint" id="adminGateHint">密码写在 Supabase 的 jpp_bank_admin 表里。</p>
+        </div>
+
+        <div id="adminPanel" style="display:none">
+          <div id="adminList"></div>
+          <div class="fld" style="margin-top:12px">
+            <span>数额 · 先在上面点选一个玩家</span>
+            <input class="inp" id="adminAmt" type="number" min="1" step="1" placeholder="比如 100">
+          </div>
+          <div class="fld">
+            <span>备注（可选，记进操作流水）</span>
+            <input class="inp" id="adminNote" maxlength="40" placeholder="比如 本周冠军奖励">
+          </div>
+          <div class="ops">
+            <button class="btn" id="adminAdd" type="button">＋ 存入积分</button>
+            <button class="btn ghost" id="adminSub" type="button">－ 取出积分</button>
+          </div>
+          <p class="hint" id="adminHint">存入 / 取出都会记进流水；取出扣到 0 为止，不会出现负数。</p>
+
+          <div class="adm-new">
+            <div class="fld">
+              <span>新增玩家</span>
+              <input class="inp" id="newNick" maxlength="12" placeholder="昵称，1–12 个字">
+            </div>
+            <div class="ops">
+              <input class="inp" id="newPoints" type="number" min="0" step="1" placeholder="初始积分，可留空">
+              <button class="btn" id="adminCreate" type="button">写进榜单</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -765,7 +879,8 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
     el.setAttribute('aria-hidden', 'true');
   }
   function anyOpen() {
-    return manual.classList.contains('open') || poolModal.classList.contains('open');
+    return manual.classList.contains('open') || poolModal.classList.contains('open') ||
+      document.getElementById('bankModal').classList.contains('open');
   }
 
   navManual.addEventListener('click', function () {
@@ -785,10 +900,17 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
     });
   });
 
+  document.getElementById('bankModal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal(this);
+  });
+
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (manual.classList.contains('open')) closeModal(manual);
     if (poolModal.classList.contains('open')) closeModal(poolModal);
+    if (document.getElementById('bankModal').classList.contains('open')) {
+      closeModal(document.getElementById('bankModal'));
+    }
     closePop();
   });
 
@@ -820,9 +942,230 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
     if (!qrPop.contains(e.target)) closePop();
   });
 
+  /* ===== 积分榜 / 管理员（Supabase） ===== */
+  var SB_URL = 'https://csbicptfisprbdsjsjro.supabase.co';
+  var SB_KEY = 'sb_publishable_D8bJDY-lgkJhKNdwI6KDqg_BvlzZ0n7';
+
+  var bankModal = document.getElementById('bankModal');
+  var navBank = document.getElementById('navBank');
+  var bank = { adminPass: '', adminPick: null };
+
+  function bi(id) { return document.getElementById(id); }
+
+  function bankMsg(id, text, cls) {
+    var el = bi(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'hint' + (cls ? ' ' + cls : '');
+  }
+
+  function one(x) { return Array.isArray(x) ? (x[0] || null) : (x || null); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtNum(n) {
+    return String(Math.abs(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function api(fn, body) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        if (text) {
+          try { data = JSON.parse(text); } catch (err) { data = null; }
+        }
+        if (!res.ok) {
+          var msg = (data && (data.message || data.error)) || ('请求失败 ' + res.status);
+          throw new Error(String(msg));
+        }
+        return data;
+      });
+    });
+  }
+
+  /* 排行榜：谁都能看，不用注册 */
+  function paintRank(rows) {
+    if (!rows.length) {
+      bi('bankRank').innerHTML = '<div class="p-empty">榜单还是空的 · 等管理员加人</div>';
+      return;
+    }
+    bi('bankRank').innerHTML = rows.map(function (r, i) {
+      return '<div class="rank-row' + (i < 3 ? ' top' : '') + '">' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<span class="rk-nick">' + esc(r.nick) + '</span>' +
+          '<span class="rk-pts">' + fmtNum(r.points) + '<i>积分</i></span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function loadRank() {
+    bi('bankRank').innerHTML = '<div class="p-empty">读取中……</div>';
+    api('jpp_bank_rank', { p_limit: 20 }).then(function (d) {
+      paintRank(Array.isArray(d) ? d : []);
+    }).catch(function (e) {
+      bi('bankRank').innerHTML = '<div class="p-empty">连不上服务器：' + esc(e.message) + '</div>';
+    });
+  }
+
+  function bankView(v) {
+    bi('bankRankView').style.display = v === 'rank' ? 'block' : 'none';
+    bi('bankAdmin').style.display = v === 'admin' ? 'block' : 'none';
+    bi('bankWho').textContent = v === 'admin' ? '管理员' : 'TOP 20';
+  }
+
+  /* 管理员后台 */
+  function renderAdmin(rows) {
+    if (!rows.length) {
+      bi('adminList').innerHTML = '<div class="p-empty">榜单还没有人 · 在下面新增一个</div>';
+      return;
+    }
+    bi('adminList').innerHTML = rows.map(function (r) {
+      return '<button class="adm-row' + (String(r.id) === String(bank.adminPick) ? ' on' : '') +
+          '" type="button" data-id="' + r.id + '">' +
+          '<span class="rk-nick">' + esc(r.nick) + '</span>' +
+          '<span class="rk-pts">' + fmtNum(r.points) + '<i>积分</i></span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function adminLoad() {
+    return api('jpp_bank_admin_list', { p_pass: bank.adminPass }).then(function (d) {
+      renderAdmin(Array.isArray(d) ? d : []);
+    }).catch(function (e) {
+      bankMsg('adminHint', e.message, 'warn');
+    });
+  }
+
+  function adminTx(kind) {
+    if (!bank.adminPick) { bankMsg('adminHint', '先在列表里点一个玩家', 'warn'); return; }
+    var amt = parseInt(bi('adminAmt').value, 10);
+    if (!(amt > 0)) { bankMsg('adminHint', '填个大于 0 的数额', 'warn'); return; }
+    var note = bi('adminNote').value.trim();
+    api('jpp_bank_admin_adjust', {
+      p_pass: bank.adminPass,
+      p_id: bank.adminPick,
+      p_amount: amt,
+      p_kind: kind,
+      p_note: note || null
+    }).then(function (d) {
+      var row = one(d);
+      bankMsg('adminHint',
+        (kind === 'add' ? '已存入 ' : '已取出 ') + fmtNum(amt) + ' 积分' +
+        (row ? '：' + row.nick + ' 现在 ' + fmtNum(row.points) : ''), 'ok');
+      bi('adminAmt').value = '';
+      bi('adminNote').value = '';
+      return adminLoad();
+    }).catch(function (e) {
+      bankMsg('adminHint', e.message, 'warn');
+    });
+  }
+
+  function adminCreate() {
+    var nick = bi('newNick').value.trim();
+    if (!nick) { bankMsg('adminHint', '先填昵称', 'warn'); return; }
+    var pts = parseInt(bi('newPoints').value, 10);
+    if (isNaN(pts) || pts < 0) pts = 0;
+    var btn = bi('adminCreate');
+    btn.disabled = true;
+    api('jpp_bank_admin_create', { p_pass: bank.adminPass, p_nick: nick, p_points: pts }).then(function (d) {
+      var row = one(d);
+      bi('newNick').value = '';
+      bi('newPoints').value = '';
+      bankMsg('adminHint', '已写进榜单：' + (row ? row.nick + ' · ' + fmtNum(row.points) + ' 积分' : nick), 'ok');
+      return adminLoad();
+    }).catch(function (e) {
+      bankMsg('adminHint', e.message, 'warn');
+    }).then(function () { btn.disabled = false; });
+  }
+
+  /* 打开 / 关闭 */
+  navBank.addEventListener('click', function () {
+    closeModal(poolModal);
+    closeModal(manual);
+    closePop();
+    openModal(bankModal);
+    bankView('rank');
+    bank.adminPick = null;
+    bi('adminGate').style.display = 'block';
+    bi('adminPanel').style.display = 'none';
+    bi('adminPass').value = '';
+    loadRank();
+  });
+
+  bi('closeBank').addEventListener('click', function () { closeModal(bankModal); });
+
+  bi('bankAdminLink').addEventListener('click', function () {
+    bankView('admin');
+    bi('adminGate').style.display = 'block';
+    bi('adminPanel').style.display = 'none';
+    bankMsg('adminGateHint', '密码写在 Supabase 的 jpp_bank_admin 表里。', '');
+  });
+
+  bi('adminBack').addEventListener('click', function () {
+    bankView('rank');
+    loadRank();
+  });
+
+  bi('adminEnter').addEventListener('click', function () {
+    var pass = bi('adminPass').value;
+    if (!pass) { bankMsg('adminGateHint', '先填管理员密码', 'warn'); return; }
+    var btn = bi('adminEnter');
+    btn.disabled = true;
+    bankMsg('adminGateHint', '正在核对……', '');
+    api('jpp_bank_admin_list', { p_pass: pass }).then(function (d) {
+      bank.adminPass = pass;
+      bank.adminPick = null;
+      bi('adminPass').value = '';
+      bi('adminGate').style.display = 'none';
+      bi('adminPanel').style.display = 'block';
+      bankMsg('adminHint', '已进入后台，点一个玩家就能给他存 / 取积分。', 'ok');
+      renderAdmin(Array.isArray(d) ? d : []);
+    }).catch(function (e) {
+      bankMsg('adminGateHint', '进不去：' + e.message, 'warn');
+    }).then(function () {
+      btn.disabled = false;
+    });
+  });
+
+  bi('adminPass').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') bi('adminEnter').click();
+  });
+
+  bi('adminList').addEventListener('click', function (e) {
+    var row = e.target.closest('.adm-row');
+    if (!row) return;
+    bank.adminPick = row.dataset.id;
+    bi('adminList').querySelectorAll('.adm-row').forEach(function (b) {
+      b.classList.toggle('on', b === row);
+    });
+    bankMsg('adminHint', '已选中：' + row.querySelector('.rk-nick').textContent, '');
+  });
+
+  bi('adminAdd').addEventListener('click', function () { adminTx('add'); });
+  bi('adminSub').addEventListener('click', function () { adminTx('sub'); });
+  bi('adminCreate').addEventListener('click', function () { adminCreate(); });
+  bi('newNick').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') bi('newPoints').focus();
+  });
+  bi('newPoints').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') bi('adminCreate').click();
+  });
+
   sync();
   renderPool();
-  setHint('点按钮或按空格抽第一张，右上角可以查全部卡池。', '');
+  setHint('点按钮或按空格抽第一张，右上角可以查全部卡池和积分榜。', '');
 })();
 </script>
 </body>
