@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0709">
+<title>暗夜狼人杀</title>
+<style>
+:root{
+  --ink:#f4e8d2; --dim:#a89380; --line:#3b242a;
+  --blood:#c1353f; --blood2:#7c1620; --gold:#e6c07a; --gold2:#8f6c33;
+  --card:#1c1317; --card2:#241820;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(120% 70% at 50% -10%,#3d1522 0%,#170e14 45%,#060406 100%);
+  color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  max-width:560px;margin:0 auto;padding:0 0 env(safe-area-inset-bottom);overflow-x:hidden;
+}
+.screen{display:none;padding:16px 16px 26px;min-height:100vh}
+.screen.on{display:block}
+h1{font-size:26px;margin:18px 0 4px;letter-spacing:2px;text-shadow:0 2px 0 #000}
+h1 span{color:var(--blood)}
+.sub{color:var(--dim);font-size:13px;margin:0 0 18px}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:2px solid var(--line);
+  border-radius:16px;padding:14px;box-shadow:0 6px 0 #0a0508,inset 0 1px 0 #ffffff12;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--dim);margin:0 0 6px}
+input{width:100%;background:#0e0a0d;border:2px solid var(--line);border-radius:12px;color:var(--ink);
+  font-size:17px;padding:12px 14px;outline:none}
+input:focus{border-color:var(--blood)}
+input.code{letter-spacing:8px;text-transform:uppercase;font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 14px;
+  border:2px solid #2a1218;border-radius:14px;font-size:17px;font-weight:700;color:#2a0e12;
+  background:linear-gradient(180deg,#f3d79a,#d9ab5c);box-shadow:0 5px 0 #6d4a1e,0 8px 16px #0008;
+  cursor:pointer;transition:.06s;user-select:none}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6d4a1e}
+.btn.blood{color:#fff;background:linear-gradient(180deg,#e0555d,#a8212d);border-color:#3d0d13;box-shadow:0 5px 0 #4d0d14,0 8px 16px #0008}
+.btn.blood:active{box-shadow:0 2px 0 #4d0d14}
+.btn.ghost{background:#1a1116;color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 #0a0508}
+.btn.ghost:active{box-shadow:0 1px 0 #0a0508}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.sm{padding:9px 12px;font-size:15px;border-radius:12px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.mt{margin-top:10px}
+.hint{text-align:center;color:var(--dim);font-size:14px;padding:14px 0}
+/* 大厅 */
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.code{font:800 30px/1 ui-monospace,monospace;letter-spacing:6px;color:var(--gold);text-shadow:0 2px 0 #000}
+.seats9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{border:2px dashed #3a2630;border-radius:14px;padding:10px 6px;text-align:center;color:#6b5768;font-size:13px;min-height:64px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.slot.filled{border:2px solid var(--line);background:linear-gradient(180deg,#241822,#180f15);color:var(--ink)}
+.slot .who{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .tag{font-size:10px;color:var(--gold)}
+.slot .kick{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--blood);
+  color:#fff;border:2px solid #40080e;font-size:13px;line-height:20px;text-align:center;font-weight:700}
+.cfgline{font-size:14px;color:var(--gold);margin:10px 0 0}
+.cfgline b{color:#fff}
+/* 对局 */
+.hud{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.hudtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hudday{font-size:15px;color:var(--gold)}
+.hudphase{font-size:20px;font-weight:800;letter-spacing:1px}
+.hudclock{font:800 20px/1 ui-monospace,monospace;color:#fff}
+.hudsub{font-size:12px;color:var(--dim);min-height:18px}
+.mini{background:#1a1116;color:var(--gold);border:2px solid var(--line);border-radius:10px;
+  font-size:12px;padding:5px 10px;box-shadow:0 3px 0 #0a0508;cursor:pointer;flex:none}
+.table{position:relative;width:100%;aspect-ratio:1/1;margin:6px 0 4px;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,#2a1a22 0%,#150d12 60%,#0a0508 100%);
+  border:2px solid #33202a;box-shadow:inset 0 0 40px #000,0 6px 0 #0a0508}
+.seat{position:absolute;transform:translate(-50%,-50%);width:64px;text-align:center}
+.seat .av{width:58px;height:58px;margin:0 auto;border-radius:50%;border:2px solid var(--line);
+  background:linear-gradient(180deg,#2b1c26,#1a1117);display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:18px;color:var(--gold);position:relative;transition:.15s}
+.seat .nm{font-size:11px;color:var(--dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat.me .av{border-color:var(--gold);box-shadow:0 0 0 2px #6b4c1d,0 0 14px #e6c07a55}
+.seat.dead .av{filter:grayscale(1) brightness(.55)}
+.seat.dead .nm{text-decoration:line-through;opacity:.6}
+.seat.speaking .av{border-color:#ffd77a;box-shadow:0 0 0 3px #7a5a1e,0 0 20px #ffcf6a88;animation:pulse 1.1s infinite}
+.seat .mark{position:absolute;inset:0;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:26px;color:#ff5b63}
+.seat.dead .mark{display:flex}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #7a5a1e55,0 0 26px #ffcf6aaa}}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:56%}
+.core b{display:block;font-size:26px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 0 #000}
+.core small{color:var(--dim);font-size:12px}
+.logline{font-size:12.5px;color:#c9b49c;background:#150d12;border:1px solid #2c1c24;border-radius:10px;
+  padding:8px 10px;margin:2px 0 10px;max-height:46px;overflow:hidden}
+.bar{position:sticky;bottom:0;background:linear-gradient(180deg,#0d080b00,#0d080bee 35%);padding:12px 0 4px;margin-top:4px}
+.plabel{font-size:14px;color:var(--gold);text-align:center;margin:6px 0 8px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.chip{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border:2px solid var(--line);
+  border-radius:12px;background:linear-gradient(180deg,#241822,#1a1117);color:var(--ink);font-size:14px;
+  box-shadow:0 4px 0 #0a0508;cursor:pointer}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0508}
+.chip b{color:var(--gold)}
+.chip.sel{border-color:var(--gold);background:#33241a}
+.chips.one{grid-template-columns:1fr}
+/* 遮罩与弹窗 */
+.overlay{position:fixed;inset:0;background:#050306f2;display:none;z-index:60;padding:20px;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;backdrop-filter:blur(3px)}
+.overlay.on{display:flex}
+.overlay h2{font-size:24px;margin:0 0 6px}
+.overlay p{color:var(--dim);font-size:14px;margin:0 0 22px;max-width:320px}
+.rolecard{width:100%;max-width:330px;background:linear-gradient(180deg,#2a1a20,#160e13);border:2px solid var(--gold2);
+  border-radius:18px;padding:22px 18px;box-shadow:0 0 40px #e6c07a33}
+.rolecard .rn{font-size:30px;font-weight:800;color:var(--gold);letter-spacing:3px}
+.rolecard .rc{font-size:13px;color:var(--blood);margin:2px 0 12px;letter-spacing:2px}
+.rolecard .rd{font-size:14px;color:#d9c8b2;text-align:left;line-height:1.7}
+.rolecard .extra{margin-top:14px;font-size:13px;color:#c9b49c;text-align:left;border-top:1px dashed #3b242a;padding-top:12px}
+/* 结算 */
+.banner{font-size:34px;font-weight:900;letter-spacing:4px;text-align:center;margin:22px 0 6px;
+  text-shadow:0 3px 0 #000,0 0 30px #e6c07a55}
+.banner.wolf{color:#f05a63}
+.banner.good{color:#7fd6a8}
+.rv{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px dashed #2c1c24;font-size:14px}
+.rv:last-child{border:0}
+.rv .r{color:var(--gold);font-weight:700}
+.log{font-size:13px;color:#c0ab93;line-height:1.9;max-height:220px;overflow:auto}
+.log div{opacity:.85}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2a1218;
+  border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;
+  transition:.2s;z-index:99;max-width:86%;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- 0 配置 -->
+<section id="setup" class="screen">
+  <h1>暗夜<span>狼人杀</span></h1>
+  <p class="sub">首次使用：填入你的 Supabase 项目地址与 anon key（只存在本机浏览器）</p>
+  <div class="panel">
+    <label>Project URL</label>
+    <input id="inUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off">
+    <label class="mt">anon public key</label>
+    <input id="inKey" placeholder="eyJhbGciOi..." autocapitalize="off" autocorrect="off">
+    <button class="btn mt" id="btnSave">保存并连接</button>
+  </div>
+  <p class="sub">数据库需先执行一次 <b>wolf-supabase-schema.sql</b>，并在 Authentication 里打开 Anonymous sign-ins。</p>
+</section>
+
+<!-- 1 入房 -->
+<section id="gate" class="screen">
+  <h1>暗夜<span>狼人杀</span></h1>
+  <p class="sub">4~9 人 · 现场发言 · 手机只当裁判</p>
+  <div class="panel">
+    <label>你的名字</label>
+    <input id="inName" maxlength="10" placeholder="例如：老王">
+    <button class="btn mt" id="btnCreate">创建房间（当房主）</button>
+  </div>
+  <div class="panel">
+    <label>房间码</label>
+    <input id="inCode" class="code" maxlength="6" placeholder="ABC123" autocapitalize="characters">
+    <button class="btn ghost mt" id="btnJoin">加入房间</button>
+  </div>
+  <p class="sub" style="text-align:center">第一次玩？点「创建房间」就能开局</p>
+  <p class="sub" style="text-align:center;opacity:.6"><span id="btnCfg" style="text-decoration:underline">连接设置</span></p>
+</section>
+
+<!-- 2 大厅 -->
+<section id="lobby" class="screen">
+  <div class="panel">
+    <div class="codebox">
+      <div>
+        <div style="font-size:12px;color:var(--dim)">房间码 · 分享给朋友</div>
+        <div class="code" id="lbCode">------</div>
+      </div>
+      <button class="btn sm" style="width:auto" id="btnShare">邀请链接</button>
+    </div>
+    <div class="cfgline" id="lbCfg"></div>
+  </div>
+  <div class="panel">
+    <label>座位（按进入顺序）</label>
+    <div class="seats9" id="lbSeats"></div>
+  </div>
+  <div class="row">
+    <button class="btn ghost sm" id="btnQuitLobby">退出房间</button>
+  </div>
+  <div class="mt">
+    <button class="btn blood" id="btnStart" disabled>开始游戏</button>
+  </div>
+  <p class="sub mt" id="lbTip" style="text-align:center"></p>
+</section>
+
+<!-- 3 对局 -->
+<section id="game" class="screen">
+  <div class="hud">
+    <div class="hudtop">
+      <span class="hudday" id="hudDay">第 1 天</span>
+      <span class="hudphase" id="hudPhase">天黑请闭眼</span>
+      <span class="hudclock" id="hudClock">--:--</span>
+      <button class="mini" id="btnRole">身份</button>
+    </div>
+    <div class="hudsub" id="hudSub"></div>
+  </div>
+  <div class="table">
+    <div id="ring"></div>
+    <div class="core"><b id="coreTitle"></b><small id="coreSub"></small></div>
+  </div>
+  <div class="logline" id="logline"></div>
+  <div class="bar" id="actionbar"></div>
+</section>
+
+<!-- 4 结算 -->
+<section id="over" class="screen">
+  <div class="banner" id="ovBanner">好人胜利</div>
+  <p class="sub" id="ovSub" style="text-align:center"></p>
+  <div class="panel">
+    <label>身份公开</label>
+    <div id="ovRoles"></div>
+  </div>
+  <div class="panel">
+    <label>本局复盘</label>
+    <div class="log" id="ovLog"></div>
+  </div>
+  <button class="btn blood" id="btnAgain">再来一局</button>
+  <div class="row mt">
+    <button class="btn ghost sm" id="btnQuitOver">退出房间</button>
+  </div>
+  <p class="sub mt" id="ovTip" style="text-align:center"></p>
+</section>
+
+<div class="overlay" id="mask">
+  <h2 id="maskTitle">请压低屏幕</h2>
+  <p id="maskText">别让旁边的人看到你的身份与操作</p>
+  <button class="btn" id="btnMask" style="max-width:280px">我准备好了</button>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="rolecard">
+    <div class="rn" id="mRoleName">狼人</div>
+    <div class="rc" id="mRoleCamp">狼人阵营</div>
+    <div class="rd" id="mRoleDesc"></div>
+    <div class="extra" id="mRoleExtra"></div>
+    <button class="btn mt" id="btnCloseModal">收起</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+const CDNS = [
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+  'https://esm.run/@supabase/supabase-js@2',
+  'https://esm.sh/@supabase/supabase-js@2'
+];
+const BOARD = {4:[1,1,0,0,2],5:[1,1,1,0,2],6:[2,1,1,0,2],7:[2,1,1,1,2],8:[2,1,1,1,3],9:[3,1,1,1,3]};
+const ROLES = {
+  wolf:{n:'狼人',c:'狼人阵营',d:'每晚与狼队友共同选择一人刀杀，可以空刀。白天要伪装成好人，带偏投票。'},
+  seer:{n:'预言家',c:'好人阵营 · 神职',d:'每晚查验一人，得到「好人」或「狼人」。白天需要让好人相信你。'},
+  witch:{n:'女巫',c:'好人阵营 · 神职',d:'解药一瓶、毒药一瓶，每晚只能用一瓶。首夜可以自救。'},
+  hunter:{n:'猎人',c:'好人阵营 · 神职',d:'被狼人刀死或被投票出局时可以开枪带走一人；被女巫毒死不能开枪。'},
+  villager:{n:'平民',c:'好人阵营',d:'没有技能。靠听发言、看票型找出狼人。'}
+};
+const PHASE = {
+  dealing:'发牌', night_wolf:'狼人行动', night_witch:'女巫行动', night_seer:'预言家查验',
+  night_settle:'夜间结算', day_announce:'天亮了', lastwords:'遗言', day_speech:'白天发言',
+  day_vote:'投票', vote_result:'计票', vote_pk:'PK 发言', vote_pk_vote:'PK 投票',
+  hunter_shoot:'猎人开枪', settled:'本局结束'
+};
+const NIGHT_ACT = {night_wolf:'wolf', night_witch:'witch', night_seer:'seer'};
+
+const S = {sb:null, roomId:null, code:null, name:null, snap:null, poll:null, tickN:0,
+           maskDone:{}, busy:false, lastErr:''};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(id){
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('on', el.id === id));
+}
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+async function loadSDK(){
+  for (const url of CDNS){
+    try { const m = await import(url); if (m && m.createClient) return m; } catch(e){}
+  }
+  throw new Error('Supabase SDK 加载失败，检查网络后刷新');
+}
+
+/* ---------- 启动 ---------- */
+/* 内置项目配置：打开链接即可用，无需任何人填密钥 */
+const DEFAULT_CFG = {
+  url: 'https://csbicptfisprbdsjsjro.supabase.co',
+  key: 'sb_publishable_D8bJDY-lgkJhKNdwI6KDqg_BvlzZ0n7'
+};
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/=+$/, '');
+const b64d = s => { try { return decodeURIComponent(escape(atob(s))); } catch(e){ return ''; } };
+
+function readHash(){
+  const out = {};
+  (location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
+    const [k, v] = kv.split('=');
+    if (k && v) out[k] = v;
+  });
+  return out;
+}
+
+const H = readHash();
+let cfg = null;
+if (H.k){
+  cfg = safeParse(b64d(decodeURIComponent(H.k)));
+  if (cfg && cfg.url && cfg.key){
+    localStorage.setItem('wolf_cfg', JSON.stringify(cfg));
+    history.replaceState(null, '', location.pathname + location.search + (H.r ? '#r=' + H.r : ''));
+  } else cfg = null;
+}
+if (!cfg) cfg = safeParse(localStorage.getItem('wolf_cfg'));
+if (!cfg || !cfg.url || !cfg.key) cfg = DEFAULT_CFG;
+if (H.r){ $('#inCode').value = H.r.toUpperCase(); }
+
+$('#inUrl').value = cfg.url; $('#inKey').value = cfg.key;
+boot(cfg);
+
+function safeParse(s){ try { return JSON.parse(s); } catch(e){ return null; } }
+
+$('#btnSave').onclick = async () => {
+  const url = $('#inUrl').value.trim().replace(/\/$/,'');
+  const key = $('#inKey').value.trim();
+  if (!url || !key) return toast('两项都要填');
+  const c = {url, key};
+  localStorage.setItem('wolf_cfg', JSON.stringify(c));
+  await boot(c);
+};
+
+async function boot(c){
+  try{
+    const mod = await loadSDK();
+    S.sb = mod.createClient(c.url, c.key, {auth:{persistSession:true, autoRefreshToken:true}});
+    const {data:{session}} = await S.sb.auth.getSession();
+    if (!session){
+      const {error} = await S.sb.auth.signInAnonymously();
+      if (error) throw new Error('匿名登录失败：' + error.message + '（Supabase → Authentication → Providers 打开 Anonymous sign-ins）');
+    }
+    const saved = safeParse(localStorage.getItem('wolf_session'));
+    if (saved && saved.code){
+      try { await joinRoom(saved.code, saved.name || ''); return; } catch(e){ localStorage.removeItem('wolf_session'); }
+    }
+    const nm = localStorage.getItem('wolf_name');
+    if (nm) $('#inName').value = nm;
+    show('gate');
+  }catch(e){ toast(e.message || '连接失败'); show('setup'); }
+}
+
+/* 把 Postgres / PostgREST 的英文报错翻成人话 */
+function errWrap(error){
+  const m = (error && (error.message || error.msg)) || '';
+  const c = error && error.code;
+  if (c === 'PGRST202' || c === 'PGRST205' || /Could not find the (table|function)/i.test(m))
+    return new Error('后端还没初始化：先在 Supabase 的 SQL Editor 里执行 supabase-schema.sql');
+  if (/anonymous/i.test(m))
+    return new Error('匿名登录被关闭：Supabase → Authentication → Providers 打开 Anonymous sign-ins');
+  if (/JWT|Invalid API key|apikey/i.test(m))
+    return new Error('密钥不对：检查 Project URL 和 anon key');
+  return new Error(m || '操作失败');
+}
+
+/* ---------- 房间 ---------- */
+$('#btnCreate').onclick = async () => {
+  const name = $('#inName').value.trim();
+  if (!name) return toast('先输入名字');
+  try{
+    const {data, error} = await S.sb.rpc('fn_create_room', {p_nick:name});
+    if (error) throw errWrap(error);
+    S.roomId = data.room_id; S.code = data.code; S.name = name;
+    localStorage.setItem('wolf_name', name);
+    localStorage.setItem('wolf_session', JSON.stringify({code:S.code, name}));
+    startPolling(); await refresh(true);
+  }catch(e){ toast(e.message); }
+};
+
+$('#btnJoin').onclick = async () => {
+  const name = $('#inName').value.trim();
+  const code = $('#inCode').value.trim().toUpperCase();
+  if (!name) return toast('先输入名字');
+  if (code.length !== 6) return toast('房间码是 6 位');
+  try { await joinRoom(code, name); } catch(e){ toast(e.message); }
+};
+
+async function joinRoom(code, name){
+  const {data, error} = await S.sb.rpc('fn_join_room', {p_code:code, p_nick:name});
+  if (error) throw errWrap(error);
+  S.roomId = data.room_id; S.code = data.code; S.name = name || S.name;
+  if (S.name) localStorage.setItem('wolf_name', S.name);
+  localStorage.setItem('wolf_session', JSON.stringify({code:S.code, name:S.name}));
+  startPolling(); await refresh(true);
+}
+
+function startPolling(){
+  if (S.poll) return;
+  S.poll = setInterval(() => { poll(); }, 1500);
+  setInterval(tickClock, 400);
+}
+
+async function poll(){
+  if (!S.roomId || S.busy) return;
+  S.tickN++;
+  await refresh(S.tickN % 2 === 0);
+}
+
+async function refresh(tick){
+  try{
+    const {data, error} = await S.sb.rpc('fn_sync', {p_room:S.roomId, p_tick:!!tick});
+    if (error){
+      if ((error.message||'').includes('不在这个房间')){
+        localStorage.removeItem('wolf_session'); location.reload(); return;
+      }
+      throw errWrap(error);
+    }
+    S.snap = data; S.lastErr = ''; render();
+  }catch(e){
+    if (S.lastErr !== e.message){ S.lastErr = e.message; toast(e.message); }
+  }
+}
+
+async function call(fn, args){
+  S.busy = true;
+  try{
+    const {error} = await S.sb.rpc(fn, args);
+    if (error) throw errWrap(error);
+    await refresh(false);
+  }catch(e){ toast(e.message); }
+  finally{ S.busy = false; }
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const s = S.snap; if (!s) return;
+  if (s.room.status === 'waiting'){ renderLobby(s); show('lobby'); return; }
+  if (s.room.phase === 'settled'){ renderOver(s); show('over'); return; }
+  renderGame(s); show('game');
+}
+
+function renderLobby(s){
+  $('#lbCode').textContent = s.room.code;
+  const n = s.players.length;
+  $('#lbSeats').innerHTML = Array.from({length:9}, (_,i) => {
+    const seat = i + 1;
+    const p = s.players.find(x => x.seat === seat);
+    if (!p) return `<div class="slot">${seat} 号 · 空</div>`;
+    const kick = (s.me.owner && p.pid !== s.me.pid) ? `<div class="kick" data-kick="${seat}">×</div>` : '';
+    const tag = p.owner ? '房主' : (p.pid === s.me.pid ? '我' : '');
+    return `<div class="slot filled"><div class="tag">${seat} 号 ${tag}</div><div class="who">${esc(p.nick)}</div>${kick}</div>`;
+  }).join('');
+
+  let cfgLine = '';
+  if (n < 4) cfgLine = `当前 <b>${n}</b> 人 · 还差 <b>${4 - n}</b> 人才能开局`;
+  else {
+    const [w,se,wi,h,v] = BOARD[n];
+    cfgLine = `当前 <b>${n}</b> 人 → <b>${w}</b> 狼 · <b>${se+wi+h}</b> 神 · <b>${v}</b> 民`;
+  }
+  $('#lbCfg').innerHTML = cfgLine;
+  $('#btnStart').disabled = !(s.me.owner && n >= 4);
+  $('#lbTip').textContent = s.me.owner
+    ? (n >= 4 ? '人齐了，点开始发牌' : '等人齐后开始')
+    : '等房主开始游戏';
+}
+
+function renderGame(s){
+  const r = s.room, me = s.me;
+  $('#hudDay').textContent = '第 ' + r.day + ' 天';
+  $('#hudPhase').textContent = PHASE[r.phase] || r.phase;
+  $('#hudSub').textContent = subline(s);
+
+  const alive = s.players.filter(p => p.alive).length;
+  $('#coreTitle').textContent = alive + ' 存活';
+  $('#coreSub').textContent = coreHint(s);
+
+  // 座位圆环
+  const list = s.players;
+  const n = list.length;
+  const R = n <= 4 ? 34 : (n <= 6 ? 36 : 38);
+  const sz = n <= 4 ? 70 : (n <= 6 ? 62 : 54);
+  $('#ring').innerHTML = list.map((p, i) => {
+    const a = (-90 + i * 360 / n) * Math.PI / 180;
+    const x = 50 + R * Math.cos(a), y = 50 + R * Math.sin(a);
+    const cls = ['seat'];
+    if (p.pid === me.pid) cls.push('me');
+    if (!p.alive) cls.push('dead');
+    if (p.seat === s.speaker_seat || p.seat === s.lastwords_seat) cls.push('speaking');
+    return `<div class="${cls.join(' ')}" style="left:${x}%;top:${y}%;width:${sz}px">
+      <div class="av" style="width:${sz-8}px;height:${sz-8}px;font-size:${sz*0.3}px">${p.seat}<div class="mark">✕</div></div>
+      <div class="nm">${esc(p.nick)}</div></div>`;
+  }).join('');
+
+  const last = (s.log && s.log[0]) ? s.log[0].text : '';
+  $('#logline').textContent = last || '等待信息…';
+
+  renderBar(s);
+  maybeMask(s);
+}
+
+function subline(s){
+  const me = s.me, r = s.room;
+  if (!me.alive) return '你已出局，只能旁观';
+  if (r.phase === 'day_vote') return `已投 ${s.submitted}/${s.needed} 人`;
+  if (r.phase === 'vote_pk_vote') return `PK 投票 ${s.submitted}/${s.needed} 人`;
+  if (r.phase === 'day_speech' && s.speaker_seat) return `${s.speaker_seat} 号正在发言`;
+  if (r.phase === 'lastwords' && s.lastwords_seat) return `${s.lastwords_seat} 号留遗言`;
+  if (me.role === 'wolf' && r.phase === 'night_wolf') return '狼队友：' + (s.wolf_seats.join('、') || '—') + ' 号';
+  if (me.role === 'witch' && r.phase === 'night_witch') return s.kill_seat ? `今晚 ${s.kill_seat} 号被刀` : '今晚无人被刀';
+  return '第 ' + r.day + ' 天 · ' + (PHASE[r.phase] || '');
+}
+
+function coreHint(s){
+  const ph = s.room.phase;
+  if (ph === 'dealing') return '点底部查看身份';
+  if (ph.startsWith('night')) return '天黑请闭眼';
+  if (ph === 'day_announce') return '等待天亮播报';
+  if (ph === 'vote_result') return '计票中';
+  if (ph === 'settled') return '本局结束';
+  return '白天';
+}
+
+function picker(label, act, filter){
+  const s = S.snap;
+  const cands = s.players.filter(p => p.alive && p.pid !== s.me.pid && (!filter || filter(p)));
+  if (!cands.length) return `<div class="hint">没有可选目标</div>`;
+  return `<div class="plabel">${label}</div><div class="chips">` +
+    cands.map(p => `<button class="chip" data-act="${act}" data-pid="${p.pid}"><b>${p.seat}</b>${esc(p.nick)}</button>`).join('') +
+    `</div>`;
+}
+
+function renderBar(s){
+  const me = s.me, ph = s.room.phase, bar = $('#actionbar');
+  const role = me.role ? ROLES[me.role] : null;
+
+  // 遗言（可能自己已死，优先于存活判断）
+  if (ph === 'lastwords'){
+    bar.innerHTML = (s.lastwords_seat === me.seat)
+      ? `<div class="plabel">请留遗言（口头）</div><button class="btn" data-act="end">遗言结束</button>`
+      : (s.lastwords_seat ? `<div class="hint">${s.lastwords_seat} 号正在留遗言…</div>` : `<div class="hint">…</div>`);
+    return;
+  }
+  if (ph === 'hunter_shoot'){
+    if (s.hunter_seat === me.seat){
+      bar.innerHTML = `<div class="plabel">你是猎人，可以开枪带走一人</div>` +
+        picker('选择目标', 'shoot') +
+        `<button class="btn ghost" data-act="none">放弃开枪</button>`;
+    } else {
+      bar.innerHTML = `<div class="hint">猎人正在决定是否开枪…</div>`;
+    }
+    return;
+  }
+  if (!me.alive){ bar.innerHTML = `<div class="hint">旁观中 · 本局身份：${role ? role.n : '—'}</div>`; return; }
+
+  if (ph === 'dealing'){
+    bar.innerHTML = `<button class="btn" data-act="role">查看我的身份</button>`;
+    return;
+  }
+  if (ph === 'night_wolf'){
+    if (me.role !== 'wolf'){ bar.innerHTML = `<div class="hint">狼人正在行动…</div>`; return; }
+    const mates = s.wolf_seats;
+    const mine = s.wolf_votes.find(v => v.seat === me.seat);
+    bar.innerHTML = picker('今晚刀谁', 'kill', p => !mates.includes(p.seat)) +
+      `<div class="row"><button class="btn ghost sm" data-act="none">空刀</button>` +
+      `<button class="btn sm" data-act="role">我的身份</button></div>` +
+      (mine ? `<div class="hint">已选择 ${mine.target ? mine.target + ' 号' : '空刀'}，等队友</div>` : '');
+    return;
+  }
+  if (ph === 'night_witch'){
+    if (me.role !== 'witch'){ bar.innerHTML = `<div class="hint">女巫正在行动…</div>`; return; }
+    let h = `<div class="plabel">${s.kill_seat ? '今晚 ' + s.kill_seat + ' 号被刀' : '今晚无人被刀'}</div>`;
+    if (s.kill_seat && me.heal) h += `<button class="btn" data-act="heal">用解药救 ${s.kill_seat} 号</button><div style="height:8px"></div>`;
+    if (me.poison) h += picker('用毒药毒谁', 'poison');
+    h += `<button class="btn ghost" data-act="none">什么也不做</button>`;
+    bar.innerHTML = h;
+    return;
+  }
+  if (ph === 'night_seer'){
+    if (me.role !== 'seer'){ bar.innerHTML = `<div class="hint">预言家正在查验…</div>`; return; }
+    bar.innerHTML = picker('查验一人', 'check') + `<button class="btn ghost sm mt" data-act="role">查验记录</button>`;
+    return;
+  }
+  if (ph === 'day_speech'){
+    if (s.speaker_seat === me.seat){
+      bar.innerHTML = `<div class="plabel">轮到你发言</div><button class="btn" data-act="end">结束发言</button>`;
+    } else {
+      bar.innerHTML = `<div class="hint">${s.speaker_seat || '—'} 号发言中…</div>`;
+    }
+    return;
+  }
+  if (ph === 'vote_pk'){
+    bar.innerHTML = `<div class="hint">${s.speaker_seat || '—'} 号 PK 发言中…</div>`;
+    return;
+  }
+  if (ph === 'day_vote'){
+    if (s.voted){
+      const t = s.my_vote ? s.my_vote + ' 号' : '弃票';
+      bar.innerHTML = `<div class="plabel">你已投 ${t}（可改）</div>` + picker('改投', 'vote') +
+        `<button class="btn ghost sm" data-act="abstain">改为弃票</button>`;
+    } else {
+      bar.innerHTML = picker('投票给谁', 'vote') + `<button class="btn ghost" data-act="abstain">弃票</button>`;
+    }
+    return;
+  }
+  if (ph === 'vote_pk_vote'){
+    if (s.pk_seats.includes(me.seat)){
+      bar.innerHTML = `<div class="hint">你在 PK 中，等其他人投票</div>`;
+      return;
+    }
+    const cands = s.pk_seats;
+    bar.innerHTML = picker('PK 投票', 'vote', p => cands.includes(p.seat)) +
+      `<button class="btn ghost" data-act="abstain">弃票</button>`;
+    return;
+  }
+  if (ph === 'vote_result'){ bar.innerHTML = `<div class="hint">计票中…</div>`; return; }
+  if (ph === 'night_settle'){ bar.innerHTML = `<div class="hint">夜晚结算中…</div>`; return; }
+  if (ph === 'day_announce'){ bar.innerHTML = `<div class="hint">天亮了…</div>`; return; }
+  bar.innerHTML = '';
+}
+
+/* 夜间遮罩：只在需要自己操作的夜间阶段弹一次 */
+function maybeMask(s){
+  const ph = s.room.phase, me = s.me;
+  let need = false;
+  if (ph === 'night_wolf') need = me.role === 'wolf' && me.alive;
+  else if (ph === 'night_witch') need = me.role === 'witch' && me.alive;
+  else if (ph === 'night_seer') need = me.role === 'seer' && me.alive;
+  else if (ph === 'hunter_shoot') need = s.hunter_seat === me.seat;
+  if (!need) return;
+  const key = ph + ':' + s.room.day + ':' + s.room.version;
+  if (S.maskDone[key]) return;
+  S.maskDone[key] = true;
+  $('#maskTitle').textContent = '压低屏幕';
+  $('#maskText').textContent = '你要行动了，别让旁边的人看到';
+  $('#mask').classList.add('on');
+}
+
+$('#btnMask').onclick = () => $('#mask').classList.remove('on');
+
+/* ---------- 身份卡 ---------- */
+function openRole(){
+  const s = S.snap; if (!s || !s.me.role) return toast('还没发牌');
+  const role = ROLES[s.me.role];
+  $('#mRoleName').textContent = role.n;
+  $('#mRoleCamp').textContent = role.c;
+  $('#mRoleDesc').textContent = role.d;
+  let ex = '';
+  if (s.me.role === 'wolf') ex = `狼队友：${s.wolf_seats.join('、')} 号`;
+  if (s.me.role === 'seer'){
+    ex = s.checks.length
+      ? '查验记录：<br>' + s.checks.map(c => `第 ${c.day} 夜 · ${c.seat} 号 → ${c.camp === 'wolf' ? '狼人' : '好人'}`).join('<br>')
+      : '还没有查验记录';
+  }
+  if (s.me.role === 'witch') ex = `解药：${s.me.heal ? '还在' : '已用'} · 毒药：${s.me.poison ? '还在' : '已用'}`;
+  if (s.me.role === 'hunter') ex = `开枪机会：${s.me.shot_used ? '已用' : '还在'}`;
+  $('#mRoleExtra').innerHTML = ex;
+  $('#modal').classList.add('on');
+}
+$('#btnCloseModal').onclick = () => $('#modal').classList.remove('on');
+
+/* ---------- 结算 ---------- */
+function renderOver(s){
+  const win = s.room.winner;
+  $('#ovBanner').textContent = win === 'wolf' ? '狼人胜利' : '好人胜利';
+  $('#ovBanner').className = 'banner ' + (win === 'wolf' ? 'wolf' : 'good');
+  $('#ovSub').textContent = win === 'wolf' ? '狼人杀光了神职或平民' : '所有狼人都已出局';
+  $('#ovRoles').innerHTML = (s.reveal || []).map(x => {
+    const p = s.players.find(y => y.seat === x.seat) || {};
+    const r = ROLES[x.role] || {n:x.role};
+    return `<div class="rv"><span>${x.seat} 号 ${esc(p.nick || '')}${x.seat === s.me.seat ? '（我）' : ''}</span><span class="r">${r.n}</span></div>`;
+  }).join('');
+  $('#ovLog').innerHTML = (s.log || []).slice().reverse().map(l => `<div>· ${esc(l.text)}</div>`).join('');
+  $('#btnAgain').style.display = s.me.owner ? 'flex' : 'none';
+  $('#ovTip').textContent = s.me.owner ? '' : '等房主开下一局';
+}
+
+/* ---------- 计时 ---------- */
+function tickClock(){
+  const s = S.snap;
+  const el = $('#hudClock');
+  if (!s || !s.room || !s.room.deadline){ if (el) el.textContent = '--:--'; return; }
+  const left = Math.max(0, Math.floor((new Date(s.room.deadline).getTime() - Date.now()) / 1000));
+  const m = Math.floor(left / 60), sec = left % 60;
+  el.textContent = m + ':' + String(sec).padStart(2, '0');
+}
+
+/* ---------- 事件绑定 ---------- */
+document.addEventListener('click', async (ev) => {
+  const k = ev.target.closest('[data-kick]');
+  if (k){ await call('fn_kick_player', {p_room:S.roomId, p_seat:Number(k.dataset.kick)}); return; }
+
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, pid = b.dataset.pid || null;
+  const s = S.snap; if (!s) return;
+
+  if (act === 'role'){ openRole(); return; }
+  if (act === 'end'){ await call('fn_end_speech', {p_room:S.roomId}); return; }
+  if (act === 'none'){
+    const ph = s.room.phase;
+    const a = ph === 'hunter_shoot' ? 'none' : 'none';
+    await call('fn_act_night', {p_room:S.roomId, p_action:a, p_target:null}); return;
+  }
+  if (act === 'kill' || act === 'check' || act === 'poison' || act === 'shoot'){
+    await call('fn_act_night', {p_room:S.roomId, p_action:act, p_target:pid}); return;
+  }
+  if (act === 'heal'){
+    const p = s.players.find(x => x.seat === s.kill_seat);
+    await call('fn_act_night', {p_room:S.roomId, p_action:'heal', p_target:p ? p.pid : null}); return;
+  }
+  if (act === 'vote'){ await call('fn_cast_vote', {p_room:S.roomId, p_target:pid}); return; }
+  if (act === 'abstain'){ await call('fn_cast_vote', {p_room:S.roomId, p_target:null}); return; }
+});
+
+$('#btnStart').onclick = () => call('fn_start_game', {p_room:S.roomId});
+$('#btnAgain').onclick = () => call('fn_next_round', {p_room:S.roomId});
+$('#btnQuitLobby').onclick = quit;
+$('#btnQuitOver').onclick = quit;
+
+async function quit(){
+  if (!confirm('确定退出房间？')) return;
+  try { await S.sb.rpc('fn_quit_room', {p_room:S.roomId}); } catch(e){}
+  localStorage.removeItem('wolf_session');
+  location.reload();
+}
+
+$('#btnCfg').onclick = () => { localStorage.removeItem('wolf_cfg'); show('setup'); };
+
+$('#btnShare').onclick = async () => {
+  const c = safeParse(localStorage.getItem('wolf_cfg')) || DEFAULT_CFG;
+  const code = S.code || $('#lbCode').textContent.trim();
+  const parts = [];
+  if (c.url !== DEFAULT_CFG.url || c.key !== DEFAULT_CFG.key){
+    parts.push('k=' + encodeURIComponent(b64e(JSON.stringify({url:c.url, key:c.key}))));
+  }
+  if (code && code !== '------') parts.push('r=' + code);
+  const link = location.origin + location.pathname + (parts.length ? '#' + parts.join('&') : '');
+  try { await navigator.clipboard.writeText(link); toast('邀请链接已复制，发到群里就行'); }
+  catch(e){ toast('房间码：' + code); }
+};
+
+window.addEventListener('error', e => { if (e.message) toast(e.message); });
+window.__wolf = {S, render};
+</script>
+</body>
+</html>
